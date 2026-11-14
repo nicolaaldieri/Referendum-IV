@@ -1,0 +1,76 @@
+% =====================================================================
+%  20886 Foundations of Social Sciences - Module I
+%  Group project abstract (due 10 November 2026) - Group 13, Class 21
+%  Build:  latexmk -pdf abstract.tex
+%  Layout modelled on N. Aldieri's BSc thesis title page.
+%  Guidelines: names, provisional title, research question, motivation and
+%  relevance, design, data sources, expected contribution; max 15 lines /
+%  300 words.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.2cm,bottom=1.8cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={The Silent Majority? Concurrent Elections and Abstainers' Preferences in Italian Quorum Referendums},
+            pdfauthor={Aldieri, Bertolusso, De Giosa, Litterio, Smiles}}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+% abstract as in the thesis: bold centred heading, normal-size text in an indented block
+\renewenvironment{abstract}{%
+  \begin{center}\bfseries\abstractname\end{center}\vspace{-1.1em}%
+  \begin{list}{}{\setlength{\leftmargin}{1.0cm}\setlength{\rightmargin}{1.0cm}\setlength{\listparindent}{0pt}}\item\relax}%
+  {\end{list}}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries Bocconi University\par}
+  \vspace{0.1em}
+  {\large MSc in Economic and Social Sciences\par}
+  {\large 20886 Foundations of Social Sciences -- Module I\par}
+  {\large Empirical Research Methods and Data Analysis\par}
+
+  \vspace{1.5em}
+  {\LARGE\bfseries\linespread{1.2}\selectfont The Silent Majority? Concurrent Elections\\
+   and Abstainers' Preferences in Italian\\
+   Quorum Referendums\par}
+
+  \vspace{0.9em}
+  {\large\itshape An Instrumental-Variable Analysis with Bayesian Hierarchical Pooling\par}
+
+  \vspace{1.2em}
+  {\large Nicola Aldieri,
+   Tommaso Maria Bertolusso, Pietro De Giosa,\\[0.2em]
+   Francesco Litterio, Georgina Margaret Smiles\par}
+
+  \vspace{1.0em}
+  \textbf{Group:} 13 \quad \textbf{Class:} 21\\[0.3em]
+  Group Project Abstract (Option 2)\\[0.3em]
+  Academic Year 2026--2027
+\end{center}
+
+\vspace{0.4em}
+
+\begin{abstract}
+\noindent
+Italy's abrogative referendums are valid only if most eligible voters turn out, so opponents can defeat a proposal
+by abstaining instead of voting no. Both the 2022 and 2025 referendums failed this quorum (turnout 21\% and 30\%),
+yet abstainers' preferences are unobserved. We ask how abstainers would vote if brought to the polls, and whether
+the quorum makes them differ from regular voters. Because of five-year electoral cycles, 753 municipalities elected
+their mayor on the day of the June 2022 referendum. We use this concurrency as an instrument for turnout: extra YES
+votes per extra voter reveal how voters mobilised by the local election (the compliers) vote, compared with regular
+voters. Ministry of the Interior data on seven referendums (2011--2026) in 6,481 municipalities add pretests and
+removed-treatment periods, and the 2020 referendum, held without a quorum, is a contrast where no strategic gap
+should arise. A Bayesian hierarchical model gives the probability that the proposals would have passed with higher
+turnout. Preliminary estimates show a 39-point first stage and compliers 11 points less favourable to YES than
+regular voters in 2022, but not in 2020. Concurrent elections are known to raise turnout and have been used to
+profile marginal voters; to our knowledge, we are the first to use them to test whether a binding turnout quorum
+changes who abstains, a question central to its reform.
+\end{abstract}
+
+\end{document}

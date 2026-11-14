@@ -1,0 +1,108 @@
+# =====================================================================
+#  .gitignore -- Referendum IV (FSS Module I group project, Group 13)
+#  R + LaTeX project with a small Python helper.
+#  Data and outputs are NOT ignored wholesale: each rule below is specific.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Operating-system clutter
+# ---------------------------------------------------------------------
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.directory
+.Trash-*
+
+# ---------------------------------------------------------------------
+# Lock and backup files from Office / LibreOffice (left behind while an
+# .xlsx/.docx is open) and editors
+# ---------------------------------------------------------------------
+~$*
+.~lock.*#
+*.swp
+*.swo
+*~
+*.tmp
+
+# ---------------------------------------------------------------------
+# R / RStudio session state and local libraries
+# (renv.lock and renv/activate.R, if added later, must stay tracked)
+# ---------------------------------------------------------------------
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Rapp.history
+Rplots.pdf
+renv/library/
+renv/local/
+renv/staging/
+renv/sandbox/
+renv/python/
+rsconnect/
+
+# ---------------------------------------------------------------------
+# Python (scripts/helpers/extract_zip.py) caches and local environments
+# ---------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# ---------------------------------------------------------------------
+# LaTeX build by-products (the .tex sources and the compiled .pdf stay)
+# ---------------------------------------------------------------------
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.vrb
+*.xdv
+*.log
+
+# ---------------------------------------------------------------------
+# Credentials and machine-specific configuration
+# (API keys, e.g. a Census or ISTAT key, belong in .Renviron, never in code)
+# ---------------------------------------------------------------------
+.env
+.env.*
+.Renviron
+.Rprofile.local
+.netrc
+*.pem
+*.key
+*credentials*.json
+*secret*.json
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ---------------------------------------------------------------------
+# Data: derived duplicates only
+# The Eligendo ZIP archives in preliminary analysis/data/raw/eligendo/ are
+# the source of truth; 01_download.R re-extracts them into extracted/
+# (86 MB of copies with legacy-encoded file names).
+# ---------------------------------------------------------------------
+preliminary analysis/data/raw/eligendo/extracted/
