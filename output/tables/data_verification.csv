@@ -1,0 +1,116 @@
+item,value,note
+Duplicate municipality keys within referendum-question,0,""
+Referendum 2009: rows / municipalities / questions,24300 / 8100 / 3,""
+"Referendum 2009: electors (Italy, first question)","47,196,282",""
+"Referendum 2009: turnout % (Italy, first question)",23.52,""
+"Referendum 2009: YES % of valid votes (Italy, first question)",78.11,""
+Referendum 2009: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2009: rows with negative invalid or voters > electors,0,""
+Referendum 2011: rows / municipalities / questions,32368 / 8092 / 4,""
+"Referendum 2011: electors (Italy, first question)","47,117,456",""
+"Referendum 2011: turnout % (Italy, first question)",57.04,""
+"Referendum 2011: YES % of valid votes (Italy, first question)",95.84,""
+Referendum 2011: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2011: rows with negative invalid or voters > electors,0,""
+Referendum 2016A: rows / municipalities / questions,8000 / 8000 / 1,""
+"Referendum 2016A: electors (Italy, first question)","46,730,317",""
+"Referendum 2016A: turnout % (Italy, first question)",32.16,""
+"Referendum 2016A: YES % of valid votes (Italy, first question)",86.44,""
+Referendum 2016A: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2016A: rows with negative invalid or voters > electors,0,""
+Referendum 2016D: rows / municipalities / questions,7998 / 7998 / 1,""
+"Referendum 2016D: electors (Italy, first question)","46,720,943",""
+"Referendum 2016D: turnout % (Italy, first question)",68.49,""
+"Referendum 2016D: YES % of valid votes (Italy, first question)",40.04,""
+Referendum 2016D: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2016D: rows with negative invalid or voters > electors,0,""
+Referendum 2020: rows / municipalities / questions,7903 / 7903 / 1,""
+"Referendum 2020: electors (Italy, first question)","46,418,677",""
+"Referendum 2020: turnout % (Italy, first question)",53.84,""
+"Referendum 2020: YES % of valid votes (Italy, first question)",69.64,""
+Referendum 2020: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2020: rows with negative invalid or voters > electors,0,""
+Referendum 2022: rows / municipalities / questions,39515 / 7903 / 5,""
+"Referendum 2022: electors (Italy, first question)","46,174,268",""
+"Referendum 2022: turnout % (Italy, first question)",20.94,""
+"Referendum 2022: YES % of valid votes (Italy, first question)",53.96,""
+Referendum 2022: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2022: rows with negative invalid or voters > electors,0,""
+Referendum 2025: rows / municipalities / questions,39480 / 7896 / 5,""
+"Referendum 2025: electors (Italy, first question)","45,997,941",""
+"Referendum 2025: turnout % (Italy, first question)",30.58,""
+"Referendum 2025: YES % of valid votes (Italy, first question)",89.06,""
+Referendum 2025: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2025: rows with negative invalid or voters > electors,0,""
+Referendum 2026: rows / municipalities / questions,7895 / 7895 / 1,""
+"Referendum 2026: electors (Italy, first question)","45,947,269",""
+"Referendum 2026: turnout % (Italy, first question)",58.93,""
+"Referendum 2026: YES % of valid votes (Italy, first question)",46.25,""
+Referendum 2026: rows with voters != yes+no+blank+invalid,0,""
+Referendum 2026: rows with negative invalid or voters > electors,0,""
+Local elections 2009-06-07 municipal: municipalities (rounds),4094 (1),ordinary-statute: 4082
+Local elections 2009-06-07 provincial: municipalities (rounds),4591 (1),ordinary-statute: 4591
+Local elections 2009-06-21 municipal: municipalities (rounds),99 (2),ordinary-statute: 99
+Local elections 2009-06-21 provincial: municipalities (rounds),1608 (2),ordinary-statute: 1608
+Local elections 2012-05-06 municipal: municipalities (rounds),"768 (1,2)",ordinary-statute: 768
+Local elections 2015-05-31 municipal: municipalities (rounds),"679 (1,2)",ordinary-statute: 512
+Local elections 2016-06-05 municipal: municipalities (rounds),"1274 (1,2)",ordinary-statute: 1175
+Local elections 2017-06-11 municipal: municipalities (rounds),"849 (1,2)",ordinary-statute: 785
+Local elections 2018-06-10 municipal: municipalities (rounds),"623 (1,2)",ordinary-statute: 585
+Local elections 2019-05-26 municipal: municipalities (rounds),"3654 (1,2)",ordinary-statute: 3654
+Local elections 2020-09-20 municipal: municipalities (rounds),"606 (1,2)",ordinary-statute: 606
+Local elections 2020-10-25 municipal: municipalities (rounds),"156 (1,2)",ordinary-statute: 0
+Local elections 2021-10-03 municipal: municipalities (rounds),"1153 (1,2)",ordinary-statute: 1153
+Local elections 2022-06-12 municipal: municipalities (rounds),818 (1),ordinary-statute: 753
+Local elections 2022-06-26 municipal: municipalities (rounds),59 (2),ordinary-statute: 59
+Local elections 2023-05-14 municipal: municipalities (rounds),"595 (1,2)",ordinary-statute: 595
+Local elections 2024-06-09 municipal: municipalities (rounds),"3547 (1,2)",ordinary-statute: 3520
+Local elections 2025-05-25 municipal: municipalities (rounds),117 (1),ordinary-statute: 117
+Local elections 2025-06-08 municipal: municipalities (rounds),"20 (1,2)",ordinary-statute: 13
+Municipality names in referendum files: matched to ISTAT by name / prefix / one edit / not matched,8305 / 83 / 15 / 839,one edit: EMILIAROMAGNA|FERRARA|IOLANDADISAVOIA; CALABRIA|REGGIOCALABRIA|MONTEBELLOIONICO; LIGURIA|IMPERIA|COSIODIARROSCIA; VENETO|VICENZA|MOSSANO; TRENTINOALTOADIGE|TRENTO|TUENNO; TRENTINOALTOADIGE|TRENTO|CARANO; TRENTINOALTOADIGE|TRENTO|RONCONE; TRENTINOALTOADIGE|TRENTO|VEZZANO; VALLEDAOSTA|VALLEDAOSTA|EMARSE; VALLEDAOSTA|VALLEDAOSTA|FNIS; TRENTINOALTOADIGE|BOLZANO|FUNESVILLNISS; TRENTINOALTOADIGE|BOLZANO|LUSONLSEN
+ISTAT code attached: municipalities of the 2022 list,7901 of 7903,ordinary-statute: 6565 of 6565
+... of which by unique name prefix (bilingual or extended names),19,CASORZO MONFERRATO
+ISTAT codes attached to more than one 2022 municipality,0,""
+Municipality-referendum pairs linked to the 2022 list: by name / added through the ISTAT code,62078 / 266,"ordinary-statute, through ISTAT: 64 (POPOLI TERME; MONTEBELLO IONICO; JONADI; CAPACCIO; IOLANDA DI SAVOIA; COSIO DI ARROSCIA; TREMOSINE; PIADENA; SERMIDE; CORNALE; CORTEOLONA; GODIASCO; RIVANAZZANO; CASTELLANIA; CERRINA)"
+Concurrency 2009: local-election municipalities matched to that referendum's file,1675 of 1675,ordinary-statute matched: 1675 of 1675
+Concurrency 2020: local-election municipalities matched to that referendum's file,606 of 606,ordinary-statute matched: 606 of 606
+Concurrency 2022: local-election municipalities matched to that referendum's file,818 of 818,ordinary-statute matched: 753 of 753
+Concurrency 2025: local-election municipalities matched to that referendum's file,20 of 20,ordinary-statute matched: 13 of 13
+Special-statute municipalities voting on 20-21 Sep 2020 matched to the 2020 referendum file,346 of 346,""
+Cycle file v2012: municipalities matched to the 2022 list,758 of 768,""
+Cycle file v2015: municipalities matched to the 2022 list,674 of 679,""
+Cycle file v2016: municipalities matched to the 2022 list,1261 of 1274,""
+Cycle file v2017: municipalities matched to the 2022 list,847 of 849,""
+Cycle file v2018: municipalities matched to the 2022 list,621 of 623,""
+Cycle file v2019: municipalities matched to the 2022 list,3651 of 3654,""
+Cycle file v2020: municipalities matched to the 2022 list,606 of 606,""
+Cycle file v2020oct: municipalities matched to the 2022 list,156 of 156,""
+Cycle file v2021: municipalities matched to the 2022 list,1152 of 1153,""
+Cycle file v2022: municipalities matched to the 2022 list,818 of 818,""
+Cycle file v2023: municipalities matched to the 2022 list,593 of 595,""
+Cycle file v2024: municipalities matched to the 2022 list,3540 of 3547,""
+Cycle file v2025: municipalities matched to the 2022 list,117 of 117,""
+Chamber 2018: municipalities matched to the 2022 list (region + name),7514 of 7958,""
+European 2019: municipalities matched to the 2022 list,7882 of 7915,""
+ISTAT population 1 Jan 2022: municipalities / residents,"7904 / 59,030,133",""
+Covariate pop2022: municipalities of the 2022 list with a value,7901 of 7903,""
+Covariate income2021: municipalities of the 2022 list with a value,7901 of 7903,""
+Covariate sh_tertiary: municipalities of the 2022 list with a value,7901 of 7903,""
+Covariate altitude: municipalities of the 2022 list with a value,7901 of 7903,""
+"Panel rows (all regions, all referendums and questions)",167459,""
+"Panel rows without a 2022 counterpart (mergers, renamings)",4001,VALMALA; BERRA; FORMIGNANA; MASSAFISCAGLIA; MIGLIARINO; MIRABELLO; MIGLIARO; RO; SANT'AGOSTINO; TRESIGALLO; BARBERINO VAL D'ELSA; FIGLINE VALDARNO
+Municipalities in panel (ordinary-statute),6805,""
+Municipalities present in all six referendums 2016-2026 (ordinary-statute),6496,""
+... of which electorate stable (max/min < 1.25),6268,""
+2022 concurrent municipalities (ordinary-statute / all regions in the files),753 / 818,""
+2020 concurrent municipalities (ordinary-statute / all regions),606 / 952,""
+2025 concurrent municipalities (ordinary-statute / all regions),13 / 20,""
+2009 concurrent municipalities (ordinary-statute): municipal runoff / provincial runoff / either,99 / 1608 / 1675,""
+2022 concurrent and voted in June 2017 (on cycle),703,""
+2022 concurrent but did not vote in June 2017 (off cycle),50,""
+2020 concurrent and voted in May 2015 (on cycle),436,""
+Duplicate key x referendum x question rows in panel,0,""
+Ballot refusal 2009: municipalities / local voters / referendum voters / declined %,"1675 / 6,731,438 / 5,576,522 / 17.2",""
+Ballot refusal 2020: municipalities / local voters / referendum voters / declined %,"606 / 3,097,842 / 3,090,490 / 0.2",""
+Ballot refusal 2022: municipalities / local voters / referendum voters / declined %,"753 / 3,744,315 / 3,190,353 / 14.8",""
+Ballot refusal 2025: municipalities / local voters / referendum voters / declined %,"13 / 238,790 / 204,029 / 14.6",""

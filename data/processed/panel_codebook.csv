@@ -1,0 +1,63 @@
+variable,description
+key,Municipality id: region|province|name as in the June 2022 referendum file (own id if no 2022 counterpart)
+istat,"ISTAT municipality code (6 digits, text), list of 31 Dec 2021"
+ref_id,"Referendum: 2009, 2011, 2016A (April), 2016D (December), 2020, 2022, 2025, 2026"
+date,Referendum date (first day)
+q,Question number within the referendum
+refq,ref_id and question
+quorum,TRUE if a turnout quorum applied (abrogative referendums)
+kind,abrogative or constitutional
+question,Question text or short label
+regione,Region as written in the source file
+provincia,Province as written in the source file
+comune,Municipality as written in the source file
+electors,"Electors (referendum, in Italy)"
+voters,Voters (referendum)
+yes,YES votes
+no,NO votes
+blank,Blank ballots
+invalid,Invalid and contested ballots (voters - yes - no - blank where not reported)
+rk22,Region key in the 2022 list
+pk22,Province key in the 2022 list
+ordinary,1 if ordinary-statute region (main sample)
+macro,"North, Centre or South"
+prov,"Province id (region|province, 2022 list): fixed-effect variable"
+regional20,1 if the region also held regional elections on 20-21 Sep 2020
+concurrent,1 if a local election was held in the municipality on this referendum's day
+conc_type,"Type of concurrent local election (first round, runoff, provincial runoff)"
+local_voters_mun,Voters in the concurrent municipal election
+local_voters_prov,Voters in the concurrent provincial runoff (2009)
+local_electors,Electors of the concurrent local election (larger of the two)
+local_voters,Voters in the concurrent local election (larger of municipal and provincial)
+n_cand,Mayoral candidates in the concurrent municipal election
+margin,"Winner's margin over the runner-up, share of candidate votes"
+v2012,1 if the municipality voted for mayor (first round) on 6 May 2012; v2015 ... v2025 likewise
+sh18_,"sh18_*: list shares, Chamber of Deputies 2018 (sh18_right = Lega + FI + FdI)"
+sh19_,"sh19_*: list shares, European elections 2019"
+turnout19,"Turnout, European elections 2019"
+pop2022,"Residents, 1 Jan 2022 (pop2020: 1 Jan 2020)"
+pop182022,"Residents aged 18+, 1 Jan 2022"
+sh65_2022,"Share of residents aged 65+, 1 Jan 2022"
+sh1834_2022,"Share of adults aged 18-34, 1 Jan 2022"
+income2021,"Taxable income per taxpayer, tax year 2021, euro (income2019 likewise)"
+sh_tertiary,"Share of residents aged 9+ with tertiary education, census 2021"
+sh_primary_or_less,"Share of residents aged 9+ with primary education or none, census 2021"
+area_km2,"Area, km2"
+altitude,"Altitude of the municipal centre, metres"
+density,Residents per km2 (2022)
+n_refs,Number of the six referendums 2016-2026 in which the municipality appears
+balanced,1 if present in all six referendums 2016-2026
+stable_size,1 if balanced and electorate max/min < 1.25
+e16,Electors in April 2016
+turnout,voters / electors
+yes_pe,yes / electors
+no_pe,no / electors
+valid_pe,(yes + no) / electors
+blankinv_pe,(blank + invalid) / electors
+yes_share,yes / (yes + no)
+declined,local_voters - voters: local-election voters who did not vote in the referendum
+rolloff,declined / local_voters
+conc09,1 if a municipal or provincial runoff was held on 21-22 June 2009
+conc20,1 if the municipality voted for mayor on 20-21 Sep 2020
+conc22,1 if the municipality voted for mayor on 12 June 2022
+conc25,1 if a municipal runoff (or Sardinian first round) was held on 8-9 June 2025
