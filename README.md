@@ -7,9 +7,10 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 14 Nov 2026):** abstract done; preliminary analysis done
-> (see [`preliminary analysis/`](preliminary%20analysis/)); final pipeline in
-> `scripts/` not started yet. Next milestone: TA meeting with first results.
+> **Status (last updated 15 Nov 2026):** abstract done; preliminary analysis done
+> (see [`preliminary analysis/`](preliminary%20analysis/)); **raw data collection
+> complete** (see [Data](#data)). Next: build the municipality panel in `scripts/`,
+> then the TA meeting with first results.
 > *Update this line every time the project moves forward.*
 
 ---
@@ -144,9 +145,13 @@ All sources are public. Downloaded files are kept unmodified in `data/raw/`.
 | Eligendo | Municipal (mayoral) elections 2012–2025: concurrency, candidates, contested or uncontested races | same page, type *comunali* | same |
 | Eligendo | Chamber of Deputies 2018 (partisanship covariate) | same page, `camera-20180304` | same |
 | ISTAT | Municipality codes and boundary changes (mergers, renames) | <https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/>, <https://situas.istat.it> | CC BY 4.0 |
-| ISTAT | Population by age (heterogeneity, weights) | <https://demo.istat.it> | CC BY 4.0 |
-| MEF | Taxable income (IRPEF) by municipality | <https://www1.finanze.gov.it/finanze/analisi_stat/> | open data |
-| GeoNames | Municipal coordinates (maps) | <https://download.geonames.org/export/dump/> (`IT.zip`) | CC BY 4.0 |
+| Eligendo | Provincial elections June 2009, European elections May 2019, regional elections Sep 2020 | same page, types *provinciali*, *europee*, *regionali* | same |
+| Regional governments | Special-statute municipal elections of 20–21 Sep 2020: Trentino-Alto Adige (decree no. 33/2020, [bollettino.regione.taa.it](https://bollettino.regione.taa.it/pdf/I-II/2020/32/BO/BO322001189473.pdf)), Valle d'Aosta (yearbook 2021, [table 9.2](https://www.regione.vda.it/statistica/pubblicazioni/annuari/annuario2021/SITE/9/2.PDF)), Friuli-Venezia Giulia ([elezioni.regione.fvg.it](https://elezioni.regione.fvg.it/)) | linked | official public documents |
+| ISTAT | Population by age (heterogeneity, weights) | <https://demo.istat.it> (POSAS, "Comuni" download) | CC BY 4.0 |
+| ISTAT | Altitude and area by municipality; boundaries on 1 Jan 2020 | <https://www.istat.it/classificazione/principali-statistiche-geografiche-sui-comuni/>, <https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/> | CC BY 4.0 |
+| ISTAT, permanent census | Education level by municipality (residents aged 9+) | IstatData, <https://esploradati.istat.it/databrowser/>, table "Popolazione residente di 9 anni e più per grado di istruzione ed età – comuni" | CC BY 4.0 |
+| MEF | Taxable income (IRPEF) by municipality | <https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?search_class%5B0%5D=cCOMUNE&opendata=yes> (CSV per tax year) | open data |
+| GeoNames | Municipal coordinates (preliminary analysis only; replaced by ISTAT boundaries) | <https://download.geonames.org/export/dump/> (`IT.zip`) | CC BY 4.0 |
 
 **Format notes.**
 
@@ -160,17 +165,67 @@ All sources are public. Downloaded files are kept unmodified in `data/raw/`.
 - **`Estero` files** report votes cast abroad and are not used in the
   municipality panel.
 
-**Already in `data/raw/`:** referendums of Apr 2016, Sep 2020, Jun 2022, Jun 2025
-and Mar 2026.
+**What is in `data/raw/`** (as of 15 Nov 2026):
 
-**Still to add:**
+| Folder | Contents |
+|---|---|
+| `referendum/` | Referendums of 21 Jun 2009, 12 Jun 2011 (`.zip`), 17 Apr 2016, 4 Dec 2016, 20 Sep 2020, 12 Jun 2022, 8 Jun 2025, 22 Mar 2026 |
+| `municipal/` | Municipal elections: every round from 6 May 2012 to 8 Jun 2025 (15 dates), plus June 2009 (`comunali-20090607.txt`: both rounds, `TURNO` 1 and 2; the 99 runoffs coincided with the 2009 referendum) |
+| `provincial/` | Provincial elections of June 2009 (`provinciali-20090607.zip`, official Eligendo ZIP). The runoffs in 22 provinces (1,608 municipalities) coincided with the 2009 referendum. |
+| `regional/` | Regional elections of 20 Sep 2020 (`regionali-20200920.zip`, official Eligendo ZIP): Veneto, Liguria, Campania, Puglia and Tuscany. **Marche is missing from the Ministry's release**, and Valle d'Aosta (special statute) is not on Eligendo. |
+| `european/` | European Parliament elections of 26 May 2019, results by municipality (`europee-20190526.zip`, zipped by us; the 335 MB candidate-preference file in the official ZIP is not kept) |
+| `municipal/special_statute_20200920/` | Official sources for the special-statute municipalities that voted on 20–21 Sep 2020, which Eligendo does not cover: Trentino-Alto Adige decree no. 33/2020, Valle d'Aosta yearbook table 9.2 and convening decree, Friuli-Venezia Giulia election-portal JSON. `scripts/00_special_statute_2020.py` turns them into `data/processed/special_statute_comunali_20200920.csv`. |
+| `covariates/geography/` | ISTAT altitude (min, max, mean, municipal centre) and area in km² by municipality, 31 Dec 2021 (`Altimetria_Comuni-al-31_12_2021.xlsx`) |
+| `covariates/boundaries/` | ISTAT municipal, provincial and regional boundaries on 1 Jan 2020, generalised (`Limiti01012020_g.zip`, official ISTAT ZIP; 7,904 municipal polygons with ISTAT codes and area) |
+| `covariates/chamber/` | Chamber of Deputies 2018 (`Camera2018_livComune.zip` is the municipality-level file) |
+| `covariates/municipalities/` | ISTAT resident population by age, sex and marital status on 1 Jan 2020 and 1 Jan 2022 (`POSAS_20xx_it_Comuni.zip`, with ISTAT codes) |
+| `covariates/income/` | MEF taxable income (IRPEF) by municipality, tax years 2019 and 2021 (one CSV each; ISTAT and cadastral codes included) |
+| `covariates/education/` | ISTAT permanent census: residents aged 9+ by highest qualification, every municipality, 31 Dec 2021 and 2022 (IstatData table `DCSS_ISTR_LAV_PEN_2_TV_1`, exported as CSV and zipped by us) |
+| `covariates/` | ISTAT changes to municipalities 1991–2025 (`Variazioni-amministrative-…xlsx`) |
 
-- the 2009, 2011 and Dec 2016 referendums;
-- municipal elections and Chamber 2018;
-- the ISTAT and MEF covariates.
+**Education file: how to read it.** ISTAT's export puts notes containing commas
+after the data columns. Read only the first 14 columns:
+`read_zip(<file>, select = 1:14, fill = TRUE, colClasses = "character")`. The six
+exclusive education levels are `NED`, `PSE`, `LSE`, `USE_IF`, `BL` and `ML_RDD`,
+and they sum to `ALL`. `IL`/`LBNA` split `NED`; `ML`/`RDD` split `ML_RDD`. A
+missing level in a small municipality means zero.
 
-`preliminary analysis/scripts/01_download.R` already downloads every Eligendo
-file listed above into `preliminary analysis/data/raw/`.
+**Still to add (optional):** the current ISTAT list of municipality codes
+(`Elenco comuni italiani`). The POSAS, boundary and MEF files already carry ISTAT
+codes, so this is only a convenience.
+
+**2020 concurrency outside Eligendo.** 346 special-statute municipalities voted
+on 20–21 Sep 2020: 269 in Trentino-Alto Adige, 66 in Valle d'Aosta and 11 in
+Friuli-Venezia Giulia. Bondone and Terragnolo were called to vote but didn't, for
+lack of candidate lists. With Eligendo's 606 that makes 952 concurrent
+municipalities. Armillei & Cavallotti report 962 without a breakdown; reconcile
+this in the replication.
+
+**How raw files are stored.**
+
+- **Large text files are kept as `.zip`.** These are the two POSAS files, the
+  Chamber 2018 municipality file, the 2011 referendum and the census education
+  file. Small CSVs, such as the MEF income files at 2 MB each, stay as they are.
+- **Some ZIPs are kept exactly as published:** the provincial 2009, regional 2020
+  and boundaries files. A shapefile can be read straight from its ZIP with `sf`
+  (`st_read("/vsizip/<zip>/<path inside>.shp")`). `sf` is not installed yet.
+- **We zipped these files ourselves.** Each ZIP holds one unmodified download,
+  checked byte for byte against the original.
+- **Excel files are not zipped.** An `.xlsx` is already compressed.
+- **Never unzip into the repository.** Read the files directly with
+  [`scripts/helpers/read_zip.R`](scripts/helpers/read_zip.R), which extracts to
+  R's temporary folder:
+
+```r
+source("helpers/read_zip.R")   # from scripts/
+pop22 <- read_zip("../data/raw/covariates/municipalities/POSAS_2022_it_Comuni.zip",
+                  skip = 1, colClasses = list(character = "Codice comune"))
+```
+
+- **Keep ISTAT codes as text** (`colClasses` above), so leading zeros such as
+  `001001` survive.
+- **New downloads should stay zipped.** In Safari, untick "Open 'safe' files
+  after downloading" (Settings > General) so ZIPs are kept as published.
 
 ## Repository structure
 
@@ -180,8 +235,16 @@ final project/
 ├── .gitignore
 ├── data/
 │   ├── raw/                  files as downloaded, never edited by hand
+│   │   ├── referendum/       referendum results by municipality (2009–2026)
+│   │   ├── municipal/        municipal (mayoral) elections; special-statute 2020 sources
+│   │   ├── provincial/       provincial elections 2009
+│   │   ├── regional/         regional elections 2020
+│   │   ├── european/         European elections 2019
+│   │   └── covariates/       population, income, education, geography, boundaries,
+│   │                         Chamber 2018, ISTAT code changes
 │   └── processed/            datasets built by scripts (do not edit by hand)
 ├── scripts/                  final analysis pipeline (numbered, run in order)
+│   └── helpers/              shared functions (read_zip.R)
 ├── output/                   figures and tables produced by scripts/
 ├── paper/                    abstract (abstract.tex/.pdf); final report and slides go here
 └── preliminary analysis/     frozen proposal-stage package (see its own README)
@@ -194,6 +257,7 @@ improve its code in `scripts/`.
 
 | Script | Purpose | Status |
 |---|---|---|
+| `00_special_statute_2020.py` | Builds the list of special-statute municipalities that voted on 20–21 Sep 2020, from official sources (Python; needs `pdftotext`) | done |
 | `01_download.R` | Download Eligendo, ISTAT and MEF files into `data/raw/` | to do |
 | `02_build_panel.R` | Clean, harmonise municipality codes, build the panel | to do |
 | `03_descriptives.R` | Descriptive tables, maps, balance | to do |
@@ -208,7 +272,7 @@ improve its code in `scripts/`.
 - R ≥ 4.3 with these packages: `data.table`, `fixest`, `readxl`, `ggplot2`,
   `patchwork`, `stringi`, `jsonlite`, `curl`. `cmdstanr` (with CmdStan) is
   optional and only used for the Stan check.
-- Python 3, standard library only, for a ZIP-extraction helper.
+- Python 3, standard library only, plus `pdftotext` (poppler; `brew install poppler` on macOS), for `00_special_statute_2020.py`.
 - A LaTeX distribution with `latexmk`.
 
 **Preliminary analysis (works today)**
@@ -268,7 +332,7 @@ git-ignored, and never in code.
 - [x] Choose the project and write the abstract
 - [x] Preliminary analysis and feasibility check
 - [ ] Assign responsibilities in the [Team](#team) table
-- [ ] Download the missing raw files (2009, 2011, Dec 2016, *comunali*, Chamber 2018, ISTAT, MEF)
+- [x] Download the raw data (referendums 2009–2026, municipal/provincial/regional/European elections, ISTAT, MEF; special-statute 2020 list)
 - [ ] Build the final panel with ISTAT codes and a merger crosswalk
 - [ ] Port the main IV analysis and the quorum contrast to `scripts/`
 - [ ] Replicate Armillei & Cavallotti (2021) for 2020 and reconcile with our +0.1 pp gap
@@ -319,11 +383,11 @@ paper.
   Adige, Friuli-Venezia Giulia) are excluded from the main sample. Sardinia can be
   added as a robustness check.
 - **The 2026 `LivSez` file is incomplete.** Use `LivComune` (see [Data](#data)).
+- **Decided (15 Nov 2026):** raw public data are committed to the repository,
+  with large text files stored as `.zip` (see [Data](#data)).
 - **Open decisions for the group:**
-  - Should raw public data be committed? It is about 89 MB in total and the
-    largest file is 20 MB.
-  - Should `data/raw/` keep copies of files already in
-    `preliminary analysis/data/raw/`?
+  - Should `preliminary analysis/` keep its own raw-data copies (about 130 MB,
+    partly overlapping `data/raw/`)?
   - Should the dropped weather files stay in the repository?
 
 ## Use of generative AI
@@ -333,6 +397,8 @@ Generative AI (Claude, by Anthropic) was used for:
 - literature search;
 - drafting the abstract and the preliminary report;
 - writing and debugging the R code;
+- data collection: locating sources, checking downloads against the official
+  files, and writing `scripts/00_special_statute_2020.py`;
 - this README.
 
 All numbers come from our scripts, and the group checks references and factual
@@ -343,6 +409,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-15** — Raw data reorganised into `referendum/`, `municipal/`, `covariates/`; 2011 and Dec 2016 referendums, all municipal elections 2012–2025, Chamber 2018 and ISTAT population 2020/2022, MEF income 2019/2021, census education 2021/2022, 2009 referendum, municipal and provincial elections, 2020 regional elections, 2020 boundaries, 2019 European elections and ISTAT altitude added; list of special-statute municipalities voting in Sep 2020 built from official sources (`scripts/00_special_statute_2020.py`); large text files stored as ZIP; `scripts/helpers/read_zip.R` added.
 - **2026-11-14** — README and `.gitignore` added; repository initialised.
 - **2026-11-10** — Abstract finalised (`paper/abstract.tex`).
 - **2026-11-08** — Group chose the referendum IV project; preliminary analysis completed.
