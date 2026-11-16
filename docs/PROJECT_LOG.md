@@ -63,7 +63,9 @@ to the current state, for example before the presentation.
   | June 2025 | yes | 14.6% |
   | September 2020 | no | 0.2% |
 
-  These people were at the polling station and still abstained. So abstainers
+  (First-question counts; Step 5 gives the final figures, averaged over each
+  referendum's questions.) These people were at the polling station and still
+  abstained. So abstainers
   come in two kinds, and our data can separate them: *compliers* vote once they
   are there (passive abstainers), *decliners* refuse (deliberate abstainers).
 - **What we chose, and why.**
@@ -110,13 +112,55 @@ to the current state, for example before the presentation.
   referendums from 2016 to 2026; 744 of them voted for mayor on referendum day in
   2022, and 604 in 2020.
 
+## Step 5. The main results (16 November, pull request #4)
+
+- **What we did.** Estimated the paper's main results on the panel.
+  - `scripts/helpers/estimation.R` holds the estimation tools, explained in plain
+    words at the top of the file.
+  - `scripts/03_descriptives.R` checks that the comparison is fair.
+  - `scripts/04_main.R` produces the results.
+- **First, a check.** The estimation code was moved from the preliminary folder.
+  On the same 6,481 municipalities, the new code returns the preliminary
+  estimates exactly (`scripts/checks/check_against_preliminary.R`).
+- **How the estimate works, in one paragraph.** For each municipality we take
+  the change in turnout and in YES and NO votes between a referendum and an
+  earlier one in which nobody had a local election. We then compare that change
+  between municipalities that voted for mayor on referendum day and the others
+  in the same province. The extra turnout is the share of compliers. The extra
+  YES and NO votes say how they voted. What is left belongs to the regular voters.
+- **What we found.**
+  - *Turnout (H1).* A mayoral election on referendum day raised 2022 turnout by
+    37 points (counting every elector the same). In the three earlier
+    referendums the same municipalities differ from the others by at most 0.5
+    points; in the two later ones by at most 1.1 points on turnout and 1.3 on the
+    YES share (Figure 1).
+  - *How compliers vote (H3).* In June 2022, 57.5% of compliers voted YES against
+    68.8% of regular voters: a gap of −11.3 points (95% interval −13.6 to −7.7).
+    In September 2020, with no quorum, there is no negative gap: +7.4 points
+    weighted (interval −0.7 to +11.8), +0.1 unweighted.
+  - *Ballot refusal (H2).* Of the people who voted in the local election, 16.3%
+    (2009), 14.9% (2022) and 14.6% (2025) declined the referendum ballot when a
+    quorum applied, and 0.2% in 2020 when it did not (Figure 2).
+  - *Who is who.* In June 2022, of every 100 electors where a mayor was being
+    elected: 14 regular voters, 37 compliers, 9 decliners, 40 did not come.
+- **What we must be honest about.**
+  - The two groups are very similar before 2022, but not identical: differences
+    of up to 0.5 points are sometimes statistically detectable because the sample
+    is large. Stage 3 will measure how much they could move the gap.
+  - The 2020 result depends on the weighting. The safe statement is "no negative
+    gap in 2020".
+  - On two of the five 2022 questions compliers split about evenly.
+  - Ballot refusal shows that people abstain on purpose. It does not show why:
+    opposition and lack of interest look the same in these counts.
+- **Where to look.** README section *Results so far*; tables in `output/tables/`;
+  figures in `output/figures/`.
+
 ---
 
 ## What comes next
 
 | Stage | Content |
 |---|---|
-| 2 | Main estimates: effect on turnout, how compliers vote, ballot refusal, the quorum against no-quorum contrast. First results for the TA meeting. |
-| 3 | Robustness checks, differences across groups, replication of Armillei & Cavallotti (2021), the 2009 and 2025 referendums. |
+| 3 | Robustness checks, how much the small pre-existing differences matter, differences across groups, replication of Armillei & Cavallotti (2021), the 2009 and 2025 referendums. |
 | 4 | Bounds on the outcome at higher turnout, and the Bayesian model. |
 | 5 | Paper (3,000 words), supplement, slides. |

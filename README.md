@@ -7,10 +7,10 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 15 Nov 2026):** design agreed and written down below;
-> raw data complete; **Stage 1 done: the municipality panel is built**
-> (`data/processed/panel.csv.gz`). Next: Stage 2, main estimates and ballot refusal,
-> then the TA meeting with first results.
+> **Status (last updated 16 Nov 2026):** Stage 2 done: the **main results** are
+> estimated (see [Results so far](#results-so-far)). Next: the TA meeting with
+> these results, then Stage 3 (robustness checks and the replication of the
+> closest paper).
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -24,7 +24,7 @@ study on existing data.
 2. [Team](#team)
 3. [Research question and hypotheses](#research-question-and-hypotheses)
 4. [Research design](#research-design)
-5. [Preliminary results](#preliminary-results)
+5. [Results so far](#results-so-far)
 6. [Data](#data)
 7. [Repository structure](#repository-structure)
 8. [How to reproduce](#how-to-reproduce)
@@ -148,37 +148,67 @@ and data 350; design 500; results 700; validity and limitations 520; discussion
 across episodes; bounds with posterior) and one table (main estimates).
 Everything else goes in the supplement.
 
-## Preliminary results
+## Results so far
 
-These come from [`preliminary analysis/`](preliminary%20analysis/) and from checks
-on the new panel. They are **not** final estimates: Stage 2 must reproduce or
-revise them.
+From Stage 2 (`scripts/03_descriptives.R`, `scripts/04_main.R`), on the main
+sample of 6,496 municipalities. Robustness checks (Stage 3) and bounds (Stage 4)
+are still to come, so read these as first results, not final ones.
 
-| Complier preferences | 2022 (quorum) | 2020 (no quorum) |
-|---|---|---|
-| First stage (turnout, points) | +38.9 | +24.0 |
-| Complier YES share, unweighted | 60.8% | 72.8% |
-| Regular-voter YES share, unweighted | 71.4% | 72.7% |
-| Gap, unweighted (s.e.) | −10.6 (0.9) | +0.1 (1.3) |
-| Gap, elector-weighted (s.e.) | −11.3 (1.6) | +7.4 (3.4) |
+**1. A mayoral election on referendum day raises turnout sharply (H1).**
+Differences between concurrent and other municipalities are close to zero in
+every other referendum, before and after.
 
-| Ballot refusal | Local election the same day | Municipalities | Local voters who declined |
-|---|---|---|---|
-| June 2009, quorum | Municipal or provincial runoff | 1,675 | 17.2% |
-| June 2022, quorum | Municipal first round | 753 | 14.8% |
-| June 2025, quorum | Municipal runoff | 13 | 14.6% |
-| September 2020, no quorum | Municipal first round | 606 | 0.2% |
+![Figure 1: event study](output/figures/fig1_event_study.png)
 
-Other preliminary findings:
+**2. Under a quorum, compliers are less favourable to YES than regular voters;
+without a quorum they are not (H3).** Standard errors in brackets.
 
-- Balance and pre-trends are within ±0.5 points.
-- About a quarter of compliers cast blank or invalid ballots.
-- Turnout under universal concurrency would have been about 46% in 2022, still
-  below the quorum.
-- Compliers are still majority YES. If decliners are counted as NO, the YES share
-  among everyone brought to the polling station falls from about 61% to about
-  47% (rough calculation).
-- A rainfall instrument was tested and dropped: its first stage is too weak.
+| | June 2022 (quorum), weighted | June 2022, unweighted | Sept 2020 (no quorum), weighted | Sept 2020, unweighted |
+|---|---|---|---|---|
+| Concurrent municipalities | 744 | 744 | 604 | 604 |
+| Effect on turnout = share of compliers (points) | 37.1 (0.7) | 38.9 (0.5) | 18.9 (0.7) | 24.1 (0.5) |
+| Complier YES share | 57.5% (0.6) | 60.8% (0.5) | 77.8% (2.5) | 72.8% (1.0) |
+| Regular-voter YES share | 68.8% (1.2) | 71.4% (0.5) | 70.4% (0.9) | 72.7% (0.4) |
+| Gap (points) | −11.3 (1.5) | −10.6 (0.9) | +7.4 (3.3) | +0.1 (1.3) |
+| 95% interval of the gap | −13.6 to −7.7 | −12.1 to −8.9 | −0.7 to +11.8 | −2.3 to +2.8 |
+| Compliers casting a blank or invalid ballot | 21% | 25% | 7% | 9% |
+
+"Weighted" counts every elector the same and is our headline; "unweighted"
+counts every municipality the same. The 2022 gap minus the 2020 gap is −18.7
+points weighted (s.e. 3.5) and −10.7 unweighted (s.e. 1.6).
+
+**3. Under a quorum, about one local-election voter in seven declines the
+referendum ballot; without a quorum almost nobody does (H2).** These are counts,
+not estimates.
+
+| Referendum | Local election the same day | Municipalities | Local voters | Declined the referendum ballot |
+|---|---|---|---|---|
+| June 2009, quorum | Municipal or provincial runoff | 1,675 | 6.73 million | 16.3% |
+| June 2022, quorum | Municipal first round | 753 | 3.74 million | 14.9% |
+| June 2025, quorum | Municipal runoff | 13 | 0.24 million | 14.6% |
+| September 2020, no quorum | Municipal first round | 606 | 3.10 million | 0.2% |
+
+![Figure 2: ballot refusal and the four groups of electors](output/figures/fig2_ballot_refusal.png)
+
+In June 2022, of every 100 electors where a mayor was being elected, 14 were
+regular voters, 37 compliers, 9 decliners and 40 did not come.
+
+**What to keep in mind.**
+
+- **The comparison is good but not perfect.** Before 2022 the two groups differ
+  by at most 0.5 points, and after 2022 by at most 1.3, against effects of 37
+  points on turnout and 8 on the YES share. With 6,496 municipalities even such
+  small differences are sometimes statistically detectable. Stage 3 will show how
+  much they could move the gap.
+- **The 2020 result depends on the weighting** (no gap unweighted; compliers more
+  favourable when weighted, with a wide interval). What holds in both: no
+  negative gap in 2020.
+- **On two of the five 2022 questions compliers split almost evenly** (49% and 50%
+  YES when weighted), before counting the decliners.
+- **Ballot-refusal figures average over a referendum's questions.** Earlier notes
+  used the first question only (17.2% for 2009, 14.8% for 2022).
+- A rainfall instrument was tested in the preliminary analysis and dropped: its
+  effect on turnout is too weak.
 
 ## Data
 
@@ -289,7 +319,8 @@ final project/
 │   │                         Chamber 2018, ISTAT code changes
 │   └── processed/            datasets built by scripts (do not edit by hand)
 ├── scripts/                  final analysis pipeline (numbered, run in order)
-│   └── helpers/              shared functions (read_zip.R)
+│   ├── helpers/              shared functions (reading ZIPs, estimation, figure style)
+│   └── checks/               checks that are not part of the pipeline
 ├── output/                   figures and tables produced by scripts/
 ├── docs/                     PROJECT_LOG.md: what we did at each step, and why
 ├── paper/                    abstract (abstract.tex/.pdf); final report and slides go here
@@ -305,8 +336,11 @@ improve its code in `scripts/`.
 |---|---|---|---|
 | `00_special_statute_2020.py` | – | Lists the special-statute municipalities that voted on 20–21 Sep 2020, from official sources (Python; needs `pdftotext`) | done |
 | `02_build_panel.R` | 1 | Reads every raw file, harmonises municipality ids, attaches ISTAT codes and covariates, builds the panel | done |
-| `03_descriptives.R` | 2 | Descriptive table, balance, event study | to do |
-| `04_main.R` | 2 | Complier estimates (unweighted and elector-weighted), ballot refusal, quorum contrast | to do |
+| `helpers/estimation.R` | 2 | The estimation tools shared by scripts 03 to 06, explained in plain words | done |
+| `helpers/plot_style.R` | 2 | One look for every figure | done |
+| `checks/check_against_preliminary.R` | 2 | Confirms the new code returns the preliminary estimates on the same municipalities | done |
+| `03_descriptives.R` | 2 | Referendums at a glance, balance, event study (Figure 1) | done |
+| `04_main.R` | 2 | Complier estimates (Table 1), quorum contrast, ballot refusal and the four groups (Figure 2) | done |
 | `05_robustness.R` | 3 | Alternative specifications, heterogeneity, 2009 and 2025 | to do |
 | `05b_replication_ac.R` | 3 | Armillei & Cavallotti (2021) replication and reconciliation | to do |
 | `06_bounds_bayes.R` | 4 | Counterfactuals, bounds, hierarchical model | to do |
@@ -325,6 +359,21 @@ from `scripts/`, about one minute):
 
 `output/tables/data_verification.csv` logs row counts, match rates and checks from
 the last build. Read `istat` as text so leading zeros survive.
+
+**Results** in `output/` (rebuild with scripts 03 and 04):
+
+| File | Content |
+|---|---|
+| `tables/main_estimates.csv` | Table 1: compliers and regular voters, by question and weighting |
+| `tables/quorum_contrast.csv` | The 2022 gap, the 2020 gap and their difference |
+| `tables/ballot_refusal.csv` | Ballot refusal in the four referendums |
+| `tables/decomposition.csv` | Regular voters, compliers, decliners and absent electors |
+| `tables/event_study.csv`, `event_study_pretests.csv` | Every event-study coefficient; joint tests of the pretests |
+| `tables/balance_2022.csv`, `balance_2020.csv` | Concurrent against other municipalities before the referendum |
+| `tables/referendums_overview.csv` | The eight referendums at a glance |
+| `tables/check_reproduction.csv` | New code against preliminary estimates |
+| `figures/fig1_event_study`, `fig2_ballot_refusal` | The paper's first two figures (PDF and PNG) |
+| `figures/figS_*` | Supplementary figures: 2020 event study, raw averages, compliers by question |
 
 ## How to reproduce
 
@@ -357,6 +406,9 @@ Run the scripts in numeric order from `scripts/`. Random seeds are fixed
 cd scripts
 python3 -I 00_special_statute_2020.py   # optional: its output is already committed
 Rscript 02_build_panel.R                # about one minute; writes data/processed/
+Rscript 03_descriptives.R               # a few seconds; balance, event study, Figure 1
+Rscript 04_main.R                       # about two minutes; Table 1, Figure 2
+Rscript checks/check_against_preliminary.R   # optional check
 ```
 
 **Paper**
@@ -402,8 +454,8 @@ git-ignored, and never in code.
 | Stage | Content | Target dates | Status |
 |---|---|---|---|
 | 1 | Municipality panel | 16–17 Nov | done (15 Nov) |
-| 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | to do |
-| 3 | Robustness, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 20–22 Nov | to do |
+| 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
+| 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | to do |
 | 4 | Bounds, counterfactuals, Bayesian model | 23–24 Nov | to do |
 | 5 | Paper, supplement, slides, access instructions | 24–28 Nov | to do |
 
@@ -416,8 +468,8 @@ git-ignored, and never in code.
 - [x] Stage 1: build the panel with ISTAT codes, covariates and ballot-refusal counts
 - [ ] Assign responsibilities in the [Team](#team) table, including who writes the introduction, validity discussion and conclusion
 - [ ] Ask the TA: do tables, captions, references and the supplement count toward the 3,000 words; is the reframed headline fine
-- [ ] Stage 2: main estimates, event study, ballot refusal
-- [ ] Stage 3: robustness; replicate Armillei & Cavallotti (2021) and reconcile 952 against their 962 treated municipalities
+- [x] Stage 2: main estimates, event study, ballot refusal
+- [ ] Stage 3: robustness; how much the small pre-existing differences could move the gap; replicate Armillei & Cavallotti (2021) and reconcile 952 against their 962 treated municipalities; why the 2020 result depends on weighting
 - [ ] Stage 4: bounds and Bayesian model
 - [ ] Stage 5: report (all four validity types, AI disclosure, verified references), slides, rehearsal
 - [ ] Cite the Ministry's own instructions for the rule that a declined ballot does not count toward the quorum
@@ -489,7 +541,8 @@ Generative AI (Claude, by Anthropic) was used for:
   files, and writing `scripts/00_special_statute_2020.py`;
 - design: discussing alternative framings, specifications and validity threats
   (the group chose among them), and the ballot-refusal check;
-- writing `scripts/02_build_panel.R`;
+- writing `scripts/02_build_panel.R`, `03_descriptives.R`, `04_main.R` and the
+  helpers, and drafting the figures;
 - this README.
 
 All numbers come from our scripts, and the group checks references and factual
@@ -500,6 +553,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-16** — Stage 2: main results. Estimation tools moved to `scripts/helpers/estimation.R` and checked against the preliminary estimates; `03_descriptives.R` (balance, event study, Figure 1) and `04_main.R` (Table 1, quorum contrast, ballot refusal, Figure 2).
 - **2026-11-15** — Design agreed (headline "who abstains", ballot refusal as second main result, bounds, focused Bayesian part); Stage 1: `scripts/02_build_panel.R` builds the panel with ISTAT codes, covariates, the 2009 episode and ballot-refusal counts.
 - **2026-11-15** — Raw data reorganised into `referendum/`, `municipal/`, `covariates/`; 2011 and Dec 2016 referendums, all municipal elections 2012–2025, Chamber 2018 and ISTAT population 2020/2022, MEF income 2019/2021, census education 2021/2022, 2009 referendum, municipal and provincial elections, 2020 regional elections, 2020 boundaries, 2019 European elections and ISTAT altitude added; list of special-statute municipalities voting in Sep 2020 built from official sources (`scripts/00_special_statute_2020.py`); large text files stored as ZIP; `scripts/helpers/read_zip.R` added.
 - **2026-11-14** — README and `.gitignore` added; repository initialised.
