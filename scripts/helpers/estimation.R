@@ -46,11 +46,13 @@ setFixest_notes(FALSE)
 #   B     the main sample: ordinary-statute municipalities present in all six
 #         referendums 2016-2026, one row per municipality x referendum x question
 #   attr  one row per municipality with its fixed characteristics
+#   extra optional: special-statute regions to add (e.g. "SARDEGNA"), used
+#         only in robustness checks
 # ---------------------------------------------------------------------
-load_main_sample <- function(root = normalizePath("..")) {
+load_main_sample <- function(root = normalizePath(".."), extra = character(0)) {
   pan <- fread(file.path(root, "data", "processed", "panel.csv.gz"),
                colClasses = list(character = "istat"))
-  B <- pan[ordinary == 1 & balanced == 1]
+  B <- pan[(ordinary == 1 | rk22 %in% extra) & balanced == 1]
   B[, reg := rk22]
   # characteristics that do not change over time, read from the June 2022 rows
   keep <- c("key", "istat", "prov", "reg", "macro", "e16",
