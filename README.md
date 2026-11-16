@@ -7,10 +7,10 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 16 Nov 2026):** Stage 2 done: the **main results** are
-> estimated (see [Results so far](#results-so-far)). Next: the TA meeting with
-> these results, then Stage 3 (robustness checks and the replication of the
-> closest paper).
+> **Status (last updated 16 Nov 2026):** Stages 2 and 3 done: the main results are
+> estimated and have been through the robustness checks and the replication of the
+> closest paper (see [Results so far](#results-so-far)). Next: Stage 4, bounds on
+> the outcome at higher turnout and the Bayesian model. TA meeting: 24 Nov, 10:00.
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -155,9 +155,9 @@ Everything else goes in the supplement.
 
 ## Results so far
 
-From Stage 2 (`scripts/03_descriptives.R`, `scripts/04_main.R`), on the main
-sample of 6,496 municipalities. Robustness checks (Stage 3) and bounds (Stage 4)
-are still to come, so read these as first results, not final ones.
+From Stages 2 and 3 (`scripts/03_descriptives.R` to `05b_replication_ac.R`), on
+the main sample of 6,496 municipalities. The bounds on the outcome at higher
+turnout (Stage 4) are still to come.
 
 **1. A mayoral election on referendum day raises turnout sharply (H1).**
 Differences between concurrent and other municipalities are close to zero in
@@ -198,16 +198,86 @@ not estimates.
 In June 2022, of every 100 electors where a mayor was being elected, 14 were
 regular voters, 37 compliers, 9 decliners and 40 did not come.
 
+**4. The 2022 gap survives every check we ran (Stage 3).**
+
+| Check | Gap, weighted | Gap, unweighted |
+|---|---|---|
+| Main estimate | −11.3 (1.5) | −10.6 (0.9) |
+| Ten other specifications: range | −7.6 to −12.3 | −8.4 to −11.3 |
+| Worst case for pre-existing differences | −3.5 | −6.3 |
+| Seventeen groups of municipalities: range | −3.4 to −16.6 | −6.2 to −15.9 |
+| Towns with a single mayoral candidate (no local campaign) | −6.1 (2.7) | −6.4 (2.1) |
+
+The other specifications change the baseline referendum, the fixed effects, the
+clustering, the sample (regular calendar only, no mergers, small towns, Sardinia
+added) and the instrument (the electoral calendar alone). All compare
+municipalities within the same province or region; with no such restriction the
+gap is larger (−14.9 and −19.1), but that comparison is not credible. "Worst case" assumes
+that the largest difference seen in any referendum without a mayoral election
+was also hiding in June 2022, in the least favourable direction.
+
+**5. The same gap appears in the other two quorum referendums.**
+
+| Referendum, local election | Concurrent municipalities | Gap, weighted | Gap, unweighted |
+|---|---|---|---|
+| June 2025, mayoral runoffs | 13 | −20.7 (3.0) | −18.9 (5.5) |
+| June 2009, mayoral runoffs | 66 | −8.4 (1.1) | −12.5 (1.0) |
+| June 2009, provincial runoffs | 1,516 | −9.9 (2.5) | −11.6 (3.6) |
+
+Runoffs happen only where the first round was close, so these comparisons are
+weaker than 2022. They are supporting evidence.
+
+**6. In 2020, without a quorum, there is no robust gap.** Across eleven
+specifications and two weightings the 2020 gap ranges from −3.5 to +12.8 points,
+and changes sign with the baseline referendum and the weighting. It is never as
+negative as the 2022 gap.
+
+**7. The closest paper is replicated and reconciled.** Armillei & Cavallotti
+(2021) compare municipalities within the single year 2020, with controls.
+
+| | Their Table 2 | Their regression on our data |
+|---|---|---|
+| Turnout (points) | +24.25 (0.53) | +24.48 (0.52) |
+| YES share (points) | −0.96 (0.22) | −0.77 (0.23) |
+| Blank ballots (points) | +1.99 (0.08) | +2.05 (0.09) |
+
+- Their YES-share effect implies a complier gap of −1.2 points (s.e. 0.9), not
+  far from zero.
+- **Placebo:** their regression also "finds" that the 2020 mayoral election
+  changed the results of December 2016: +1.0 points on turnout (s.e. 0.2), −0.4
+  on the YES share (0.3). An election cannot affect a vote held four years
+  earlier, so their controls leave some pre-existing differences in.
+- Once each municipality is compared with itself, the YES-share effect falls to
+  −0.3 (0.3) and the gap to +0.4 (1.4), which is our estimate.
+- We count 952 municipalities voting for mayor on 20–21 September 2020; they
+  report 962 and the Tuttitalia tally gives 955. The differences are one
+  municipality each in Abruzzo, Friuli-Venezia Giulia and Tuscany, plus seven we
+  cannot trace.
+- Their second design, a comparison across regional borders for *regional*
+  elections, is a different treatment from ours. We decided not to replicate it
+  and will say so in the paper.
+
+**8. Ballot refusal is not explained by emigrants coming home to vote.** Italians
+living abroad are on the municipal roll but vote in the referendum by post. Where
+they are fewest (3% of the roll), 11.6% of local voters still declined in 2022;
+in 2020 refusal was 0.1% there and 1.4% where they are most numerous. Refusal is
+lower where the centre-right, which sponsored the 2022 questions, is stronger
+(−4.5 points per standard deviation), and higher in smaller, poorer and older
+municipalities.
+
 **What to keep in mind.**
 
 - **The comparison is good but not perfect.** Before 2022 the two groups differ
   by at most 0.5 points, and after 2022 by at most 1.3, against effects of 37
   points on turnout and 8 on the YES share. With 6,496 municipalities even such
-  small differences are sometimes statistically detectable. Stage 3 will show how
-  much they could move the gap.
-- **The 2020 result depends on the weighting** (no gap unweighted; compliers more
-  favourable when weighted, with a wide interval). What holds in both: no
-  negative gap in 2020.
+  small differences are sometimes statistically detectable. In the worst case
+  they shrink the gap to −3.5 points; they do not remove it.
+- **2020 is the weaker leg.** The honest statement is "no robust gap in 2020",
+  not "exactly zero".
+- **One oddity in the data:** in Castelguidone a single person voted in the 2022
+  mayoral election (one outside list, boycotted). It stays in the estimates as a
+  municipality with a scheduled election and is left out of the
+  municipality-level analysis of ballot refusal.
 - **On two of the five 2022 questions compliers split almost evenly** (49% and 50%
   YES when weighted), before counting the decliners.
 - **Ballot-refusal figures average over a referendum's questions.** Earlier notes
@@ -346,8 +416,8 @@ improve its code in `scripts/`.
 | `checks/check_against_preliminary.R` | 2 | Confirms the new code returns the preliminary estimates on the same municipalities | done |
 | `03_descriptives.R` | 2 | Referendums at a glance, balance, event study (Figure 1) | done |
 | `04_main.R` | 2 | Complier estimates (Table 1), quorum contrast, ballot refusal and the four groups (Figure 2) | done |
-| `05_robustness.R` | 3 | Alternative specifications, heterogeneity, 2009 and 2025 | to do |
-| `05b_replication_ac.R` | 3 | Armillei & Cavallotti (2021) replication and reconciliation | to do |
+| `05_robustness.R` | 3 | Other specifications, sensitivity to pre-existing differences, groups of municipalities, who declines, 2009 and 2025 | done |
+| `05b_replication_ac.R` | 3 | Armillei & Cavallotti (2021): replication, placebo, bridge to our estimate | done |
 | `06_bounds_bayes.R` | 4 | Counterfactuals, bounds, hierarchical model | to do |
 | `01_download.R` | 5 | Source links and checksums for every raw file (access instructions) | to do |
 
@@ -377,8 +447,14 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/balance_2022.csv`, `balance_2020.csv` | Concurrent against other municipalities before the referendum |
 | `tables/referendums_overview.csv` | The eight referendums at a glance |
 | `tables/check_reproduction.csv` | New code against preliminary estimates |
+| `tables/robustness_2022.csv`, `robustness_2020.csv` | The gap under other specifications |
+| `tables/sensitivity_pretests.csv` | The 2022 gap if pre-existing differences were hiding in it |
+| `tables/heterogeneity_2022.csv` | The gap in seventeen groups of municipalities |
+| `tables/other_quorum_referendums.csv` | Complier estimates for 2009 and 2025 |
+| `tables/who_declines_2022.csv`, `ballot_refusal_by_electors_abroad.csv` | Where ballot refusal is higher; the electors-abroad check |
+| `tables/replication_ac_*.csv` | Replication of Armillei & Cavallotti (2021): their table, placebo, bridge |
 | `figures/fig1_event_study`, `fig2_ballot_refusal` | The paper's first two figures (PDF and PNG) |
-| `figures/figS_*` | Supplementary figures: 2020 event study, raw averages, compliers by question |
+| `figures/figS_*` | Supplementary figures: 2020 event study, raw averages, compliers by question, robustness, groups |
 
 ## How to reproduce
 
@@ -413,6 +489,8 @@ python3 -I 00_special_statute_2020.py   # optional: its output is already commit
 Rscript 02_build_panel.R                # about one minute; writes data/processed/
 Rscript 03_descriptives.R               # a few seconds; balance, event study, Figure 1
 Rscript 04_main.R                       # about two minutes; Table 1, Figure 2
+Rscript 05_robustness.R                 # about eight minutes; robustness, groups, 2009 and 2025
+Rscript 05b_replication_ac.R            # about two minutes; replication of the closest paper
 Rscript checks/check_against_preliminary.R   # optional check
 ```
 
@@ -460,7 +538,7 @@ git-ignored, and never in code.
 |---|---|---|---|
 | 1 | Municipality panel | 16–17 Nov | done (15 Nov) |
 | 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
-| 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | to do |
+| 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | done (16 Nov) |
 | 4 | Bounds, counterfactuals, Bayesian model | 23–24 Nov | to do |
 | 5 | Paper, supplement, slides, access instructions | 24–28 Nov | to do |
 
@@ -475,7 +553,8 @@ git-ignored, and never in code.
 - [x] Book the TA meeting: 24 Nov, 10:00
 - [ ] Ask the TA: do tables, captions, references and the supplement count toward the 3,000 words; is the reframed headline fine
 - [x] Stage 2: main estimates, event study, ballot refusal
-- [ ] Stage 3: robustness; how much the small pre-existing differences could move the gap; replicate Armillei & Cavallotti (2021) and reconcile 952 against their 962 treated municipalities; why the 2020 result depends on weighting
+- [x] Stage 3: robustness; sensitivity to pre-existing differences; groups; 2009 and 2025; replication of Armillei & Cavallotti (2021)
+- [x] Decided (16 Nov): their border design for regional elections is not replicated. It is a different treatment from ours; the paper will say so
 - [ ] Stage 4: bounds and Bayesian model
 - [ ] Stage 5: report (all four validity types, AI disclosure, verified references), slides, rehearsal
 - [ ] Cite the Ministry's own instructions for the rule that a declined ballot does not count toward the quorum
@@ -523,8 +602,8 @@ paper.
   municipalities). Renamed municipalities are linked through the code; merged
   ones are kept apart. The main sample is 6,496 ordinary-statute municipalities,
   15 more than the preliminary panel, all of them renamings.
-- **`sf` and `rdrobust` are not installed.** Stage 3 needs them for maps and the
-  border design (`install.packages(c("sf", "rdrobust"))`).
+- **Maps.** The R package `sf` is not installed. It is needed only if we want a
+  map of concurrent municipalities for the slides (`install.packages("sf")`).
 - **Special-statute regions** (Sicily, Sardinia, Valle d'Aosta, Trentino-Alto
   Adige, Friuli-Venezia Giulia) are excluded from the main sample. Sardinia can be
   added as a robustness check.
@@ -547,8 +626,8 @@ Generative AI (Claude, by Anthropic) was used for:
   files, and writing `scripts/00_special_statute_2020.py`;
 - design: discussing alternative framings, specifications and validity threats
   (the group chose among them), and the ballot-refusal check;
-- writing `scripts/02_build_panel.R`, `03_descriptives.R`, `04_main.R` and the
-  helpers, and drafting the figures;
+- writing the scripts in `scripts/` (02 to 05b and the helpers) and drafting the
+  figures;
 - this README.
 
 All numbers come from our scripts, and the group checks references and factual
@@ -559,6 +638,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-16** — Stage 3: `05_robustness.R` (other specifications, sensitivity, groups, who declines, 2009 and 2025) and `05b_replication_ac.R` (replication of Armillei & Cavallotti 2021, placebo, bridge to our estimate). Presentation parts assigned; TA meeting booked for 24 Nov.
 - **2026-11-16** — Stage 2: main results. Estimation tools moved to `scripts/helpers/estimation.R` and checked against the preliminary estimates; `03_descriptives.R` (balance, event study, Figure 1) and `04_main.R` (Table 1, quorum contrast, ballot refusal, Figure 2).
 - **2026-11-15** — Design agreed (headline "who abstains", ballot refusal as second main result, bounds, focused Bayesian part); Stage 1: `scripts/02_build_panel.R` builds the panel with ISTAT codes, covariates, the 2009 episode and ballot-refusal counts.
 - **2026-11-15** — Raw data reorganised into `referendum/`, `municipal/`, `covariates/`; 2011 and Dec 2016 referendums, all municipal elections 2012–2025, Chamber 2018 and ISTAT population 2020/2022, MEF income 2019/2021, census education 2021/2022, 2009 referendum, municipal and provincial elections, 2020 regional elections, 2020 boundaries, 2019 European elections and ISTAT altitude added; list of special-statute municipalities voting in Sep 2020 built from official sources (`scripts/00_special_statute_2020.py`); large text files stored as ZIP; `scripts/helpers/read_zip.R` added.
