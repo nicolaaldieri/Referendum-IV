@@ -50,10 +50,23 @@ theme_paper <- function(base_size = 9) {
 }
 theme_set(theme_paper())
 
+# A PDF stores the moment it was created, so the same figure saved twice gives two
+# different files and Git reports a change where there is none. fix_pdf_date()
+# overwrites that time stamp with a fixed one; nothing visible changes.
+fix_pdf_date <- function(f) {
+  b <- readBin(f, "raw", file.size(f))
+  for (tag in c("/CreationDate (D:", "/ModDate (D:")) {
+    pos <- grepRaw(tag, b, fixed = TRUE)
+    if (length(pos)) { i <- pos + nchar(tag); b[i:(i + 13)] <- charToRaw("20260101000000") }
+  }
+  writeBin(b, f)
+}
+
 # Save a figure twice: PDF for the paper, PNG for slides and for viewing on GitHub.
 save_fig <- function(plot, name, width = 7, height = 3.1, dir = file.path(normalizePath(".."), "output", "figures")) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   ggsave(file.path(dir, paste0(name, ".pdf")), plot, width = width, height = height)
+  fix_pdf_date(file.path(dir, paste0(name, ".pdf")))
   ggsave(file.path(dir, paste0(name, ".png")), plot, width = width, height = height, dpi = 200, bg = "white")
   invisible(plot)
 }
