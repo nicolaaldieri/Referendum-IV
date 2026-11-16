@@ -56,16 +56,21 @@ referendum, which had no quorum, 0.2% did.
 
 ## Team
 
-| Member | Main responsibilities |
-|---|---|
-| Nicola Aldieri | *to be assigned* |
-| Tommaso Maria Bertolusso | *to be assigned* |
-| Pietro De Giosa | *to be assigned* |
-| Francesco Litterio | *to be assigned* |
-| Georgina Margaret Smiles | *to be assigned* |
+Responsibilities are for the **final presentation** (30 Nov to 3 Dec, 12 minutes,
+every member speaks), in speaking order. The same split guides who leads each part
+of the written report.
 
-Every member must be able to present any part of the project and answer questions
-on it (course rule), so responsibilities set who *leads* a part, not who *knows* it.
+| Order | Part of the presentation | Presenter |
+|---|---|---|
+| 1 | Introduction and literature review | Pietro De Giosa |
+| 2 | Data | Francesco Litterio |
+| 3 | Methodology and empirical setting | Nicola Aldieri |
+| 4 | Validity threats | Tommaso Maria Bertolusso |
+| 5 | Conclusion | Georgina Margaret Smiles |
+
+Open: who presents the results (currently assumed to sit with the methodology part).
+Every member must be able to answer questions on any part (course
+rule), so the split sets who *leads* a part, not who *knows* it.
 
 ## Research question and hypotheses
 
@@ -445,7 +450,7 @@ git-ignored, and never in code.
 | Date | Milestone |
 |---|---|
 | 10 Nov 2026 | Abstract (≤ 15 lines / 300 words) — `paper/abstract.pdf` |
-| mid-Nov | TA appointment (one per group) with first results |
+| 24 Nov 2026, 10:00 | TA appointment (one per group), with the Stage 2 results |
 | 29 Nov 2026 | Final report (PNAS style, ≤ 3,000 words), slides and code on Blackboard |
 | 30 Nov – 3 Dec 2026 | Presentation (max 12 minutes; every member speaks) |
 
@@ -466,7 +471,8 @@ git-ignored, and never in code.
 - [x] Download the raw data
 - [x] Agree the design: headline, hypotheses, main model, validity plan (15 Nov)
 - [x] Stage 1: build the panel with ISTAT codes, covariates and ballot-refusal counts
-- [ ] Assign responsibilities in the [Team](#team) table, including who writes the introduction, validity discussion and conclusion
+- [x] Assign presentation parts in the [Team](#team) table (15 Nov); still open: who presents the results
+- [x] Book the TA meeting: 24 Nov, 10:00
 - [ ] Ask the TA: do tables, captions, references and the supplement count toward the 3,000 words; is the reframed headline fine
 - [x] Stage 2: main estimates, event study, ballot refusal
 - [ ] Stage 3: robustness; how much the small pre-existing differences could move the gap; replicate Armillei & Cavallotti (2021) and reconcile 952 against their 962 treated municipalities; why the 2020 result depends on weighting
