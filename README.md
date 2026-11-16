@@ -65,12 +65,11 @@ of the written report.
 | 1 | Introduction and literature review | Pietro De Giosa |
 | 2 | Data | Francesco Litterio |
 | 3 | Methodology and empirical setting | Nicola Aldieri |
-| 4 | Validity threats (shared) | Nicola Aldieri and Georgina Margaret Smiles |
+| 4 | Validity threats | Tommaso Maria Bertolusso |
 | 5 | Conclusion | Georgina Margaret Smiles |
-| – | *To be assigned* | Tommaso Maria Bertolusso |
 
-Open: Tommaso's part, and who presents the results (currently assumed to sit with the
-methodology part). Every member must be able to answer questions on any part (course
+Open: who presents the results (currently assumed to sit with the methodology part).
+Every member must be able to answer questions on any part (course
 rule), so the split sets who *leads* a part, not who *knows* it.
 
 ## Research question and hypotheses
@@ -472,7 +471,7 @@ git-ignored, and never in code.
 - [x] Download the raw data
 - [x] Agree the design: headline, hypotheses, main model, validity plan (15 Nov)
 - [x] Stage 1: build the panel with ISTAT codes, covariates and ballot-refusal counts
-- [x] Assign presentation parts in the [Team](#team) table (15 Nov); still open: Tommaso's part and who presents the results
+- [x] Assign presentation parts in the [Team](#team) table (15 Nov); still open: who presents the results
 - [x] Book the TA meeting: 24 Nov, 10:00
 - [ ] Ask the TA: do tables, captions, references and the supplement count toward the 3,000 words; is the reframed headline fine
 - [x] Stage 2: main estimates, event study, ballot refusal
