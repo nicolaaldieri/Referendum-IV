@@ -206,11 +206,92 @@ to the current state, for example before the presentation.
 - **Where to look.** README section *Results so far*, points 4 to 8; figures
   `figS_robustness` and `figS_heterogeneity`.
 
+## Step 7. Would the referendums have passed? Bounds, Bayesian model, outline (17 November, pull request #7)
+
+- **What we did.** Answered the fourth hypothesis in `scripts/06_bounds_bayes.R`,
+  and wrote the plan of the report, section by section, in `paper/outline.md`.
+- **Why.** Steps 5 and 6 say who abstains. This step asks whether it mattered:
+  would the five June 2022 referendums have passed if more people had come to
+  the polling station?
+- **Three steps, from the fewest assumptions to the most.**
+  - *Where a mayor was elected* (744 municipalities), nothing needs estimating:
+    we see the referendum votes and the decliners. Referendum turnout there was
+    51.2%, above 50%, and YES won all five questions. Only the decliners'
+    vote is unknown, so we counted them all as NO, then all as YES: Q1 and Q2
+    lose if they all vote NO, Q3 to Q5 win anyway.
+  - *A mayoral election everywhere* ("universal concurrency"): a model predicts,
+    for every other municipality, the extra voters, YES and NO votes and decliners.
+    Turnout would have stopped at 49.3%: the probability of reaching the quorum
+    is 0.02 to 0.04. With the decliners voting, 57.7%, and Q3 to Q5 would pass
+    even if every decliner voted NO.
+  - *Full turnout:* YES would lose Q3 to Q5 only if the people who stayed home
+    were less than 43% to 44% YES; the compliers were 61% to 64%. Q1 and Q2 are
+    toss-ups.
+- **What it means.** With a mayoral election everywhere, the people who refuse
+  the ballot on purpose would have decided the outcome: by staying out they keep
+  turnout below the quorum, and three questions fail that would have passed had
+  they voted against them. Theory calls this the "no-show paradox".
+- **Why the model changed from the preliminary one.** The preliminary model
+  pooled whole provinces. But a mayoral election brings out fewer extra voters in
+  the large cities of the North and Centre, where people vote less for mayor:
+  Rome would have received the effect of the small towns around it. The new
+  model learns from municipalities and predicts municipalities. It uses the
+  municipality's area and size, its own last mayoral turnout and its habitual
+  referendum turnout (2011 and December 2016), and lets provinces with few
+  concurrent municipalities borrow strength from the others. These predictors
+  explain 45% of the differences in the effect between municipalities, against
+  39% with area and size alone.
+- **Why pool across provinces, when some have only one or two concurrent
+  municipalities?** The groups are the 84 provinces, not the municipalities.
+  Partial pooling is designed for small groups: a province with one concurrent
+  municipality leans mostly on the national prediction, one with thirty mostly
+  on its own data. How much provinces differ is estimated from all 84, and a
+  tighter or looser prior gives the same national results.
+- **Why referendum turnout is measured in 2011 and December 2016 (decided 17
+  November).** The first version used April 2016 turnout. A check without the
+  province effects moved the forecast more than expected, and the reason was
+  this predictor: April 2016 is also the starting point of the effects, so a
+  municipality with an unusually high turnout that day shows a smaller change
+  for that reason alone. This is regression to the mean. Its slope doubled when
+  municipalities were compared within their province (−0.99, against −0.51
+  without province effects). With the 2011 and December 2016 average, which the
+  effects do not use, the slope is −0.67 with province effects and −0.63
+  without, and the province effects no longer change the answer. The forecast
+  barely moves: 49.3% now, 49.4% with April 2016 (49.7% with April 2016 and no
+  province effects, the version that revealed the problem).
+- **How we checked it.**
+  - Four independent chains of the Gibbs sampler agree (R-hat at most 1.01).
+  - The same model written in Stan, a different algorithm, gives the same
+    answers: national turnout 49.3% and the same YES shares.
+  - A tighter or looser prior changes nothing.
+  - A simple version without the model (average effects by area and size) gives
+    49.0%; capping large cities at their own mayoral turnout, 48.5%; leaving the
+    special-statute regions as they were, 45.6%; the same model without province
+    effects, 49.4%; the earlier version with April 2016 turnout, 49.4%. Turnout
+    stays below the quorum in every version.
+- **A gap in the data, filled.** The Ministry's files do not cover Sicily and
+  Friuli-Venezia Giulia, which run their own municipal elections. We identified
+  the municipalities that voted for mayor there by their turnout jump against
+  April 2016. Where we know the answer the rule is right for 98.5% of
+  municipalities; it finds 119 in Sicily and 33 in Friuli-Venezia Giulia, against
+  120 and 33 in the official counts.
+- **Decisions on the paper (17 November).** The title stays "The Silent
+  Majority?". The report uses the official PNAS template. Sections: abstract,
+  keywords, introduction (with the institutional background and policy
+  relevance), literature review, data, methodology, results, discussion,
+  validity, limitations, conclusion. The outline gives each section its length,
+  content, numbers and references, so that everyone can draft from it.
+- **What we must be honest about.** Universal concurrency is a scenario built
+  with a model, not something we observe. It assumes that municipalities without
+  a mayoral election would have reacted like similar ones that had one. The
+  decliners' vote is never observed, which is why we report bounds.
+- **Where to look.** README section *Results so far*, point 9; Figure 3
+  (`output/figures/fig3_outcome.png`); `paper/outline.md`.
+
 ---
 
 ## What comes next
 
 | Stage | Content |
 |---|---|
-| 4 | Bounds on the outcome at higher turnout, and the Bayesian model. |
-| 5 | Paper (3,000 words), supplement, slides. |
+| 5 | Report (3,000 words, official PNAS template) drafted from `paper/outline.md`; supplement; slides for 12 minutes; access instructions for the data (`scripts/01_download.R`). TA meeting on 24 November. |
