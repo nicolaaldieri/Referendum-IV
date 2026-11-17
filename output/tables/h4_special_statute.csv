@@ -1,0 +1,6 @@
+group,municipalities,flagged,electors_flagged,official,share_right,false_positives,false_negatives
+Test of the rule: ordinary-statute regions and Sardinia,6889,803,5982443,810,0.984758310349833,49,56
+FRIULIVENEZIAGIULIA,215,33,187689,33,,,
+SICILIA,390,119,1323155,120,,,
+TRENTINOALTOADIGE,282,0,0,,,,
+VALLEDAOSTA,74,1,137,,,,
