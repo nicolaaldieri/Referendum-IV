@@ -50,7 +50,7 @@ renv/python/
 rsconnect/
 
 # ---------------------------------------------------------------------
-# Python (scripts/helpers/extract_zip.py) caches and local environments
+# Python (scripts/00_special_statute_2020.py) caches and local environments
 # ---------------------------------------------------------------------
 __pycache__/
 *.py[cod]
