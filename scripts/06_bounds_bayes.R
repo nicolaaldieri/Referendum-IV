@@ -56,10 +56,10 @@
 #  their turnout jump with respect to April 2016 (more than 5 points). Where we
 #  know the answer (ordinary-statute regions and Sardinia) the rule is right
 #  for 98.5% of municipalities. It finds 119 municipalities in Sicily and 33 in
-#  Friuli-Venezia Giulia; the official counts are 120 and 33 (Sicily: Regione
-#  Siciliana, as reported by Tuttitalia and the Dire agency; Friuli-Venezia
-#  Giulia: the regional decree calling the elections). To be checked against
-#  the original sources before the paper.
+#  Friuli-Venezia Giulia; the official counts are 120 and 33 (checked on 18 Nov
+#  2026: Friuli-Venezia Giulia, regional decree no. 1050/AAL of 5 April 2022,
+#  which calls elections in 33 municipalities; Sicily, the list of the 120
+#  municipalities that voted, compiled by Tuttitalia).
 #
 #  INPUT : data/processed/panel.csv.gz, data/processed/local_elections.csv.gz,
 #          data/raw/referendum/referendum-20220612/12062022_ReferendumItaliaPiùEstero_Scrutini.xlsx
@@ -558,9 +558,12 @@ pA <- ggplot(ta, aes(y = lab)) +
   geom_errorbar(aes(xmin = 100 * lo, xmax = 100 * hi), width = 0, orientation = "y", colour = col_blue,
                 linewidth = 0.6, na.rm = TRUE) +
   geom_point(aes(x = 100 * est, colour = who, shape = who), size = 2.3) +
-  annotate("text", x = 50, y = 3.5, label = "quorum", size = 2.6, colour = ink_soft, vjust = 0, family = "sans") +
-  geom_text(aes(x = 100 * est, label = ifelse(is.na(p), "", sprintf("probability above 50%%: %.2f", p))),
-            nudge_y = 0.3, size = 2.5, colour = ink_soft, family = "sans") +
+  annotate("text", x = 51.5, y = 3.5, label = "quorum", size = 2.6, colour = ink_soft, hjust = 0, vjust = 0,
+           family = "sans") +
+  # probability that turnout passes 50%; the labels start just right of the
+  # quorum line, so the line never crosses them
+  geom_text(aes(x = 51.5, label = ifelse(is.na(p), "", sprintf("P(quorum) = %.2f", p))),
+            nudge_y = 0.32, hjust = 0, size = 2.5, colour = ink_soft, family = "sans") +
   scale_colour_manual(values = c("Actual vote" = col_orange, "Model" = col_blue), guide = "none") +
   scale_shape_manual(values = c("Actual vote" = 18, "Model" = 16), guide = "none") +
   scale_x_continuous(limits = c(0, 85), breaks = seq(0, 80, 20)) +
