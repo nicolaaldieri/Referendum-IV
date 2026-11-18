@@ -7,10 +7,11 @@
 #  THE PAPER
 #  Armillei, F. and Cavallotti, E. (2021), "Concurrent elections and voting
 #  behaviour: evidence from an Italian referendum", BAFFI CAREFIN Working
-#  Paper 164. They study the September 2020 constitutional referendum and
-#  compare, in that single year, municipalities that voted for mayor the same
-#  day with the others, holding constant some characteristics ("controls") and
-#  the region. Their Table 2: turnout +24.25 points, YES share -0.96 points.
+#  Paper 21164, Bocconi University. They study the September 2020
+#  constitutional referendum and compare, in that single year, municipalities
+#  that voted for mayor the same day with the others, holding constant some
+#  characteristics ("controls") and the region. Their Table 2: turnout +24.25
+#  points, YES share -0.96 points.
 #
 #  WHY WE REPLICATE IT
 #  A lower YES share where a mayor was elected means that the extra voters

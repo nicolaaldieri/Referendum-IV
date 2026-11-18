@@ -7,11 +7,12 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 17 Nov 2026):** Stages 2 to 4 done: the main results, the
-> robustness checks and replication, and whether the 2022 referendums would have
-> passed with more voters (see [Results so far](#results-so-far)). The plan of the
-> report, section by section, is in [`paper/outline.md`](paper/outline.md). Next:
-> Stage 5, the report, supplement and slides. TA meeting: 24 Nov, 10:00.
+> **Status (last updated 18 Nov 2026):** Stages 1 to 4 done (see
+> [Results so far](#results-so-far)). Stage 5: the plan of the report, section by
+> section, with every number, source file and checked reference, is in
+> [`paper/outline.md`](paper/outline.md); every raw file now has its source and
+> fingerprint in `data/raw/MANIFEST.csv`. Next: write the report from the outline;
+> slides; TA meeting on 24 Nov, 10:00.
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -110,6 +111,8 @@ station on referendum day:
 | Sample | Ordinary-statute regions; special-statute regions as robustness |
 | Drafting | The group writes the report from the outline in [`paper/outline.md`](paper/outline.md) (17 Nov) |
 | Paper (17 Nov) | Title kept; official PNAS template; sections: Abstract, Keywords, Introduction (with institutional background and policy relevance), Literature review, Data, Methodology, Results, Discussion, Validity, Limitations, Conclusion, References |
+| Paper format (18 Nov) | PNAS research-report template from Overleaf (2025), set to look like the course's PNAS-format reports of past years (orange title and headings, Helvetica, two equal columns from page 1, no logo; see the outline); no Significance box; no "Introduction" heading, as PNAS asks; slides in a later step |
+| Data access (18 Nov) | `data/raw/MANIFEST.csv` lists every raw file with its official source and a SHA-256 fingerprint; `scripts/01_check_raw_data.R` confirms the files are unchanged |
 
 **How each piece is estimated.**
 
@@ -167,9 +170,9 @@ station on referendum day:
 | Construct | Compliers are passive abstainers only; refusal compares two electorates; "deliberate" is not provably "strategic" in aggregate data | Stated explicitly; 2020 as placebo; bounds, not point claims |
 | External | Concurrent municipalities are smaller and more southern; one country | Elector weights; refusal replicated in 2009 and 2025; other quorum countries discussed |
 
-**Paper structure** (3,000 words at most): abstract 180; introduction 420;
-literature review 220; data 280; methodology 460; results 600; discussion 220;
-validity 300; limitations 120; conclusion 90; data and AI statement 60. Three
+**Paper structure** (3,000 words at most): abstract 190; introduction 400;
+literature review 220; data 270; methodology 470; results 640; discussion 230;
+validity 250; limitations 105; conclusion 80; data, code and AI statement 65. Three
 figures (event study; ballot refusal; would the referendums have passed) and one
 table (main estimates). Everything else goes in the supplement. Section by
 section, with the numbers to use and where they come from:
@@ -359,11 +362,28 @@ elector, abroad included; YES shares are of valid votes.
   are not in the Ministry's files. Which of their municipalities voted for mayor
   in June 2022 is inferred from the turnout jump against April 2016: the rule is
   right for 98.5% of the municipalities where we know the answer, and finds 119 in
-  Sicily and 33 in Friuli-Venezia Giulia against 120 and 33 officially.
+  Sicily and 33 in Friuli-Venezia Giulia against 120 and 33 officially (checked on
+  18 Nov against the regional decree calling the Friuli-Venezia Giulia elections
+  and the list of Sicilian municipalities that voted).
+- **A refused ballot is not counted toward the quorum.** The Ministry of the
+  Interior's instructions to polling stations for 12 June 2022 (Circular 62/2022,
+  section G) say that electors who refuse the ballots "non dovranno essere
+  conteggiati tra i votanti" (must not be counted among the voters), separately
+  for each vote held that day.
 
 ## Data
 
 All sources are public. Downloaded files are kept unmodified in `data/raw/`.
+
+**Where each file comes from, and proof that it is unchanged.**
+[`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) lists every raw file: who
+publishes it, the official page it was downloaded from, how we stored it, and its
+fingerprint (SHA-256 checksum, a code that changes completely if even one
+character of the file changes). `Rscript 01_check_raw_data.R` (from `scripts/`)
+recomputes the fingerprints and confirms that every file is exactly as listed.
+These are the data-access instructions the guidelines ask for. After adding or
+replacing a raw file, run `Rscript 01_check_raw_data.R --write` and fill in the
+new file's source in the manifest.
 
 | Source | What we use | Where | Licence / terms |
 |---|---|---|---|
@@ -461,6 +481,7 @@ final project/
 ├── .gitignore
 ├── data/
 │   ├── raw/                  files as downloaded, never edited by hand
+│   │   ├── MANIFEST.csv      every raw file: source, how stored, fingerprint
 │   │   ├── referendum/       referendum results by municipality (2009–2026)
 │   │   ├── municipal/        municipal (mayoral) elections; special-statute 2020 sources
 │   │   ├── provincial/       provincial elections 2009
@@ -487,6 +508,7 @@ improve its code in `scripts/`.
 | Script | Stage | Purpose | Status |
 |---|---|---|---|
 | `00_special_statute_2020.py` | – | Lists the special-statute municipalities that voted on 20–21 Sep 2020, from official sources (Python; needs `pdftotext`) | done |
+| `01_check_raw_data.R` | 5 | Checks every raw file against its fingerprint in `data/raw/MANIFEST.csv` (the data-access instructions); `--write` updates the manifest after adding a file | done |
 | `02_build_panel.R` | 1 | Reads every raw file, harmonises municipality ids, attaches ISTAT codes and covariates, builds the panel | done |
 | `helpers/estimation.R` | 2 | The estimation tools shared by scripts 03 to 06, explained in plain words | done |
 | `helpers/plot_style.R` | 2 | One look for every figure | done |
@@ -498,7 +520,6 @@ improve its code in `scripts/`.
 | `06_bounds_bayes.R` | 4 | Would the referendums have passed: bounds where a mayor was elected, universal concurrency (Bayesian model), full turnout (Figure 3) | done |
 | `helpers/bayes.R` | 4 | The Bayesian model and its Gibbs sampler, explained in plain words | done |
 | `stan/effects_model.stan` | 4 | The same model in Stan, used only to check the sampler | done |
-| `01_download.R` | 5 | Source links and checksums for every raw file (access instructions) | to do |
 
 **Built datasets** in `data/processed/` (rebuild with `Rscript 02_build_panel.R`
 from `scripts/`, about one minute):
@@ -514,7 +535,7 @@ from `scripts/`, about one minute):
 `output/tables/data_verification.csv` logs row counts, match rates and checks from
 the last build. Read `istat` as text so leading zeros survive.
 
-**Results** in `output/` (rebuild with scripts 03 and 04):
+**Results** in `output/` (rebuild with scripts 03 to 06):
 
 | File | Content |
 |---|---|
@@ -525,6 +546,7 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/event_study.csv`, `event_study_pretests.csv` | Every event-study coefficient; joint tests of the pretests |
 | `tables/balance_2022.csv`, `balance_2020.csv` | Concurrent against other municipalities before the referendum |
 | `tables/referendums_overview.csv` | The eight referendums at a glance |
+| `tables/raw_means_by_group.csv` | Raw averages of turnout and YES share in each referendum, by group of municipalities |
 | `tables/check_reproduction.csv` | New code against preliminary estimates |
 | `tables/robustness_2022.csv`, `robustness_2020.csv` | The gap under other specifications |
 | `tables/sensitivity_pretests.csv` | The 2022 gap if pre-existing differences were hiding in it |
@@ -545,8 +567,8 @@ the last build. Read `istat` as text so leading zeros survive.
 **Requirements**
 
 - R ≥ 4.3 with these packages: `data.table`, `fixest`, `readxl`, `ggplot2`,
-  `patchwork`, `stringi`, `jsonlite`, `curl`, `foreign`, `posterior`. `cmdstanr`
-  (with CmdStan) is optional and only used for the Stan check in
+  `patchwork`, `stringi`, `jsonlite`, `curl`, `foreign`, `posterior`, `digest`.
+  `cmdstanr` (with CmdStan) is optional and only used for the Stan check in
   `06_bounds_bayes.R`; without it the script skips that check.
 - Python 3, standard library only, plus `pdftotext` (poppler; `brew install poppler` on macOS), for `00_special_statute_2020.py`.
 - A LaTeX distribution with `latexmk`.
@@ -566,17 +588,19 @@ Rscript 05_bayesian.R
 **Final pipeline**
 
 Run the scripts in numeric order from `scripts/`. Random seeds are fixed
-(`20261104`). What exists today:
+(`20261104`); a rebuild from a fresh copy of the repository reproduces every output
+file exactly.
 
 ```sh
 cd scripts
 python3 -I 00_special_statute_2020.py   # optional: its output is already committed
+Rscript 01_check_raw_data.R             # a few seconds; every raw file unchanged?
 Rscript 02_build_panel.R                # about one minute; writes data/processed/
 Rscript 03_descriptives.R               # a few seconds; balance, event study, Figure 1
 Rscript 04_main.R                       # about two minutes; Table 1, Figure 2
 Rscript 05_robustness.R                 # about eight minutes; robustness, groups, 2009 and 2025
 Rscript 05b_replication_ac.R            # about two minutes; replication of the closest paper
-Rscript 06_bounds_bayes.R               # about 25 minutes; would the referendums have passed, Figure 3
+Rscript 06_bounds_bayes.R               # 15 to 25 minutes; would the referendums have passed, Figure 3
 Rscript checks/check_against_preliminary.R   # optional check
 ```
 
@@ -626,7 +650,7 @@ git-ignored, and never in code.
 | 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
 | 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | done (16 Nov) |
 | 4 | Bounds, counterfactuals, Bayesian model; outline of the paper | 23–24 Nov | done (17 Nov) |
-| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | to do |
+| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | in progress: outline with checked references and data access done (18 Nov); report and slides next |
 
 **To do**
 
@@ -643,20 +667,24 @@ git-ignored, and never in code.
 - [x] Decided (16 Nov): their border design for regional elections is not replicated. It is a different treatment from ours; the paper will say so
 - [x] Stage 4: bounds and Bayesian model
 - [x] Outline of the report for the group: [`paper/outline.md`](paper/outline.md) (17 Nov)
-- [ ] Download the official PNAS template for research reports from Overleaf ("Template for preparing your research report submission to PNAS using Overleaf (2025)"; it contains `pnasresearcharticle.sty`) into `paper/`
+- [x] Choose the template: the official PNAS research-report template from Overleaf ("Template for preparing your research report submission to PNAS using Overleaf (2025)"); how to set it up is in [`paper/outline.md`](paper/outline.md), *Format and length*
+- [x] Check every reference against the original and every factual claim against an official or reliable source (18 Nov; list in [`paper/outline.md`](paper/outline.md))
+- [x] Cite the Ministry's own instructions for the rule that a declined ballot does not count toward the quorum: Circular 62/2022, section G
+- [x] Check the official number of municipalities that voted for mayor on 12 June 2022 in Sicily (120) and Friuli-Venezia Giulia (33)
+- [x] Data-access instructions: `data/raw/MANIFEST.csv` and `scripts/01_check_raw_data.R`
 - [ ] Stage 5: report (all four validity types, AI disclosure, verified references), slides, rehearsal
-- [ ] Cite the Ministry's own instructions for the rule that a declined ballot does not count toward the quorum
 
 ## Related literature and contribution
 
 **What is known.**
 
 - **Concurrent elections raise turnout.** Cantoni, Gazzè & Schafer (2021, *EJPE*)
-  and Armillei & Cavallotti (2021, BAFFI CAREFIN WP 164) show this for Italy.
+  and Armillei & Cavallotti (2021, BAFFI CAREFIN Working Paper 21164) show this for
+  Italy.
 - **Turnout shocks have been used to profile marginal voters.** Rienks, Allers &
   Jong-A-Pin (2025, *Public Choice*) study the 2018 Dutch referendum; see also
-  Schmid (2016), Fowler (2015, *PSRM*), Bratti et al. (2020, *JUE*), Munley et al.
-  (2023) and Kogan, Lavertu & Peskowitz (2018, *AJPS*).
+  Fowler (2015, *PSRM*), Bechtel, Hangartner & Schmid (2016, *AJPS*) and Kogan,
+  Lavertu & Peskowitz (2018, *AJPS*).
 - **Evidence on strategic abstention under quorums** is mostly theoretical, from
   the lab, or cross-national: Herrera & Mattozzi (2010); Aguiar-Conraria &
   Magalhães (2010); Aguiar-Conraria, Magalhães & Vanberg (2016); Hizen (2021). On
@@ -664,9 +692,9 @@ git-ignored, and never in code.
 
 **Closest paper.** Armillei & Cavallotti (2021) study only the 2020 referendum,
 which had no quorum. They use cross-sectional OLS and a border RDD and report
-reduced-form effects with no complier estimates. Their YES effects imply a complier
-gap that differs from ours for 2020, so **we must replicate and reconcile their
-estimates.**
+reduced-form effects with no complier estimates. We replicated their main table,
+showed that their specification picks up differences that predate 2020, and
+reconciled their estimate with ours (see [Results so far](#results-so-far), point 7).
 
 **Our contribution.** Using concurrent elections to profile marginal voters is not
 new. What is new, to our knowledge, is:
@@ -682,7 +710,8 @@ new. What is new, to our knowledge, is:
 - bounds on the outcome at higher turnout.
 
 Every reference must be checked against the original before it goes into the
-paper.
+paper. The checked list, with DOIs, is in [`paper/outline.md`](paper/outline.md),
+*References*.
 
 ## Known issues and open decisions
 
@@ -719,6 +748,10 @@ Generative AI (Claude, by Anthropic) was used for:
   and drafting the figures;
 - the outline of the report (`paper/outline.md`), from the structure the group
   chose;
+- checking references against publisher records and original documents, and
+  factual claims against official sources (18 Nov; the group re-checks each one,
+  see the outline);
+- the raw-data manifest and `scripts/01_check_raw_data.R`;
 - this README.
 
 All numbers come from our scripts, and the group checks references and factual
@@ -729,6 +762,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-18** — Stage 5, first part: `paper/outline.md` rewritten as the full plan of the report (section budgets, numbers with their source files, 27 references checked against publisher records or original documents, template set-up); the rule that a refused ballot is not counted now cites the Ministry's Circular 62/2022; the official Sicily and Friuli-Venezia Giulia counts checked; `data/raw/MANIFEST.csv` and `scripts/01_check_raw_data.R` (source and fingerprint of every raw file); Figure 3 labels no longer cross the quorum line (no number changed). Decisions: no Significance box; no slides in this step.
 - **2026-11-17** — Stage 4: `06_bounds_bayes.R` (would the 2022 referendums have passed: bounds where a mayor was elected, universal concurrency with a Bayesian multilevel model checked in Stan, full turnout; Figure 3), `helpers/bayes.R`, `stan/effects_model.stan`. Checks without province effects and with April 2016 turnout; the model's referendum-turnout predictor is the 2011 and December 2016 average (April 2016 adds regression to the mean). Outline of the report (`paper/outline.md`). Paper decisions: title kept, official PNAS template, section order.
 - **2026-11-16** — Stage 3: `05_robustness.R` (other specifications, sensitivity, groups, who declines, 2009 and 2025) and `05b_replication_ac.R` (replication of Armillei & Cavallotti 2021, placebo, bridge to our estimate). Presentation parts assigned; TA meeting booked for 24 Nov.
 - **2026-11-16** — Stage 2: main results. Estimation tools moved to `scripts/helpers/estimation.R` and checked against the preliminary estimates; `03_descriptives.R` (balance, event study, Figure 1) and `04_main.R` (Table 1, quorum contrast, ballot refusal, Figure 2).

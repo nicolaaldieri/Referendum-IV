@@ -288,10 +288,46 @@ to the current state, for example before the presentation.
 - **Where to look.** README section *Results so far*, point 9; Figure 3
   (`output/figures/fig3_outcome.png`); `paper/outline.md`.
 
+## Step 8. The plan of the report, checked sources, data access (18 November, pull request #8)
+
+- **What we did.** Prepared everything the report needs, so that it can be
+  written from `paper/outline.md`:
+  - *The outline*, rewritten as the full plan of the report: what each section
+    says, its word budget (2,920 words in all), every number with the file that
+    produces it, and how to set up the official PNAS template.
+  - *References*, all 27 checked on 18 November against the publisher's record
+    (through the DOI) or the original document, and their abstracts read to
+    confirm what we cite them for. Each still has a box for one of us to tick
+    after opening it: the course asks us to verify AI-found references ourselves.
+  - *Facts*, checked against official or reliable sources. Three were open:
+    - a refused ballot is not counted toward the quorum: the Ministry of the
+      Interior's own instructions for 12 June 2022 (Circular 62/2022, section G)
+      say so, separately for each vote held that day;
+    - 120 municipalities voted for mayor in Sicily and 33 in Friuli-Venezia
+      Giulia on 12 June 2022 (the regional decree calling the Friuli-Venezia
+      Giulia elections; the list of Sicilian municipalities that voted);
+    - the 2022 questions were promoted by the League and the Radicals.
+    Three references in the README that had never been checked were removed.
+  - *Data access* (the guidelines ask for "code and data, or access
+    instructions"): `data/raw/MANIFEST.csv` lists all 87 raw files with the
+    publisher, the official page, how we stored them and a fingerprint (SHA-256
+    checksum). `scripts/01_check_raw_data.R` recomputes the fingerprints: all 87
+    files are exactly as downloaded.
+  - *Figure 3*: the probability labels no longer cross the quorum line. The
+    script was rerun; every result table came out byte-identical, so no number
+    changed.
+- **Decisions (18 November).** No Significance box (the course does not ask for
+  one, and it would cost about 100 words); the report looks like the course's
+  PNAS-format reports of past years (orange title and headings, Helvetica, two
+  equal columns from the first page, no logo), and the introduction has no
+  heading, as PNAS asks; the slides come in a later step.
+- **Where to look.** `paper/outline.md` (start from *The argument on one page*);
+  `data/raw/MANIFEST.csv`; README sections *Data* and *How to reproduce*.
+
 ---
 
 ## What comes next
 
 | Stage | Content |
 |---|---|
-| 5 | Report (3,000 words, official PNAS template) drafted from `paper/outline.md`; supplement; slides for 12 minutes; access instructions for the data (`scripts/01_download.R`). TA meeting on 24 November. |
+| 5 | Write the report (3,000 words, official PNAS template) and its supplement from `paper/outline.md`; tick each reference after opening it; agree the AI statement; slides for 12 minutes; rehearsal. TA meeting on 24 November. |
