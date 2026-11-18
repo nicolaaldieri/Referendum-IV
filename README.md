@@ -7,10 +7,11 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 16 Nov 2026):** Stages 2 and 3 done: the main results are
-> estimated and have been through the robustness checks and the replication of the
-> closest paper (see [Results so far](#results-so-far)). Next: Stage 4, bounds on
-> the outcome at higher turnout and the Bayesian model. TA meeting: 24 Nov, 10:00.
+> **Status (last updated 17 Nov 2026):** Stages 2 to 4 done: the main results, the
+> robustness checks and replication, and whether the 2022 referendums would have
+> passed with more voters (see [Results so far](#results-so-far)). The plan of the
+> report, section by section, is in [`paper/outline.md`](paper/outline.md). Next:
+> Stage 5, the report, supplement and slides. TA meeting: 24 Nov, 10:00.
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -91,7 +92,7 @@ station on referendum day:
 | **H1** (relevance) | A mayoral election on referendum day raises referendum turnout | First stage |
 | **H2** (deliberate abstention) | Under a quorum a sizeable share of local-election voters decline the referendum ballot; without a quorum almost none do | Ballot refusal in 2009, 2022, 2025 (quorum) against 2020 (no quorum) |
 | **H3** (selection) | Under a quorum compliers are less favourable to YES than regular voters; without a quorum there is no such gap | Complier and regular-voter YES shares, 2022 against 2020 |
-| **H4** (outcome) | Would YES have won at higher turnout? Two-sided | Bounds: decliners counted as all NO and as all YES; Bayesian probability of a YES majority |
+| **H4** (outcome) | Would YES have won at higher turnout? Two-sided | Bounds: decliners counted as all NO and as all YES; Bayesian probability that the quorum is met and that YES wins |
 
 ## Research design
 
@@ -103,10 +104,12 @@ station on referendum day:
 | Main model | First difference with province fixed effects; event study over seven referendums as the pre-trend test |
 | Ballot refusal | Second main result, with bounds |
 | Bayesian part | One job: the probability that each question would have passed, under each bounding assumption |
+| Bayesian model (17 Nov) | Municipalities nested in provinces (partial pooling); referendum turnout measured in 2011 and December 2016, not April 2016 (regression to the mean) |
 | Episodes | Complier estimates for 2022 and 2020 in the text; ballot refusal for 2009, 2020, 2022 and 2025; complier estimates for 2009 and 2025 in the supplement |
 | Weighting | Unweighted and elector-weighted side by side; elector-weighted is the headline |
 | Sample | Ordinary-statute regions; special-statute regions as robustness |
-| Drafting | Data, design, results and supplement drafted with AI assistance; introduction, validity discussion and conclusion written by the group |
+| Drafting | The group writes the report from the outline in [`paper/outline.md`](paper/outline.md) (17 Nov) |
+| Paper (17 Nov) | Title kept; official PNAS template; sections: Abstract, Keywords, Introduction (with institutional background and policy relevance), Literature review, Data, Methodology, Results, Discussion, Validity, Limitations, Conclusion, References |
 
 **How each piece is estimated.**
 
@@ -127,9 +130,26 @@ station on referendum day:
 - **Bounds.** The YES share among everyone brought to the polling station, with
   decliners counted as all NO and as all YES. For full turnout we report how
   unfavourable the still-absent electors would have to be for YES to lose.
-- **Bayesian model.** A province-level hierarchical model with partial pooling
-  (Gibbs sampler, checked against Stan). It gives the posterior probability of a
-  YES majority under each bound.
+- **Would the referendums have passed? (Stage 4).** Three steps, from the
+  fewest assumptions to the most: (1) in the municipalities that elected a mayor,
+  observed counts with the decliners counted as all NO and as all YES; (2)
+  *universal concurrency*, a mayoral election everywhere, predicted by a
+  Bayesian multilevel model; (3) full turnout, through the breakdown value.
+- **Bayesian model.** For every municipality without a mayoral election it
+  predicts the extra voters, YES and NO votes and decliners a mayoral election
+  would have brought, from the effects measured in the 744 concurrent
+  municipalities. Predictors: area × size, the municipality's own last mayoral
+  turnout, its habitual referendum turnout (the average of the June 2011 and
+  December 2016 referendums), and its province (partial pooling: provinces
+  with few concurrent municipalities borrow strength from the others). Gibbs
+  sampler, checked against the same model in Stan. It gives the probability that
+  the quorum is met and that YES wins, under each assumption about the decliners.
+  Size enters because the effect is smaller in the cities of the North and Centre;
+  own mayoral turnout, because it is the best guide to how many people a mayoral
+  election would bring out; referendum turnout, because where many already vote
+  in referendums there are fewer people left to bring out. We do not use April
+  2016 turnout for this: April 2016 is the starting point of the effects, so it
+  would mix in regression to the mean.
 - **Inference.** Heteroskedasticity-robust standard errors, province-clustered as
   robustness; bootstrap over municipalities for ratios. The five 2022 questions
   pooled are the primary outcome, fixed in advance.
@@ -147,17 +167,18 @@ station on referendum day:
 | Construct | Compliers are passive abstainers only; refusal compares two electorates; "deliberate" is not provably "strategic" in aggregate data | Stated explicitly; 2020 as placebo; bounds, not point claims |
 | External | Concurrent municipalities are smaller and more southern; one country | Elector weights; refusal replicated in 2009 and 2025; other quorum countries discussed |
 
-**Paper structure** (3,000 words at most): abstract 180; introduction 350; setting
-and data 350; design 500; results 700; validity and limitations 520; discussion
-250; AI statement and data note 100. Three figures (event study; ballot refusal
-across episodes; bounds with posterior) and one table (main estimates).
-Everything else goes in the supplement.
+**Paper structure** (3,000 words at most): abstract 180; introduction 420;
+literature review 220; data 280; methodology 460; results 600; discussion 220;
+validity 300; limitations 120; conclusion 90; data and AI statement 60. Three
+figures (event study; ballot refusal; would the referendums have passed) and one
+table (main estimates). Everything else goes in the supplement. Section by
+section, with the numbers to use and where they come from:
+[`paper/outline.md`](paper/outline.md).
 
 ## Results so far
 
-From Stages 2 and 3 (`scripts/03_descriptives.R` to `05b_replication_ac.R`), on
-the main sample of 6,496 municipalities. The bounds on the outcome at higher
-turnout (Stage 4) are still to come.
+From Stages 2 to 4 (`scripts/03_descriptives.R` to `06_bounds_bayes.R`), on the
+main sample of 6,496 municipalities.
 
 **1. A mayoral election on referendum day raises turnout sharply (H1).**
 Differences between concurrent and other municipalities are close to zero in
@@ -265,6 +286,53 @@ lower where the centre-right, which sponsored the 2022 questions, is stronger
 (−4.5 points per standard deviation), and higher in smaller, poorer and older
 municipalities.
 
+**9. Would the 2022 referendums have passed with more voters? (H4, Stage 4).**
+Three steps, from the fewest assumptions to the most. Turnout counts every
+elector, abroad included; YES shares are of valid votes.
+
+| | Turnout | Q1 | Q2 | Q3 | Q4 | Q5 |
+|---|---|---|---|---|---|---|
+| Actual vote, all of Italy and abroad | 20.5% | 53.1% | 55.4% | 73.3% | 71.3% | 71.6% |
+| **Where a mayor was elected** (744 municipalities, observed) | 51.2% | 51.0% | 52.6% | 68.9% | 66.3% | 67.0% |
+| … counting the decliners, all as NO | 60.0% | 42.5% | 43.6% | 57.1% | 54.8% | 55.4% |
+| **A mayoral election everywhere**, decliners stay away (model) | 49.3% | 51.5% | 53.1% | 68.7% | 66.1% | 66.7% |
+| … decliners take the ballot, all vote NO | 57.7% | 42.9% | 44.2% | 57.1% | 54.8% | 55.4% |
+
+![Figure 3: would the referendums have passed](output/figures/fig3_outcome.png)
+
+- **Where a mayor was elected** nothing is estimated: turnout there was 51.2%,
+  above the 50% threshold, and YES won all five questions. Counting every decliner as NO, Q1 and Q2 would
+  lose and Q3 to Q5 would still win.
+- **A mayoral election everywhere** ("universal concurrency"): turnout would
+  have stopped at 49.3% (Q1; 95% interval 48.5 to 50.0). The probability of
+  reaching the quorum is 0.02 to 0.04 depending on the question; YES wins all
+  five among valid votes with probability 1.00. Had the decliners taken the
+  ballot, turnout would have been 57.7%, and Q3 to Q5 would have passed even if
+  every decliner voted NO.
+- **Full turnout:** YES would lose Q3 to Q5 only if those who stayed home were
+  less than 43% to 44% YES, far below the compliers' 61% to 64%. Q1 and Q2 are
+  toss-ups: breakdown 48% to 49%, compliers 49% to 50%.
+- **Checks** (Q1 turnout). Cities over 30,000 electors capped by their own
+  mayoral turnout: 48.5%. A simple version without the model (average effects by
+  area and size): 49.0%. Special-statute regions left as they were: 45.6%. The
+  same model without province effects: 49.4%. A tighter or looser prior changes
+  nothing. The same model fitted in Stan gives the same answers.
+- **Why referendum turnout is measured in 2011 and December 2016.** April 2016
+  is the starting point of the effects, so a municipality with an unusually high
+  turnout that day shows a smaller change for that reason alone (regression to
+  the mean). Its slope doubles when municipalities are compared within their
+  province (−0.99, against −0.51 without province effects); the slope of the
+  2011 and December 2016 average hardly moves (−0.67 and −0.63). The forecast
+  itself barely changes: 49.4% with April 2016. Only April 2016 without province
+  effects gives more, 49.7%, with a probability of reaching the quorum of 0.16
+  to 0.20.
+- **What it means.** With a mayoral election everywhere, the deliberate
+  abstainers would have been pivotal: by refusing the ballot they would have kept
+  turnout below the quorum, and three questions would have failed that would have
+  passed had they voted against them. This is the "no-show paradox" of turnout
+  quorums that theory predicts. In the actual vote, with 20.5% turnout, the
+  quorum was out of reach whatever the decliners did.
+
 **What to keep in mind.**
 
 - **The comparison is good but not perfect.** Before 2022 the two groups differ
@@ -284,6 +352,14 @@ municipalities.
   used the first question only (17.2% for 2009, 14.8% for 2022).
 - A rainfall instrument was tested in the preliminary analysis and dropped: its
   effect on turnout is too weak.
+- **Universal concurrency is a scenario, not an observation.** It assumes that
+  municipalities without a mayoral election would have reacted like similar ones
+  that had one. The decliners' vote is never observed: hence bounds.
+- **Sicily and Friuli-Venezia Giulia** run their own municipal elections, which
+  are not in the Ministry's files. Which of their municipalities voted for mayor
+  in June 2022 is inferred from the turnout jump against April 2016: the rule is
+  right for 98.5% of the municipalities where we know the answer, and finds 119 in
+  Sicily and 33 in Friuli-Venezia Giulia against 120 and 33 officially.
 
 ## Data
 
@@ -394,11 +470,12 @@ final project/
 │   │                         Chamber 2018, ISTAT code changes
 │   └── processed/            datasets built by scripts (do not edit by hand)
 ├── scripts/                  final analysis pipeline (numbered, run in order)
-│   ├── helpers/              shared functions (reading ZIPs, estimation, figure style)
+│   ├── helpers/              shared functions (reading ZIPs, estimation, Bayesian model, figure style)
+│   ├── stan/                 the Bayesian model in Stan (check only)
 │   └── checks/               checks that are not part of the pipeline
 ├── output/                   figures and tables produced by scripts/
 ├── docs/                     PROJECT_LOG.md: what we did at each step, and why
-├── paper/                    abstract (abstract.tex/.pdf); final report and slides go here
+├── paper/                    abstract (abstract.tex/.pdf); outline.md, the plan of the report
 └── preliminary analysis/     frozen proposal-stage package (see its own README)
 ```
 
@@ -418,7 +495,9 @@ improve its code in `scripts/`.
 | `04_main.R` | 2 | Complier estimates (Table 1), quorum contrast, ballot refusal and the four groups (Figure 2) | done |
 | `05_robustness.R` | 3 | Other specifications, sensitivity to pre-existing differences, groups of municipalities, who declines, 2009 and 2025 | done |
 | `05b_replication_ac.R` | 3 | Armillei & Cavallotti (2021): replication, placebo, bridge to our estimate | done |
-| `06_bounds_bayes.R` | 4 | Counterfactuals, bounds, hierarchical model | to do |
+| `06_bounds_bayes.R` | 4 | Would the referendums have passed: bounds where a mayor was elected, universal concurrency (Bayesian model), full turnout (Figure 3) | done |
+| `helpers/bayes.R` | 4 | The Bayesian model and its Gibbs sampler, explained in plain words | done |
+| `stan/effects_model.stan` | 4 | The same model in Stan, used only to check the sampler | done |
 | `01_download.R` | 5 | Source links and checksums for every raw file (access instructions) | to do |
 
 **Built datasets** in `data/processed/` (rebuild with `Rscript 02_build_panel.R`
@@ -453,7 +532,12 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/other_quorum_referendums.csv` | Complier estimates for 2009 and 2025 |
 | `tables/who_declines_2022.csv`, `ballot_refusal_by_electors_abroad.csv` | Where ballot refusal is higher; the electors-abroad check |
 | `tables/replication_ac_*.csv` | Replication of Armillei & Cavallotti (2021): their table, placebo, bridge |
-| `figures/fig1_event_study`, `fig2_ballot_refusal` | The paper's first two figures (PDF and PNG) |
+| `tables/h4_bounds_concurrent.csv` | Where a mayor was elected: turnout and YES shares with the decliners counted as all NO and as all YES |
+| `tables/h4_universal_concurrency.csv` | A mayoral election everywhere: national turnout, YES shares and probabilities, main model and six checks |
+| `tables/h4_full_turnout.csv` | Full turnout: the breakdown value against the compliers' YES share |
+| `tables/h4_special_statute.csv` | Which municipalities voted for mayor in Sicily and Friuli-Venezia Giulia, and how well the rule works |
+| `tables/bayes_*.csv` | The Bayesian model: coefficients (main model, and the versions without province effects and with April 2016 turnout), convergence, the Stan check, the prior check |
+| `figures/fig1_event_study`, `fig2_ballot_refusal`, `fig3_outcome` | The paper's three figures (PDF and PNG) |
 | `figures/figS_*` | Supplementary figures: 2020 event study, raw averages, compliers by question, robustness, groups |
 
 ## How to reproduce
@@ -461,8 +545,9 @@ the last build. Read `istat` as text so leading zeros survive.
 **Requirements**
 
 - R ≥ 4.3 with these packages: `data.table`, `fixest`, `readxl`, `ggplot2`,
-  `patchwork`, `stringi`, `jsonlite`, `curl`. `cmdstanr` (with CmdStan) is
-  optional and only used for the Stan check.
+  `patchwork`, `stringi`, `jsonlite`, `curl`, `foreign`, `posterior`. `cmdstanr`
+  (with CmdStan) is optional and only used for the Stan check in
+  `06_bounds_bayes.R`; without it the script skips that check.
 - Python 3, standard library only, plus `pdftotext` (poppler; `brew install poppler` on macOS), for `00_special_statute_2020.py`.
 - A LaTeX distribution with `latexmk`.
 
@@ -491,6 +576,7 @@ Rscript 03_descriptives.R               # a few seconds; balance, event study, F
 Rscript 04_main.R                       # about two minutes; Table 1, Figure 2
 Rscript 05_robustness.R                 # about eight minutes; robustness, groups, 2009 and 2025
 Rscript 05b_replication_ac.R            # about two minutes; replication of the closest paper
+Rscript 06_bounds_bayes.R               # about 25 minutes; would the referendums have passed, Figure 3
 Rscript checks/check_against_preliminary.R   # optional check
 ```
 
@@ -539,8 +625,8 @@ git-ignored, and never in code.
 | 1 | Municipality panel | 16–17 Nov | done (15 Nov) |
 | 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
 | 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | done (16 Nov) |
-| 4 | Bounds, counterfactuals, Bayesian model | 23–24 Nov | to do |
-| 5 | Paper, supplement, slides, access instructions | 24–28 Nov | to do |
+| 4 | Bounds, counterfactuals, Bayesian model; outline of the paper | 23–24 Nov | done (17 Nov) |
+| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | to do |
 
 **To do**
 
@@ -555,7 +641,9 @@ git-ignored, and never in code.
 - [x] Stage 2: main estimates, event study, ballot refusal
 - [x] Stage 3: robustness; sensitivity to pre-existing differences; groups; 2009 and 2025; replication of Armillei & Cavallotti (2021)
 - [x] Decided (16 Nov): their border design for regional elections is not replicated. It is a different treatment from ours; the paper will say so
-- [ ] Stage 4: bounds and Bayesian model
+- [x] Stage 4: bounds and Bayesian model
+- [x] Outline of the report for the group: [`paper/outline.md`](paper/outline.md) (17 Nov)
+- [ ] Download the official PNAS template for research reports from Overleaf ("Template for preparing your research report submission to PNAS using Overleaf (2025)"; it contains `pnasresearcharticle.sty`) into `paper/`
 - [ ] Stage 5: report (all four validity types, AI disclosure, verified references), slides, rehearsal
 - [ ] Cite the Ministry's own instructions for the rule that a declined ballot does not count toward the quorum
 
@@ -571,7 +659,8 @@ git-ignored, and never in code.
   (2023) and Kogan, Lavertu & Peskowitz (2018, *AJPS*).
 - **Evidence on strategic abstention under quorums** is mostly theoretical, from
   the lab, or cross-national: Herrera & Mattozzi (2010); Aguiar-Conraria &
-  Magalhães (2010); Aguiar-Conraria, Magalhães & Vanberg (2016); Hizen (2021).
+  Magalhães (2010); Aguiar-Conraria, Magalhães & Vanberg (2016); Hizen (2021). On
+  the "no-show paradox" of turnout quorums: Côrte-Real & Pereira (2004).
 
 **Closest paper.** Armillei & Cavallotti (2021) study only the 2020 referendum,
 which had no quorum. They use cross-sectional OLS and a border RDD and report
@@ -626,8 +715,10 @@ Generative AI (Claude, by Anthropic) was used for:
   files, and writing `scripts/00_special_statute_2020.py`;
 - design: discussing alternative framings, specifications and validity threats
   (the group chose among them), and the ballot-refusal check;
-- writing the scripts in `scripts/` (02 to 05b and the helpers) and drafting the
-  figures;
+- writing the scripts in `scripts/` (02 to 06, the helpers and the Stan model)
+  and drafting the figures;
+- the outline of the report (`paper/outline.md`), from the structure the group
+  chose;
 - this README.
 
 All numbers come from our scripts, and the group checks references and factual
@@ -638,6 +729,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-17** — Stage 4: `06_bounds_bayes.R` (would the 2022 referendums have passed: bounds where a mayor was elected, universal concurrency with a Bayesian multilevel model checked in Stan, full turnout; Figure 3), `helpers/bayes.R`, `stan/effects_model.stan`. Checks without province effects and with April 2016 turnout; the model's referendum-turnout predictor is the 2011 and December 2016 average (April 2016 adds regression to the mean). Outline of the report (`paper/outline.md`). Paper decisions: title kept, official PNAS template, section order.
 - **2026-11-16** — Stage 3: `05_robustness.R` (other specifications, sensitivity, groups, who declines, 2009 and 2025) and `05b_replication_ac.R` (replication of Armillei & Cavallotti 2021, placebo, bridge to our estimate). Presentation parts assigned; TA meeting booked for 24 Nov.
 - **2026-11-16** — Stage 2: main results. Estimation tools moved to `scripts/helpers/estimation.R` and checked against the preliminary estimates; `03_descriptives.R` (balance, event study, Figure 1) and `04_main.R` (Table 1, quorum contrast, ballot refusal, Figure 2).
 - **2026-11-15** — Design agreed (headline "who abstains", ballot refusal as second main result, bounds, focused Bayesian part); Stage 1: `scripts/02_build_panel.R` builds the panel with ISTAT codes, covariates, the 2009 episode and ballot-refusal counts.
