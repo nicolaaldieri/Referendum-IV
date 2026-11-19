@@ -143,19 +143,19 @@ decliners refuse the ballot, not why. Say "deliberate abstainers".
   "significant" without the number and its standard error or interval. Use a real minus sign
   for negative numbers (−11.3).
 
-| Section | Words | Presented by |
+| Section | Words | Written and presented by |
 |---|---:|---|
-| Abstract | 190 | – |
-| Introduction (with institutional background and policy relevance) | 400 | Pietro (part 1) |
-| Literature review | 220 | Pietro (part 1) |
-| Data | 270 | Francesco (part 2) |
+| Abstract | 190 | Nicola (when joining the parts) |
+| Introduction (with institutional background and policy relevance) | 400 | Georgina (part 1) |
+| Literature review | 220 | Georgina (part 1) |
+| Data | 270 | Tommaso (part 2) |
 | Methodology | 470 | Nicola (part 3) |
 | Results | 640 | Nicola (part 3) |
-| Discussion | 230 | Georgina (part 5) |
-| Validity | 250 | Tommaso (part 4) |
-| Limitations | 105 | Tommaso (part 4) |
-| Conclusion | 80 | Georgina (part 5) |
-| Data, code and use of AI | 65 | – |
+| Discussion | 230 | Francesco (part 6) |
+| Validity | 250 | Pietro (part 4) |
+| Limitations | 105 | Tommaso (part 5) |
+| Conclusion | 80 | Francesco (part 6) |
+| Data, code and use of AI | 65 | Nicola (when joining the parts) |
 | **Total** | **2,920** | |
 
 ---
@@ -276,7 +276,9 @@ December 2016 for 2020), compared within province:
 the five questions.
 
 **M2. From comparisons to groups (about 90 words).** π = ρ_T; ρ_T = ρ_Y + ρ_N + ρ_B;
-θC = ρ_Y / (ρ_Y + ρ_N) (the instrumental-variable ratio [R12, R13]); θA = (YES − ρ_Y) /
+θC = ρ_Y / (ρ_Y + ρ_N), the instrumental-variable ratio [R12, R13]. Write it as the second stage of
+two-stage least squares, ΔYES_i = α_province + θC · ΔValid_i + u_i, with ΔValid_i instrumented by
+Z_i (one equation; it shows where the IV is); θA = (YES − ρ_Y) /
 (valid − ρ_Y − ρ_N) in concurrent municipalities; gap = θC − θA. Ballot refusal needs no model.
 
 **M3. Identifying assumptions (about 110 words).** (i) Parallel changes: tested with an event
@@ -508,7 +510,7 @@ the reference yourself.**
 - [ ] AI statement agreed by the group and true
 - [ ] Author names, captions, figure and table numbers, supplement references
 - [ ] `Rscript 01_check_raw_data.R` reports every raw file unchanged
-- [ ] Slides: 12 minutes, five parts in the order of the presentation table in the README
+- [ ] Slides: 12 minutes, six parts in the order of the Team table in the README
 
 **Questions for the TA (24 November):**
 

@@ -324,10 +324,30 @@ to the current state, for example before the presentation.
 - **Where to look.** `paper/outline.md` (start from *The argument on one page*);
   `data/raw/MANIFEST.csv`; README sections *Data* and *How to reproduce*.
 
+## Step 9. Group meeting: who writes what (19 November, pull request #9)
+
+- **What we did.** Went through the whole project together, from the question to
+  the validity of the design, using the slides now in
+  `presentation/briefing_slides.pdf` (87 slides; every number comes from
+  `output/tables/`, and each slide names its source file).
+- **Decisions.** The same split for writing the report and for the final
+  presentation, in speaking order: Georgina, introduction and literature review;
+  Tommaso, data; Nicola, empirical setting, methodology and results; Pietro,
+  validity (threats and strengths); Tommaso, limitations; Francesco, discussion and
+  conclusion. Each of us drafts their part from `paper/outline.md`; Nicola joins
+  the parts, writes the abstract and the AI statement, and formats the report;
+  Georgina proofreads it. Once the report is complete, we prepare the final slides.
+- **Outline.** The table of sections shows who writes each one. The compliers' YES
+  share is to be written as the second stage of two-stage least squares (change in
+  YES votes on the change in valid votes, instrumented by the mayoral election), so
+  that it is clear where the instrument is used.
+- **Where to look.** README section *Team*; `paper/outline.md`, *Format and length*;
+  `presentation/briefing_slides.pdf`.
+
 ---
 
 ## What comes next
 
 | Stage | Content |
 |---|---|
-| 5 | Write the report (3,000 words, official PNAS template) and its supplement from `paper/outline.md`; tick each reference after opening it; agree the AI statement; slides for 12 minutes; rehearsal. TA meeting on 24 November. |
+| 5 | Each of us drafts their part of the report from `paper/outline.md` (see the README, *Team*); tick each reference after opening it; Nicola joins and formats the report, writes the abstract and the AI statement; Georgina proofreads; then the final slides (12 minutes, six parts) and a rehearsal. TA meeting on 24 November. Report, slides and code due 29 November. |
