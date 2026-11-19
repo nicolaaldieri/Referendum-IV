@@ -7,12 +7,13 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 18 Nov 2026):** Stages 1 to 4 done (see
-> [Results so far](#results-so-far)). Stage 5: the plan of the report, section by
-> section, with every number, source file and checked reference, is in
-> [`paper/outline.md`](paper/outline.md); every raw file now has its source and
-> fingerprint in `data/raw/MANIFEST.csv`. Next: write the report from the outline;
-> slides; TA meeting on 24 Nov, 10:00.
+> **Status (last updated 19 Nov 2026):** Stages 1 to 4 done (see
+> [Results so far](#results-so-far)). Stage 5: the plan of the report is in
+> [`paper/outline.md`](paper/outline.md). At the meeting of 19 Nov we split the
+> writing (see [Team](#team)); the slides used at the meeting are in
+> [`presentation/briefing_slides.pdf`](presentation/briefing_slides.pdf). Next: each
+> of us drafts their part; Nicola joins and formats the report, Georgina proofreads;
+> then the final slides. TA meeting on 24 Nov, 10:00.
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -58,19 +59,25 @@ referendum, which had no quorum, 0.2% did.
 
 ## Team
 
-Responsibilities are for the **final presentation** (30 Nov to 3 Dec, 12 minutes,
-every member speaks), in speaking order. The same split guides who leads each part
-of the written report.
+Agreed at the group meeting of 19 November 2026. The same split holds for writing
+the report and for the **final presentation** (30 Nov to 3 Dec, 12 minutes, every
+member speaks), in speaking order.
 
-| Order | Part of the presentation | Presenter |
+| Order | Part (report sections) | Writes and presents |
 |---|---|---|
-| 1 | Introduction and literature review | Pietro De Giosa |
-| 2 | Data | Francesco Litterio |
-| 3 | Methodology and empirical setting | Nicola Aldieri |
-| 4 | Validity threats | Tommaso Maria Bertolusso |
-| 5 | Conclusion | Georgina Margaret Smiles |
+| 1 | Introduction and literature review | Georgina Margaret Smiles |
+| 2 | Data | Tommaso Maria Bertolusso |
+| 3 | Empirical setting, methodology and results | Nicola Aldieri |
+| 4 | Validity: threats and strengths | Pietro De Giosa |
+| 5 | Limitations | Tommaso Maria Bertolusso |
+| 6 | Discussion and conclusion | Francesco Litterio |
 
-Open: who presents the results (currently assumed to sit with the methodology part).
+**How the report comes together.** Each of us drafts their part from
+[`paper/outline.md`](paper/outline.md). Nicola joins the parts into the final report,
+writes the abstract and the "Data, code and use of AI" statement, and formats it;
+Georgina then proofreads the whole report. Once the report is complete, we prepare
+the final presentation slides.
+
 Every member must be able to answer questions on any part (course
 rule), so the split sets who *leads* a part, not who *knows* it.
 
@@ -109,7 +116,7 @@ station on referendum day:
 | Episodes | Complier estimates for 2022 and 2020 in the text; ballot refusal for 2009, 2020, 2022 and 2025; complier estimates for 2009 and 2025 in the supplement |
 | Weighting | Unweighted and elector-weighted side by side; elector-weighted is the headline |
 | Sample | Ordinary-statute regions; special-statute regions as robustness |
-| Drafting | The group writes the report from the outline in [`paper/outline.md`](paper/outline.md) (17 Nov) |
+| Drafting (19 Nov) | Each member drafts their part from [`paper/outline.md`](paper/outline.md) (see [Team](#team)); Nicola joins, formats and writes the abstract and AI statement; Georgina proofreads; then the final slides |
 | Paper (17 Nov) | Title kept; official PNAS template; sections: Abstract, Keywords, Introduction (with institutional background and policy relevance), Literature review, Data, Methodology, Results, Discussion, Validity, Limitations, Conclusion, References |
 | Paper format (18 Nov) | PNAS research-report template from Overleaf (2025), set to look like the course's PNAS-format reports of past years (orange title and headings, Helvetica, two equal columns from page 1, no logo; see the outline); no Significance box; no "Introduction" heading, as PNAS asks; slides in a later step |
 | Data access (18 Nov) | `data/raw/MANIFEST.csv` lists every raw file with its official source and a SHA-256 fingerprint; `scripts/01_check_raw_data.R` confirms the files are unchanged |
@@ -497,6 +504,7 @@ final project/
 ├── output/                   figures and tables produced by scripts/
 ├── docs/                     PROJECT_LOG.md: what we did at each step, and why
 ├── paper/                    abstract (abstract.tex/.pdf); outline.md, the plan of the report
+├── presentation/             briefing_slides.pdf: the whole project, slides of the 19 Nov meeting
 └── preliminary analysis/     frozen proposal-stage package (see its own README)
 ```
 
@@ -650,7 +658,7 @@ git-ignored, and never in code.
 | 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
 | 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | done (16 Nov) |
 | 4 | Bounds, counterfactuals, Bayesian model; outline of the paper | 23–24 Nov | done (17 Nov) |
-| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | in progress: outline with checked references and data access done (18 Nov); report and slides next |
+| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | in progress: outline with checked references and data access done (18 Nov); writing split agreed (19 Nov); report, then slides |
 
 **To do**
 
@@ -659,7 +667,7 @@ git-ignored, and never in code.
 - [x] Download the raw data
 - [x] Agree the design: headline, hypotheses, main model, validity plan (15 Nov)
 - [x] Stage 1: build the panel with ISTAT codes, covariates and ballot-refusal counts
-- [x] Assign presentation parts in the [Team](#team) table (15 Nov); still open: who presents the results
+- [x] Assign presentation parts in the [Team](#team) table (15 Nov; new split for report and presentation agreed on 19 Nov)
 - [x] Book the TA meeting: 24 Nov, 10:00
 - [ ] Ask the TA: do tables, captions, references and the supplement count toward the 3,000 words; is the reframed headline fine
 - [x] Stage 2: main estimates, event study, ballot refusal
@@ -762,6 +770,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-19** — Group meeting: writing and presentation split agreed (Team table); Nicola assembles and formats the report, Georgina proofreads; slides of the meeting added (`presentation/briefing_slides.pdf`); outline updated (who writes each section; the compliers' YES share written as a two-stage least squares estimate).
 - **2026-11-18** — Stage 5, first part: `paper/outline.md` rewritten as the full plan of the report (section budgets, numbers with their source files, 27 references checked against publisher records or original documents, template set-up); the rule that a refused ballot is not counted now cites the Ministry's Circular 62/2022; the official Sicily and Friuli-Venezia Giulia counts checked; `data/raw/MANIFEST.csv` and `scripts/01_check_raw_data.R` (source and fingerprint of every raw file); Figure 3 labels no longer cross the quorum line (no number changed). Decisions: no Significance box; no slides in this step.
 - **2026-11-17** — Stage 4: `06_bounds_bayes.R` (would the 2022 referendums have passed: bounds where a mayor was elected, universal concurrency with a Bayesian multilevel model checked in Stan, full turnout; Figure 3), `helpers/bayes.R`, `stan/effects_model.stan`. Checks without province effects and with April 2016 turnout; the model's referendum-turnout predictor is the 2011 and December 2016 average (April 2016 adds regression to the mean). Outline of the report (`paper/outline.md`). Paper decisions: title kept, official PNAS template, section order.
 - **2026-11-16** — Stage 3: `05_robustness.R` (other specifications, sensitivity, groups, who declines, 2009 and 2025) and `05b_replication_ac.R` (replication of Armillei & Cavallotti 2021, placebo, bridge to our estimate). Presentation parts assigned; TA meeting booked for 24 Nov.
