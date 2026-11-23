@@ -165,7 +165,7 @@ q22 <- rbindlist(lapply(1:5, function(k) {
 }))
 q22_text <- c("Repeal of the Severino law (ineligibility after convictions)",
               "Limits to pre-trial detention",
-              "Separation of the careers of judges and prosecutors",
+              "Separation of magistrates' functions (no switching between judging and prosecuting)",
               "Lawyers' vote in judicial councils' evaluations",
               "Abolition of signature lists for CSM candidacies")
 q22[, question := q22_text[q]]
@@ -234,8 +234,8 @@ fwrite(ref[, .(ref_id, date, quorum, kind, q, question, regione, provincia, comu
 # ---------------------------------------------------------------------
 # We need local elections for three things:
 #   - which municipalities voted locally ON referendum day (our instrument);
-#   - how many people voted in that local election, to count those who then
-#     declined the referendum ballot (ballot refusal);
+#   - how many people voted in that local election, to compare with the
+#     referendum voters (ballot refusal, a net shortfall: see 04_main.R);
 #   - in which year each municipality normally votes (its five-year cycle).
 # The raw files have one row per candidate or list; summarise_race() reduces
 # them to one row per municipality and round, with the number of mayoral
@@ -726,9 +726,10 @@ pan[, `:=`(turnout = voters / electors, yes_pe = yes / electors, no_pe = no / el
            valid_pe = (yes + no) / electors, blankinv_pe = (blank + invalid) / electors,
            yes_share = yes / (yes + no))]
 pan[, refq := paste(ref_id, q, sep = "_")]
-# Ballot refusal: people who voted in the local election but not in the referendum
-# held the same day (they declined the referendum ballot). rolloff is their share
-# of local-election voters. Only defined where a local election was concurrent.
+# Ballot refusal: local-election voters minus referendum voters held the same day
+# (a net shortfall: those who voted only for mayor minus those who voted only in the
+# referendum; see 04_main.R). rolloff is its share of local-election voters. Only
+# defined where a local election was concurrent.
 pan[, `:=`(declined = local_voters - voters, rolloff = (local_voters - voters) / local_voters)]
 
 # conc09, conc20, conc22, conc25: 1 if the municipality had a local election on that

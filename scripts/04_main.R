@@ -16,9 +16,10 @@
 #      ("unweighted") and every elector the same ("weighted").
 #   2. QUORUM AGAINST NO QUORUM. Is the complier/regular-voter gap different in
 #      2022 and in 2020?
-#   3. BALLOT REFUSAL. How many people voted for mayor but declined the
-#      referendum ballot, in each referendum that shared its day with a local
-#      election (2009, 2020, 2022, 2025).
+#   3. BALLOT REFUSAL. How far referendum voters fell short of local-election
+#      voters (a net shortfall, read as people who came for the local election
+#      and did not take the referendum ballot), in each referendum that shared
+#      its day with a local election (2009, 2020, 2022, 2025).
 #   4. WHO IS WHO among the electors of concurrent municipalities: regular
 #      voters, compliers, decliners, and those who did not come at all.
 #
@@ -53,8 +54,14 @@ cat("Main sample:", uniqueN(B$key), "municipalities\n")
 #   June 2022 (abrogative, quorum)            against April 2016
 #   September 2020 (constitutional, no quorum) against December 2016
 # "2022 pooled" averages the five questions of June 2022 within each
-# municipality. It is our primary outcome, decided before looking at results.
-q22 <- c("Q1 Severino law", "Q2 Pre-trial detention", "Q3 Separation of careers",
+# municipality, so that each municipality counts once. It is our primary
+# summary (chosen when the preliminary analysis was planned, which already
+# reported it; it is not a pre-registration). Every question is reported too.
+# Effects are per elector of the target referendum; "weighted" counts every
+# elector of the target referendum the same (helpers/estimation.R, att_w()).
+# Q3 asked to end magistrates' switches between judging and prosecuting
+# functions ("separazione delle funzioni dei magistrati", DPR 6 April 2022).
+q22 <- c("Q1 Severino law", "Q2 Pre-trial detention", "Q3 Separation of functions",
          "Q4 Judicial councils", "Q5 CSM candidacies")
 fd <- c(setNames(lapply(1:5, function(k) make_fd(B, attr, "2022", k)), paste0("2022_", 1:5)),
         list("2022_pooled" = make_fd(B, attr, "2022", 1:5),
@@ -108,11 +115,11 @@ save_fig(pc, "figS_complier_shares", height = 3.4)
 dd <- merge(fd[["2022_pooled"]][, .(key, prov, c22 = conc, dY22 = dY, dN22 = dN, y22 = yes_pe, v22 = valid_pe, w22 = electors)],
             fd[["2020"]][, .(key, c20 = conc, dY20 = dY, dN20 = dN, y20 = yes_pe, v20 = valid_pe, w20 = electors)],
             by = "key")
-gap_one <- function(x, dY, dN, z, y, v, w = NULL) {      # the gap for one referendum
-  ww <- if (is.null(w)) NULL else x[[w]]
-  rY <- fast_rho(x[[dY]], x[[z]], x$prov, ww); rN <- fast_rho(x[[dN]], x[[z]], x$prov, ww)
-  tr <- x[[z]] == 1
-  wt <- if (is.null(ww)) rep(1, sum(tr)) else ww[tr]
+gap_one <- function(x, dY, dN, z, y, v, w = NULL) {      # the gap for one referendum,
+  aw <- att_w(x[[z]], x$prov, if (is.null(w)) NULL else x[[w]])   # as in derived()
+  k <- aw > 0; x <- x[k]; aw <- aw[k]
+  rY <- fast_rho(x[[dY]], x[[z]], x$prov, aw); rN <- fast_rho(x[[dN]], x[[z]], x$prov, aw)
+  tr <- x[[z]] == 1; wt <- aw[tr]
   Y1 <- sum(wt * x[[y]][tr]) / sum(wt); V1 <- sum(wt * x[[v]][tr]) / sum(wt)
   rY / (rY + rN) - (Y1 - rY) / (V1 - rY - rN)
 }
@@ -132,19 +139,25 @@ cat("\nQuorum against no quorum: gap between compliers and regular voters (perce
 print(qc[, .(weighting, stat, est = pp(est), se = pp(se), interval = sprintf("[%s, %s]", pp(lo), pp(hi)))])
 
 # =====================================================================
-# 3. Ballot refusal: voted for mayor, declined the referendum ballot
+# 3. Ballot refusal: the shortfall of referendum voters among local-election voters
 # =====================================================================
-# In a municipality with a local election on referendum day we know two numbers:
-# how many people voted in the local election and how many voted in the
-# referendum. The difference is the number of people who were at the polling
-# station and did not take the referendum ballot. No estimation is involved:
-# these are counts.
+# In a municipality with a local election on referendum day we know two
+# official totals: how many people voted in the local election (L) and how
+# many voted in the referendum (V). There is no record of who refused a
+# ballot, so L - V is a NET shortfall:
+#     L - V = (voted for mayor only) - (voted in the referendum only).
+# It equals the number of mayoral voters who refused the referendum ballot
+# only if nobody voted in the referendum alone; otherwise it is a LOWER
+# bound on them. Two things push the other way: the electorates differ
+# (citizens of other EU countries can vote for mayor but not in the
+# referendum; Italians registered abroad vote in the referendum by post, so
+# if they come back to vote for mayor they cannot take a referendum ballot
+# here). We call L - V "ballot refusal" or "decliners" for short, and report
+# how often it is negative: a negative value can only come from
+# referendum-only voting or from the electorate mismatch.
 #   Sample: all ordinary-statute municipalities with a concurrent local election.
 #   Referendum voters: averaged over the questions (a voter may take some
 #   ballots and decline others, so the count differs slightly by question).
-#   Caveat: the two electorates are not identical (EU citizens can vote for
-#   mayor; Italians living abroad vote in the referendum by post). September
-#   2020 shows how little this matters: the two counts differ by 0.2%.
 ro <- pan[ordinary == 1 & concurrent == 1 & !is.na(local_voters),
           .(local = local_voters[1], local_mun = local_voters_mun[1], local_prov = local_voters_prov[1],
             voters = mean(voters), electors = mean(electors)), by = .(ref_id, key)]
@@ -160,7 +173,11 @@ episode <- function(x, lv, id, when, local_election, quorum) {
              lo = unname(quantile(bt, 0.025)), hi = unname(quantile(bt, 0.975)),
              declined_per_elector = (sum(L) - sum(V)) / sum(x$electors),
              median_municipality = median((L - V) / L),
-             share_municipalities_above_5pct = mean((L - V) / L > 0.05))
+             p10_municipality = unname(quantile((L - V) / L, 0.1)),
+             p90_municipality = unname(quantile((L - V) / L, 0.9)),
+             share_municipalities_above_5pct = mean((L - V) / L > 0.05),
+             # where more people voted in the referendum than for mayor
+             municipalities_negative = sum(L < V), negative_total = round(sum((L - V)[L < V])))
 }
 br <- rbind(
   episode(ro[ref_id == "2009"], "local",      "2009",      "June 2009",      "Municipal or provincial runoff", TRUE),
@@ -176,7 +193,7 @@ byq <- pan[ordinary == 1 & concurrent == 1 & !is.na(local_voters),
              , .(lowest_question = min(s), highest_question = max(s)), by = id]
 br <- merge(br, byq, by = "id", all.x = TRUE, sort = FALSE)
 fwrite(br, file.path(tabs, "ballot_refusal.csv"))
-cat("\nBallot refusal: local-election voters who declined the referendum ballot\n")
+cat("\nBallot refusal: local-election voters minus referendum voters (net shortfall)\n")
 print(br[, .(referendum, quorum, local_election, municipalities, local_voters, declined,
              `declined %` = pp(declined_share), interval = sprintf("[%s, %s]", pp(lo), pp(hi)),
              `median municipality %` = pp(median_municipality))])
@@ -187,12 +204,14 @@ print(br[, .(referendum, quorum, local_election, municipalities, local_voters, d
 # Every elector of a concurrent municipality falls in one of four groups:
 #   regular voters   would have voted in the referendum anyway
 #   compliers        voted in the referendum only because of the mayoral election
-#   decliners        voted for mayor, declined the referendum ballot
+#   decliners        came for the mayor, did not take the referendum ballot (net shortfall)
 #   did not come     did not go to the polling station at all
-# Decliners and "did not come" are counts. The split of referendum voters into
-# regular voters and compliers uses the estimated effect on turnout (pi,
-# elector-weighted, from result 1). Main sample only, so that the four shares
-# refer to the same municipalities.
+# Decliners and "did not come" come from official totals (decliners as the
+# net shortfall of result 3, so the four groups add up only under its
+# reading). The split of referendum voters into regular voters and compliers
+# uses the estimated effect on turnout (pi, elector-weighted, from result 1),
+# which refers to the same electors of concurrent municipalities. Main sample
+# only, so that the four shares refer to the same municipalities.
 decomp <- rbindlist(lapply(c("2022", "2020"), function(r) {
   x <- merge(fd[[if (r == "2022") "2022_pooled" else "2020"]][conc == 1, .(key, voters, electors)],
              ro[ref_id == r, .(key, local)], by = "key")
@@ -210,8 +229,8 @@ print(dcast(decomp, group ~ referendum, value.var = "share", fun.aggregate = fun
 # =====================================================================
 # Figure 2: ballot refusal, and who is who
 # =====================================================================
-# Panel A: the share of local-election voters who declined, in the four
-#          referendums. Thin bars; the value is printed above each bar; the thin
+# Panel A: the net shortfall (local-election voters minus referendum voters)
+#          as a share of local-election voters, in the four referendums. Thin bars; the value is printed above each bar; the thin
 #          line is the 95% interval from resampling municipalities.
 # Panel B: the four groups as parts of the whole electorate, 2022 against 2020.
 # Decliners are green in both panels.
@@ -226,7 +245,7 @@ pA <- ggplot(a, aes(x, 100 * declined_share)) +
   geom_linerange(aes(ymin = 100 * lo, ymax = 100 * hi), colour = ink, linewidth = 0.4) +
   geom_text(aes(y = 100 * hi, label = sprintf("%.1f%%", 100 * declined_share)), vjust = -0.6, colour = ink, size = 2.9) +
   scale_y_continuous(limits = c(0, 24), expand = expansion(mult = c(0, 0.02))) +
-  labs(x = NULL, y = "Local-election voters who declined\nthe referendum ballot (%)",
+  labs(x = NULL, y = "Local-election voters minus referendum\nvoters (% of local-election voters)",
        title = "A. Ballot refusal in four referendums")
 b <- copy(decomp)
 b[, group := factor(group, levels = rev(c("Regular voters", "Compliers", "Decliners", "Did not come")))]

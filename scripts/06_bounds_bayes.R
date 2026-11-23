@@ -16,10 +16,14 @@
 #  from the fewest assumptions to the most:
 #
 #   1. WHERE THE MAYORAL ELECTION HAPPENED. In those 744 municipalities we
-#      observe everyone who came: the referendum votes, and the decliners
-#      (mayoral voters minus referendum voters). Only how the decliners would
-#      have voted is unknown, so we BOUND it: count them all as NO, then all
-#      as YES. Nothing is estimated.
+#      observe the referendum votes and the mayoral voters; the decliners are
+#      the net shortfall, mayoral voters minus referendum voters (a lower
+#      bound on refusals if some people voted in the referendum only, and
+#      inflated by the small differences between the two electorates: see
+#      04_main.R, part 3). How the decliners would have voted is unknown, so
+#      we BOUND it: count them all as NO, then all as YES. No model is
+#      involved; the bounds are conditional on reading the shortfall as
+#      refusals.
 #   2. EVERYWHERE ("universal concurrency"). What if every Italian
 #      municipality had elected its mayor that day? For each municipality that
 #      did not, the Bayesian model of helpers/bayes.R predicts how many extra
@@ -47,28 +51,33 @@
 #     the partial pooling across provinces adds; (e) the earlier version of
 #     the model, with April 2016 turnout as the referendum-turnout predictor,
 #     with and without province effects (why the main model uses 2011 and
-#     December 2016 instead: see part 0).
+#     December 2016 instead: see part 0); (f) own mayoral turnout adjusted
+#     for its election day (see part 0: the last mayoral election of most
+#     concurrent municipalities was held on its own, in June 2017, while
+#     that of most other municipalities coincided with the European
+#     elections of May 2019 or the referendum of September 2020, which may
+#     have raised it).
 #
-#  WHERE THE LOCAL ELECTIONS ARE UNKNOWN
+#  WHERE THE LOCAL ELECTIONS ARE NOT IN THE MINISTRY'S FILES
 #  The Ministry's files do not cover Sicily, Friuli-Venezia Giulia, Trentino-
-#  Alto Adige and Valle d'Aosta, which run their own municipal elections. We
-#  identify the municipalities there that voted for mayor on 12 June 2022 by
-#  their turnout jump with respect to April 2016 (more than 5 points). Where we
-#  know the answer (ordinary-statute regions and Sardinia) the rule is right
-#  for 98.5% of municipalities. It finds 119 municipalities in Sicily and 33 in
-#  Friuli-Venezia Giulia; the official counts are 120 and 33 (checked on 18 Nov
-#  2026: Friuli-Venezia Giulia, regional decree no. 1050/AAL of 5 April 2022,
-#  which calls elections in 33 municipalities; Sicily, the list of the 120
-#  municipalities that voted, compiled by Tuttitalia).
+#  Alto Adige and Valle d'Aosta, which run their own municipal elections. The
+#  municipalities there that voted for mayor on 12 June 2022 come from the
+#  official regional lists (scripts/00b_special_statute_2022.py: 120 in
+#  Sicily, 33 in Friuli-Venezia Giulia, none in the other two). Until 23 Nov
+#  2026 we inferred them from a jump in referendum turnout of more than 5
+#  points since April 2016; that rule used the outcome itself, so it is now
+#  only checked against the official lists (h4_special_statute.csv).
 #
 #  INPUT : data/processed/panel.csv.gz, data/processed/local_elections.csv.gz,
+#          data/processed/special_statute_comunali_20220612.csv,
 #          data/raw/referendum/referendum-20220612/12062022_ReferendumItaliaPiùEstero_Scrutini.xlsx
 #          (national totals including voters abroad)
 #  OUTPUT: output/tables/h4_bounds_concurrent.csv     step 1
 #          output/tables/h4_universal_concurrency.csv  step 2: main model and checks
 #          output/tables/h4_full_turnout.csv           step 3
-#          output/tables/h4_special_statute.csv        the turnout-jump rule
-#          output/tables/bayes_coefficients.csv        what predicts the effects (main model, checks d and e)
+#          output/tables/h4_special_statute.csv        official lists against the old turnout-jump rule
+#          output/tables/bayes_last_mayoral_dates.csv  the election day behind each municipality's predictor
+#          output/tables/bayes_coefficients.csv        what predicts the effects (main model, checks d to f)
 #          output/tables/bayes_diagnostics.csv         convergence and in-sample checks
 #          output/tables/bayes_gibbs_vs_stan.csv       the Stan check
 #          output/tables/bayes_prior_sensitivity.csv   the prior check
@@ -92,7 +101,7 @@ PSI    <- 0.05                        # prior scale of municipality noise
 root <- normalizePath("..")
 tabs <- file.path(root, "output", "tables")
 L <- load_main_sample(root); pan <- L$pan; B <- L$B; attr <- L$attr
-q22 <- c("Q1 Severino law", "Q2 Pre-trial detention", "Q3 Separation of careers",
+q22 <- c("Q1 Severino law", "Q2 Pre-trial detention", "Q3 Separation of functions",
          "Q4 Judicial councils", "Q5 CSM candidacies")
 pc <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
 t_start <- Sys.time()
@@ -107,7 +116,7 @@ nat <- as.data.table(read_excel(f_nat))[, .(q = as.integer(NUMREFERENDUM), E = a
                                             V = as.numeric(NUMVOTANTITOTALI), Y = as.numeric(VOTIVALIDISI),
                                             N = as.numeric(VOTIVALIDINO))]
 # Every municipality in Italy, June 2022, one row per question
-all22 <- pan[ref_id == "2022", .(key, q, prov, macro, rk22, ordinary, electors, voters, yes, no,
+all22 <- pan[ref_id == "2022", .(key, istat, q, prov, macro, rk22, ordinary, electors, voters, yes, no,
                                  conc = concurrent, declined)]
 # Voters abroad = national totals minus the sum over municipalities
 abroad <- merge(nat, all22[, .(Ei = sum(electors), Vi = sum(voters), Yi = sum(yes), Ni = sum(no)), by = q], by = "q")
@@ -117,40 +126,50 @@ cat("Electors in Italy and abroad:", format(abroad$E_tot[1], big.mark = ","), "|
 
 # ---------------------------------------------------------------------
 # Which municipalities elected a mayor on 12 June 2022? Known from the
-# Ministry's files in ordinary-statute regions and Sardinia; elsewhere
-# identified by the turnout jump (see the header)
+# Ministry's files in ordinary-statute regions and Sardinia, and from the
+# official regional lists in Sicily and Friuli-Venezia Giulia (none voted in
+# Trentino-Alto Adige or Valle d'Aosta that day; see the header). The old
+# turnout-jump rule is kept only to show how far it was from the official
+# lists, municipality by municipality and in electors.
 # ---------------------------------------------------------------------
+sp22 <- fread(file.path(root, "data", "processed", "special_statute_comunali_20220612.csv"),
+              colClasses = list(character = "pro_com_t"))
 t16 <- pan[ref_id == "2016A", .(T16 = mean(turnout)), by = key]
-cs <- all22[, .(T22 = sum(voters) / sum(electors), conc = max(conc), e22 = mean(electors)), by = .(key, rk22, ordinary)]
+cs <- all22[, .(T22 = sum(voters) / sum(electors), conc = max(conc), e22 = mean(electors)),
+            by = .(key, istat, rk22, ordinary)]
 cs <- merge(cs, t16, by = "key", all.x = TRUE)
 cs[, `:=`(known = ordinary == 1 | rk22 == "SARDEGNA", jump = !is.na(T16) & T22 - T16 > 0.05)]
-rule <- cs[known == TRUE & !is.na(T16), .(group = "Test of the rule: ordinary-statute regions and Sardinia",
-                                          municipalities = .N, flagged = sum(jump), electors_flagged = sum(e22[jump]),
-                                          official = sum(conc == 1), share_right = mean(jump == (conc == 1)),
-                                          false_positives = sum(jump & conc == 0), false_negatives = sum(!jump & conc == 1))]
-spec <- cs[known == FALSE, .(municipalities = .N, flagged = sum(jump), electors_flagged = sum(e22[jump])), by = .(group = rk22)]
-spec[, official := c(SICILIA = 120L, FRIULIVENEZIAGIULIA = 33L)[group]]
-fwrite(rbind(rule, spec, fill = TRUE), file.path(tabs, "h4_special_statute.csv"))
-cat(sprintf("Turnout-jump rule: right for %s%% of %d municipalities where we know the answer\n",
-            pc(rule$share_right), rule$municipalities))
-print(spec)
-cs[, conc_all := fifelse(known, conc == 1, jump)]
+cs[, official := fifelse(known, conc == 1, istat %in% sp22$pro_com_t)]
+stopifnot(cs[known == FALSE, sum(official)] == nrow(sp22))
+rule_check <- function(x) x[, .(municipalities = .N, official = sum(official), flagged = sum(jump),
+                                share_right = mean(jump == official),
+                                false_positives = sum(jump & !official), false_negatives = sum(!jump & official),
+                                electors_official = sum(e22[official]), electors_flagged = sum(e22[jump]),
+                                electors_false_positives = sum(e22[jump & !official]),
+                                electors_false_negatives = sum(e22[!jump & official]))]
+rule <- rbind(cbind(group = "Ordinary-statute regions and Sardinia (rule not used)", rule_check(cs[known == TRUE & !is.na(T16)])),
+              cs[known == FALSE, rule_check(.SD), by = .(group = rk22)])
+fwrite(rule, file.path(tabs, "h4_special_statute.csv"))
+cat("Official lists against the old turnout-jump rule:\n"); print(rule)
+cs[, conc_all := official]
 
 # ---------------------------------------------------------------------
 # What we know about every municipality: area, size, province, turnout at
-# its own last mayoral election (first round, 2016 to June 2022), and its
-# habitual referendum turnout: the average of the June 2011 and December
-# 2016 referendums. Not April 2016: April 2016 is the starting point of the
-# effects themselves, so a municipality with an unusually high turnout that
-# day shows a smaller change for that reason alone (regression to the mean),
-# and the predictor would look stronger than it is. April 2016 turnout (T16)
-# is kept for check (e). Missing values (special-statute regions, a few
-# merged municipalities) are replaced by the average of the same area and size.
+# its own last mayoral election (first round, from 1 January 2016 to the day
+# before 12 June 2022, for every municipality: never the same-day election of
+# the concurrent ones), and its habitual referendum turnout: the average of
+# the June 2011 and December 2016 referendums. Not April 2016: April 2016 is
+# the starting point of the effects themselves, so a municipality with an
+# unusually high turnout that day shows a smaller change for that reason
+# alone (regression to the mean), and the predictor would look stronger than
+# it is. April 2016 turnout (T16) is kept for check (e). Missing values
+# (special-statute regions, a few merged municipalities) are replaced by the
+# average of the same area and size.
 # ---------------------------------------------------------------------
 le <- fread(file.path(root, "data", "processed", "local_elections.csv.gz"))
 last <- le[type == "municipal" & turno == 1 & date >= as.IDate("2016-01-01") & date < as.IDate("2022-06-12")]
 setorder(last, key, -date)
-last <- last[, .SD[1], by = key][, .(key, L_last = m_turnout)]
+last <- last[, .SD[1], by = key][, .(key, L_last = m_turnout, L_date = date)]
 tref <- pan[ref_id %in% c("2011", "2016D"), .(turn = mean(turnout)), by = .(key, ref_id)][, .(Tref = mean(turn)), by = key]
 sizes <- c("<1k", "1-3k", "3-10k", "10-30k", ">30k")
 mun <- merge(cs[, .(key, rk22, known, conc_all, e22, T16)], unique(all22[, .(key, prov, macro)]), by = "key")
@@ -162,9 +181,38 @@ mun[, sizebin := cut(e22, c(0, 1000, 3000, 10000, 30000, Inf), labels = sizes, r
 mun[, cell := factor(paste(macro, sizebin, sep = ": "),
                      levels = as.vector(t(outer(c("North", "Centre", "South"), sizes, paste, sep = ": "))))]
 mun[, L_missing := is.na(L_last)]
-mun[, L_last := fifelse(is.na(L_last), mean(L_last, na.rm = TRUE), L_last), by = cell]
 mun[, T16 := fifelse(is.na(T16), mean(T16, na.rm = TRUE), T16), by = cell]
 mun[, Tref := fifelse(is.na(Tref), mean(Tref, na.rm = TRUE), Tref), by = cell]
+
+# Check (f): the election day. Most concurrent municipalities last elected
+# their mayor on 11 June 2017, a day with no other vote; most of the others
+# did so on 26 May 2019 (with the European elections) or 20 September 2020
+# (with the constitutional referendum), when the other vote may have raised
+# mayoral turnout. A model that learns from 2017 turnouts and is applied to
+# 2019 turnouts would then predict too many extra voters. The adjusted
+# predictor removes the effect of the day: a regression of own mayoral
+# turnout on the election day, the area-by-size cells and habitual
+# referendum turnout (elector-weighted, all municipalities with a known
+# turnout) estimates how much higher turnout was on each day than on 11 June
+# 2017 for comparable municipalities; that difference is subtracted.
+dfit <- mun[L_missing == FALSE]
+dfit[, day := relevel(factor(as.character(L_date)), ref = "2017-06-11")]
+day_fit <- lm(L_last ~ day + cell + Tref, data = dfit, weights = e22)
+day_eff <- coef(day_fit)[grep("^day", names(coef(day_fit)))]
+day_eff <- c("2017-06-11" = 0, setNames(day_eff, sub("^day", "", names(day_eff))))
+mun[, L_adj := L_last - fifelse(L_missing, 0, day_eff[as.character(L_date)])]
+dates <- mun[, .(municipalities = .N, electors = sum(e22), mean_turnout = weighted.mean(L_last, e22, na.rm = TRUE)),
+             by = .(group = fifelse(conc_all, "Elected a mayor on 12 June 2022 (model data)",
+                                    "Did not (predicted)"),
+                    date = fifelse(L_missing, "unknown", as.character(L_date)))]
+dates[, day_effect := fifelse(date == "unknown", NA_real_, day_eff[date])]
+setorder(dates, group, date)
+fwrite(dates, file.path(tabs, "bayes_last_mayoral_dates.csv"))
+cat("\nLast mayoral election behind the predictor (turnout and day effect in %):\n")
+print(dates[, .(group, date, municipalities, electors, turnout = pc(mean_turnout), day_effect = pc(day_effect))])
+
+mun[, L_last := fifelse(L_missing, mean(L_last, na.rm = TRUE), L_last), by = cell]
+mun[, L_adj := fifelse(L_missing, mean(L_adj[!L_missing]), L_adj), by = cell]
 cat("Own last mayoral turnout known for", pc(mun[, sum(e22[!L_missing]) / sum(e22)]), "% of electors\n")
 
 # =====================================================================
@@ -194,24 +242,39 @@ ite_data <- function(qq) {
   d <- make_fd(B, attr, "2022", qq)
   for (v in c("dT", "dY", "dN"))
     d[, paste0("m_", v) := sum((conc == 0) * electors * get(v)) / sum((conc == 0) * electors), by = prov]
+  # how precisely each province's comparison mean is known (standard error of
+  # an elector-weighted mean): the model treats these means as fixed, and the
+  # province effects absorb what they share within a province
+  d[, se_m_dT := sqrt(sum((conc == 0) * electors^2 * (dT - m_dT)^2)) / sum((conc == 0) * electors), by = prov]
   dec <- B[ref_id == "2022" & q == qq & concurrent == 1, .(key, delta = declined / electors)]
-  e <- merge(d[conc == 1, .(key, electors, iT = dT - m_dT, iY = dY - m_dY, iN = dN - m_dN)], dec, by = "key")
-  merge(e, mun[, .(key, prov, sizebin, cell, L_last, T16, Tref)], by = "key")
+  e <- merge(d[conc == 1, .(key, electors, iT = dT - m_dT, iY = dY - m_dY, iN = dN - m_dN, se_m_dT)], dec, by = "key")
+  merge(e, mun[, .(key, prov, sizebin, cell, L_last, L_adj, T16, Tref)], by = "key")
 }
 e1 <- ite_data(1)
-# The predictors: area x size, own last mayoral turnout, and referendum
+# The predictors: area x size, own last mayoral turnout (L = "L_last"; for
+# check (f) L = "L_adj", adjusted for the election day), and referendum
 # turnout (ref = "Tref", 2011 and December 2016; ref = "T16", April 2016, for
 # check (e)). Turnouts are centred on the concurrent municipalities.
-cL <- mean(e1$L_last)
+cL <- c(L_last = mean(e1$L_last), L_adj = mean(e1$L_adj))
 centre <- c(Tref = mean(e1$Tref), T16 = mean(e1$T16))
 ref_label <- c(Tref = "Referendum turnout, 2011 and Dec 2016", T16 = "Turnout, April 2016")
-design <- function(dt, ref = "Tref") {
-  X <- cbind(model.matrix(~ 0 + cell, dt), dt$L_last - cL, dt[[ref]] - centre[[ref]])
+design <- function(dt, ref = "Tref", L = "L_last") {
+  X <- cbind(model.matrix(~ 0 + cell, dt), dt[[L]] - cL[[L]], dt[[ref]] - centre[[ref]])
   colnames(X) <- c(levels(dt$cell), "Own last mayoral turnout", ref_label[[ref]])
   X
 }
 
-# The constraints every prediction must respect
+# The constraints every prediction must respect, applied to each simulated
+# municipality in this order (eff columns: extra voters, extra YES, extra NO,
+# decliners, all per elector; they are increments, added to the observed
+# 2022 levels):
+#   1. no negative increment: a mayoral election brings people, it never
+#      removes them (each of the four is set to at least 0);
+#   2. extra valid votes cannot exceed extra voters: if YES + NO > voters,
+#      YES and NO are scaled down in proportion (the rest are blank/invalid);
+#   3. turnout cannot exceed 98%: if observed turnout + extra voters +
+#      decliners > 0.98, all four are scaled down in proportion.
+# How often and how much they bind is reported in bayes_diagnostics.csv.
 clean <- function(eff, T_obs) {
   eff[eff < 0] <- 0                                       # a mayoral election never removes voters
   v <- eff[, 2] + eff[, 3]; over <- v > eff[, 1]          # valid votes cannot exceed voters
@@ -231,14 +294,14 @@ metrics <- function(V, Yv, Nv, Dd, ab) {
 }
 
 # Everything the simulation needs about every municipality, for question qq
-pred_setup <- function(qq, provs, ref = "Tref") {
+pred_setup <- function(qq, provs, ref = "Tref", L = "L_last") {
   m <- merge(mun, all22[q == qq, .(key, electors, voters, yes, no, declined)], by = "key")
   m[, T_obs := voters / electors]
   m[, pidx := match(prov, provs)]                         # provinces in the model
   newp <- unique(m$prov[is.na(m$pidx)])                   # provinces without concurrent municipalities
   m[is.na(pidx), pidx := length(provs) + match(prov, newp)]
   m[, dec_known := known & conc_all & !is.na(declined)]   # decliners observed
-  list(m = m, X = design(m, ref), n_new = length(newp))
+  list(m = m, X = design(m, ref, L), n_new = length(newp))
 }
 
 # ---------------------------------------------------------------------
@@ -253,7 +316,7 @@ simulate <- function(dr, ps, qq, variants = c("main", "cap", "special"), r30 = N
   big <- up & m$sizebin == ">30k" & !m$L_missing
   cap_inc <- pmax(m$L_last * (1 - r30) - m$T_obs, 0)      # most extra voters a city's own mayoral turnout allows
   V0 <- sum(m$voters); Y0 <- sum(m$yes); N0 <- sum(m$no)
-  out <- vector("list", nd); adj <- matrix(0, nd, 2)
+  out <- vector("list", nd); adj <- matrix(0, nd, 2); bind <- matrix(0, nd, 2)
   for (s in seq_len(nd)) {
     eff <- X %*% dr$B[s, , ]
     if (!is.null(dr$U)) {                                 # province effects (none in check (d))
@@ -267,6 +330,11 @@ simulate <- function(dr, ps, qq, variants = c("main", "cap", "special"), r30 = N
     raw <- eff; eff <- clean(eff, m$T_obs)
     # how much the constraints moved national turnout and decliners (share of all electors)
     adj[s, ] <- c(sum((eff[up, 1] - raw[up, 1]) * E[up]), sum((eff[up, 4] - raw[up, 4]) * E[up])) / ab$E_tot
+    # share of the predicted electorate whose prediction a constraint changed at
+    # all, and the same among cities of more than 30,000 electors
+    hit <- rowSums(abs(eff - raw)) > 1e-12
+    big_up <- up & m$sizebin == ">30k"
+    bind[s, ] <- c(sum(E[up & hit]) / sum(E[up]), sum(E[big_up & hit]) / sum(E[big_up]))
     dec_conc <- ifelse(m$dec_known, m$declined, eff[, 4] * E)   # decliners where a mayor was elected
     res <- list()
     if ("main" %in% variants)
@@ -288,6 +356,7 @@ simulate <- function(dr, ps, qq, variants = c("main", "cap", "special"), r30 = N
   o <- rbindlist(out)
   o[, chain := dr$chain[draw]]
   setattr(o, "constraint_change", colMeans(adj))
+  setattr(o, "constraint_binds", colMeans(bind))
   o
 }
 
@@ -309,7 +378,8 @@ variant_labels <- c(main = "Main model", cap = "Cities over 30,000 electors capp
                     cells = "Simple version: average effects by area and size (bootstrap)",
                     noprov = "Same model without province effects",
                     april2016 = "April 2016 turnout as the referendum-turnout predictor",
-                    april2016_noprov = "April 2016 turnout as the predictor, without province effects")
+                    april2016_noprov = "April 2016 turnout as the predictor, without province effects",
+                    dateadj = "Own mayoral turnout adjusted for its election day")
 
 # Posterior mean and 95% interval of every coefficient, and of the spread of
 # province effects when the model has them (one table per model and question)
@@ -367,6 +437,10 @@ for (qq in 1:5) {
                                 r2_turnout_effect_predictors = r2(X),
                                 constraints_change_turnout = attr(o, "constraint_change")[1],
                                 constraints_change_decliners = attr(o, "constraint_change")[2],
+                                constraints_bind_share_electors = attr(o, "constraint_binds")[1],
+                                constraints_bind_share_electors_cities_30k = attr(o, "constraint_binds")[2],
+                                comparison_mean_se_median = median(e$se_m_dT),
+                                comparison_mean_se_max = max(e$se_m_dT),
                                 refusal_rate_cities_over_30k = r30)
   coef_rows[[qq]] <- coef_table(dr, colnames(X), qq, variant_labels[["main"]])
   cat(sprintf("   R-hat (worst coefficient) %.3f | turnout effect: regression %s, model %s\n",
@@ -479,22 +553,25 @@ if (!is.null(stan_rows)) { fwrite(stan_rows, file.path(tabs, "bayes_gibbs_vs_sta
 #      are compared within their province, so it changes a lot when the
 #      province effects are dropped; the slope of the 2011 and December 2016
 #      average hardly changes.
+#  (f) Own mayoral turnout adjusted for its election day (see part 0).
 # They start from their own seed, so their numbers do not depend on whether
 # the Stan check ran.
 # ---------------------------------------------------------------------
-cat("\nChecks (d) and (e): without province effects; April 2016 turnout as predictor ...\n")
+cat("\nChecks (d) to (f): without province effects; April 2016 turnout; election-day adjustment ...\n")
 set.seed(20261104)
-versions <- list(noprov = list(ref = "Tref", provinces = FALSE), april2016 = list(ref = "T16", provinces = TRUE),
-                 april2016_noprov = list(ref = "T16", provinces = FALSE))
+versions <- list(noprov = list(ref = "Tref", provinces = FALSE, L = "L_last"),
+                 april2016 = list(ref = "T16", provinces = TRUE, L = "L_last"),
+                 april2016_noprov = list(ref = "T16", provinces = FALSE, L = "L_last"),
+                 dateadj = list(ref = "Tref", provinces = TRUE, L = "L_adj"))
 alt_rows <- list(); alt_diag <- list(); alt_coef <- list()
 for (qq in 1:5) {
   f <- fits[[qq]]; dq <- list(q = qq)
   for (v in names(versions)) {
-    ref <- versions[[v]]$ref
-    Xv <- design(f$e, ref)
+    ref <- versions[[v]]$ref; Lv <- versions[[v]]$L
+    Xv <- design(f$e, ref, Lv)
     drv <- stack_draws(gibbs_effects(f$Y, Xv, f$prov, f$e$sizebin, s0 = S0, psi = PSI, iters = ITERS, burn = BURN,
                                      thin = THIN, provinces = versions[[v]]$provinces))
-    psv <- if (ref == "Tref") f$ps else pred_setup(qq, levels(f$prov), ref)
+    psv <- if (ref == "Tref" && Lv == "L_last") f$ps else pred_setup(qq, levels(f$prov), ref, Lv)
     ov <- simulate(drv, psv, qq, variants = "main", r30 = f$r30)
     ov[, `:=`(variant = v, q = qq, E_tot = abroad$E_tot[abroad$q == qq])]
     ct <- convergence(ov$turnout, ov$chain)

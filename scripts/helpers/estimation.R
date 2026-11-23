@@ -18,9 +18,21 @@
 #    - What is left of the votes in concurrent municipalities, once compliers
 #      are taken out, belongs to the REGULAR VOTERS, who vote anyway.
 #
+#  WHOSE EFFECT: every quantity describes the electors (or, unweighted, the
+#  municipalities) of the CONCURRENT municipalities, the "effect on the
+#  treated". Each concurrent municipality is compared with the other
+#  municipalities of its own province, and these comparisons are averaged
+#  over the concurrent municipalities (see att_w()). The votes of regular
+#  voters are then read in the same municipalities, so compliers and regular
+#  voters always belong to the same population. (Until 23 Nov 2026 the
+#  comparisons were plain province-fixed-effect regressions, which weight
+#  provinces by how evenly they mix the two groups: a slightly different
+#  population from the one whose votes were subtracted.)
+#
 #  The functions below do exactly this, step by step:
 #    load_main_sample()  reads the panel and keeps the main sample
 #    make_fd()           builds the "changes with respect to an earlier referendum"
+#    att_w()             weights that make every comparison describe concurrent municipalities
 #    fast_rho()          compares concurrent and other municipalities within province
 #    derived()           turns those comparisons into complier and regular-voter shares
 #    boot_derived()      repeats derived() on resampled data, to measure uncertainty
@@ -105,11 +117,35 @@ make_fd <- function(B, attr, target, tq = NULL, base = "2016A") {
 }
 
 # ---------------------------------------------------------------------
+# att_w(): the weights that make a within-province comparison describe the
+# concurrent municipalities. In each province the other municipalities are
+# reweighted so that together they weigh as much as that province's
+# concurrent ones (in electors, or in municipalities when unweighted). A
+# regression with province fixed effects and these weights then averages the
+# province comparisons in proportion to each province's concurrent
+# electorate: the effect on the electors of concurrent municipalities.
+# Provinces without a concurrent municipality, or without a comparison
+# municipality, get weight 0: they cannot supply a comparison (in the main
+# samples every province with a concurrent municipality also has others).
+#   z  1 = concurrent; g  province (or other group; NULL = whole country)
+#   w  base weights (NULL = every municipality counts the same)
+# ---------------------------------------------------------------------
+att_w <- function(z, g = NULL, w = NULL) {
+  w <- if (is.null(w)) rep(1, length(z)) else as.numeric(w)   # numeric: integer counts would overflow
+  if (is.null(g)) g <- rep(1L, length(z))
+  W1 <- ave(w * (z == 1), g, FUN = sum)       # concurrent weight in the province
+  W0 <- ave(w * (z == 0), g, FUN = sum)       # comparison weight in the province
+  out <- ifelse(z == 1, w, w * W1 / pmax(W0, 1e-300))
+  out[W1 == 0 | W0 == 0] <- 0
+  out
+}
+
+# ---------------------------------------------------------------------
 # fast_rho(): average difference in y between municipalities with z = 1 and
 # z = 0, comparing only within the same group g (the province). This is the
 # coefficient of a regression of y on z with province fixed effects; it is
 # written by hand because the bootstrap calls it many thousands of times.
-#   w  optional weights (number of electors)
+#   w  weights (from att_w(), so that the result is the effect on the treated)
 # ---------------------------------------------------------------------
 fast_rho <- function(y, z, g, w = NULL) {
   if (is.null(w)) w <- rep(1, length(y))
@@ -127,15 +163,19 @@ fast_rho <- function(y, z, g, w = NULL) {
 #       votes attributed to compliers
 #   bi_share    share of compliers who cast a blank or invalid ballot
 #   valid_rate  share of compliers who cast a valid vote
+# All comparisons and the observed votes use the same weights (att_w()), so
+# every quantity refers to the same concurrent municipalities.
 # ---------------------------------------------------------------------
 derived <- function(d, z = "conc", fe = "prov", w = NULL) {
-  ww <- if (is.null(w)) NULL else d[[w]]
   g  <- if (is.null(fe)) NULL else d[[fe]]
-  rT <- fast_rho(d$dT, d[[z]], g, ww); rY <- fast_rho(d$dY, d[[z]], g, ww)
-  rN <- fast_rho(d$dN, d[[z]], g, ww); rB <- fast_rho(d$dB, d[[z]], g, ww)
+  aw <- att_w(d[[z]], g, if (is.null(w)) NULL else d[[w]])
+  keep <- aw > 0
+  d <- d[keep]; aw <- aw[keep]; if (!is.null(g)) g <- g[keep]
+  rT <- fast_rho(d$dT, d[[z]], g, aw); rY <- fast_rho(d$dY, d[[z]], g, aw)
+  rN <- fast_rho(d$dN, d[[z]], g, aw); rB <- fast_rho(d$dB, d[[z]], g, aw)
   rV <- rY + rN
   tr <- d[[z]] == 1
-  wt <- if (is.null(ww)) rep(1, sum(tr)) else ww[tr]
+  wt <- aw[tr]                                   # for concurrent municipalities: their own weight
   Y1 <- sum(wt * d$yes_pe[tr]) / sum(wt); V1 <- sum(wt * d$valid_pe[tr]) / sum(wt)
   thC <- rY / rV; thA <- (Y1 - rY) / (V1 - rV)
   c(pi = rT, rhoY = rY, rhoN = rN, rhoB = rB, thetaC = thC, thetaA = thA, gap = thC - thA,
@@ -173,10 +213,19 @@ boot_derived <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", R = 9
 #   w   weights (NULL = every municipality counts the same; "electors" =
 #       every elector counts the same)
 #   cl  cluster for standard errors ("key" = municipality)
+# The regressions use the att_w() weights, so their coefficients equal the
+# comparisons inside derived(); municipalities with weight 0 (provinces
+# without a comparison) are left out, and n counts the municipalities used.
+# The 95% intervals are percentiles of the bootstrap draws; boot_failed counts
+# draws in which the gap could not be computed (left out of the summaries).
 # ---------------------------------------------------------------------
 est <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", label = "", R = 999) {
   rhs_fe <- if (is.null(fe)) "" else paste0(" | ", fe)
-  wf <- if (is.null(w)) NULL else as.formula(paste0("~", w))
+  n_sample <- nrow(d); n_treated_sample <- sum(d[[z]])
+  d <- copy(d)
+  d[, att_weight := att_w(d[[z]], if (is.null(fe)) NULL else d[[fe]], if (is.null(w)) NULL else d[[w]])]
+  d <- d[att_weight > 0]
+  wf <- ~att_weight
   cf <- as.formula(paste0("~", cl))
   # first stage (turnout) and reduced forms (YES, NO, blank/invalid)
   fs  <- feols(as.formula(paste0("dT ~ ", z, rhs_fe)), d, weights = wf, cluster = cf)
@@ -194,6 +243,8 @@ est <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", label = "", R 
   se <- apply(bt, 2, sd, na.rm = TRUE)
   q  <- apply(bt, 2, quantile, probs = c(0.025, 0.975), na.rm = TRUE)
   data.table(label = label, n = nobs(fs), n_treated = sum(d[[z]]),
+             n_sample = n_sample, n_treated_sample = n_treated_sample,
+             boot_failed = sum(!is.finite(bt[, "gap"])),
              pi = coef(fs)[z], pi_se = se(fs)[z], F = (coef(fs)[z] / se(fs)[z])^2,
              rhoY = coef(rfY)[z], rhoY_se = se(rfY)[z], rhoN = coef(rfN)[z], rhoN_se = se(rfN)[z],
              rhoB = coef(rfB)[z], rhoB_se = se(rfB)[z],

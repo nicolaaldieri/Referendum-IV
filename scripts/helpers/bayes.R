@@ -10,8 +10,8 @@
 #    iT     extra referendum voters (the compliers)
 #    iY     extra YES votes
 #    iN     extra NO votes
-#    delta  people who voted for mayor but refused the referendum ballot
-#           (the decliners)
+#    delta  mayoral voters minus referendum voters per elector (the decliners:
+#           a net shortfall, read as people who refused the referendum ballot)
 #  To ask what would have happened if EVERY Italian municipality had elected
 #  its mayor that day, we must predict these four quantities for the
 #  municipalities that did not. The model predicts them from:

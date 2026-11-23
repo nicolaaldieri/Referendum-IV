@@ -7,6 +7,9 @@ to the current state, for example before the presentation.
 - New entries go at the bottom. Add one whenever a pull request is merged.
 - The design itself is in the [README](../README.md).
 - What each variable means is in `data/processed/panel_codebook.csv`.
+- Each step records the numbers as they were at the time. Step 10 (23 November)
+  revised the estimates; for current numbers use the README and
+  `paper/outline.md`.
 
 ---
 
@@ -343,6 +346,62 @@ to the current state, for example before the presentation.
   that it is clear where the instrument is used.
 - **Where to look.** README section *Team*; `paper/outline.md`, *Format and length*;
   `presentation/briefing_slides.pdf`.
+
+---
+
+## Step 10. Revisions after an independent review (23 November)
+
+- **Why.** An independent review of the draft report and supplement (produced
+  with ChatGPT; it had the PDFs, not the code) raised 26 points. We checked each
+  one against the code and the data before changing anything: most were right,
+  one was mistaken (the mayoral-turnout predictor never uses the same-day 2022
+  election), and checking it revealed a related problem the review had missed.
+- **Who the estimates describe.** The regular voters' YES share subtracts the
+  compliers' votes from the observed votes of concurrent municipalities. The
+  compliers' votes came from province-fixed-effect regressions, which weight
+  provinces by how evenly they mix concurrent and other municipalities, while the
+  observed votes counted every concurrent municipality. The two parts described
+  slightly different populations. Now, in each province, the other municipalities
+  are reweighted to the electorate of the concurrent ones (`att_w()` in
+  `helpers/estimation.R`), so every quantity describes the electors of the
+  concurrent municipalities (the effect on the treated). The event study, the
+  balance table, the quorum contrast and the sensitivity analysis use the same
+  weights. Results: 2022 gap −14.0 (s.e. 1.8) elector-weighted, −10.7 (0.9)
+  unweighted; turnout effect 35.9 and 39.1; 2020 gap +7.0 and +0.3. The
+  elector-weighted gap is now the less robust one: the differences seen in March
+  2026 would shrink it to −1.7 (worst combination −0.8), while the unweighted gap
+  stays at −6.3 or below.
+- **What the refusal count is.** Mayoral voters minus referendum voters is a net
+  shortfall between two official totals, not a count of individual refusals. It
+  is negative in 3 of 753 municipalities in 2022 and in 149 of 606 in 2020. We now
+  say so, report the negative cases, and present the bounds as conditional on
+  reading the shortfall as refusals.
+- **Sicily and Friuli-Venezia Giulia.** Their concurrent municipalities now come
+  from the official regional lists (`scripts/00b_special_statute_2022.py`; sources
+  in `data/raw/municipal/special_statute_20220612/`, added to the manifest). The
+  old turnout-jump rule had missed one Sicilian municipality and flagged one in
+  Valle d'Aosta (which voted on 15 May); the forecast is unchanged.
+- **The election day behind the predictor.** Most concurrent municipalities last
+  elected their mayor on 11 June 2017, alone; most others did so together with the
+  European elections of 2019 or the referendum of 2020, which raised turnout by
+  6.9 and 5.3 points for comparable municipalities. A new check removes
+  these day effects: median national turnout 48.8% instead of 49.3%.
+- **Wording.** Claims limited to what is identified (the abstainers a local
+  election mobilizes, about 42% of those who would stay home); "no-show paradox"
+  presented as a scenario, not a field observation; medians and model-conditional
+  probabilities; the 2020 contrast as suggestive; single-candidate races as a
+  partial check; the runoff rule stated correctly; the pooled outcome described as
+  our planned primary summary, not preregistered; Q3 called "separation of
+  functions" (the official title); Armillei & Cavallotti as Working Paper No. 164.
+- **Consistency.** The robustness tables read the main rows from `04_main.R`, so
+  every document shows one bootstrap; the prediction constraints, their order and
+  how often they bind are documented; failed bootstrap draws are counted (none).
+- **Checks.** Every raw file matches the manifest; the old formula still
+  reproduces the preliminary analysis exactly; a rebuild of every script from a
+  fresh copy of the repository gives byte-identical processed data, tables and
+  figures (52 files).
+- **Where to look.** README, *Results so far*; `paper/outline.md` (updated numbers
+  and wording); `output/tables/`.
 
 ---
 
