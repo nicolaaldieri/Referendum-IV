@@ -403,6 +403,36 @@ to the current state, for example before the presentation.
 - **Where to look.** README, *Results so far*; `paper/outline.md` (updated numbers
   and wording); `output/tables/`.
 
+## Step 11. Second review: internal inconsistencies (23 November)
+
+The reviewer read the revised draft and found errors and contradictions, which
+we checked against the code before changing anything. This step fixes only
+those; choices of model and method it raised are left for later.
+
+- **Standard errors.** The regression standard errors of the turnout effect and
+  of compliers' YES share treated the reweighting as fixed, although it is
+  estimated from the sample; with elector weights they were too small (0.9 and
+  0.8 points against 1.4 and 1.2 from the bootstrap). Every standard error of the
+  main estimates now comes from the same bootstrap draws as the gap and its
+  interval, which are unchanged. The regression ones are kept as `*_se_reg`.
+- **A wrong count.** The table of election days behind the predictor grouped all
+  971 municipalities that elected a mayor on 12 June 2022 as "model data", so
+  the report said 762 of the 744 concurrent municipalities last voted in June
+  2017. The table now separates the 744 used to fit the model from the other
+  concurrent municipalities.
+- **Labels.** The 2009 rows "municipal runoff only" and "provincial runoff only"
+  overlap, so "only" is gone; the probability in Fig. 3 and the Stan table no
+  longer prints as exactly 0 or 1; Fig. 2A is called the net shortfall.
+- **Where the main text still overstated what the totals show.** It now speaks of
+  the net shortfall throughout, gives deliberate refusal as one reading of it,
+  and describes compliers by their vote pattern rather than as "lukewarm".
+- **Smaller corrections.** Mayoral runoffs also follow a tie in municipalities
+  below 15,000 inhabitants (Legislative Decree 267/2000, art. 71(6)); an
+  unsupported sentence on the construction uncertainty is replaced by what the
+  model can and cannot separate; the check against the preliminary analysis is
+  described as a check of the panel and code; the samples of the 2022 and 2020
+  comparisons are named.
+
 ---
 
 ## What comes next

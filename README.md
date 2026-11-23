@@ -170,8 +170,11 @@ station on referendum day:
   in referendums there are fewer people left to bring out. We do not use April
   2016 turnout for this: April 2016 is the starting point of the effects, so it
   would mix in regression to the mean.
-- **Inference.** Heteroskedasticity-robust standard errors; bootstrap over
-  municipalities for ratios (percentile intervals), whole provinces as a check.
+- **Inference.** Every standard error and interval of the main estimates comes
+  from one bootstrap over municipalities (percentile intervals), which also
+  captures the estimation of the reweighting; whole provinces as a check.
+  Regression-based robust standard errors treat the weights as fixed and are
+  smaller with elector weights; they are kept in the output as `*_se_reg`.
   The five 2022 questions pooled are the primary summary, chosen when we planned
   the preliminary analysis (not preregistered); every question is reported.
 - **Identification checks.** Balance; pretests (2011, December 2016, 2020, relative
@@ -184,7 +187,7 @@ station on referendum day:
 
 | Type | Main threats | Our answer |
 |---|---|---|
-| Statistical conclusion | Spatial correlation; five related questions; ratios of estimates; detectable pre-existing differences | Robust errors and province resampling; bootstrap; one primary summary, all questions reported; conditional sensitivity analysis |
+| Statistical conclusion | Spatial correlation; five related questions; ratios of estimates; detectable pre-existing differences | Bootstrap over municipalities and over provinces; one primary summary, all questions reported; conditional sensitivity analysis |
 | Internal | Electoral cycle not random; mayoral campaigns may sway regular voters; runoff towns are selected | First differences; pretests; removed treatment; predicted-cycle instrument; single-candidate races; no-quorum contrast |
 | Construct | Compliers are passive abstainers only; refusal is a net shortfall between two electorates; blank ballots are not only indifference; "deliberate" is not provably "strategic" | Stated explicitly; negative shortfalls reported; bounds conditional on the reading of the shortfall |
 | External | Concurrent municipalities are smaller and more southern; one country; the national scenario assumes unchanged behaviour | Estimates describe their electors; shortfall replicated in 2009 and 2025; checks on large cities and on the election day of the predictor |
@@ -216,14 +219,14 @@ tests reject equality, most clearly for the elector-weighted YES share.
 ![Figure 1: event study](output/figures/fig1_event_study.png)
 
 **2. Under a quorum, compliers' valid ballots are less favourable to YES than
-regular voters'; without a quorum there is no robust difference (H3).** Standard
-errors in brackets.
+regular voters'; without a quorum there is no robust difference (H3).** Bootstrap
+standard errors in brackets.
 
 | | June 2022 (quorum), weighted | June 2022, unweighted | Sept 2020 (no quorum), weighted | Sept 2020, unweighted |
 |---|---|---|---|---|
 | Concurrent municipalities | 744 | 744 | 604 | 604 |
-| Effect on turnout = share of compliers (points) | 35.9 (0.9) | 39.1 (0.4) | 19.1 (0.6) | 24.5 (0.4) |
-| YES share of compliers' valid ballots | 56.4% (0.8) | 60.8% (0.4) | 77.6% (2.6) | 72.9% (1.0) |
+| Effect on turnout = share of compliers (points) | 35.9 (1.4) | 39.1 (0.5) | 19.1 (1.1) | 24.5 (0.5) |
+| YES share of compliers' valid ballots | 56.4% (1.2) | 60.8% (0.5) | 77.6% (2.9) | 72.9% (1.1) |
 | YES share of regular voters' valid ballots | 70.4% (0.8) | 71.5% (0.5) | 70.5% (0.7) | 72.7% (0.4) |
 | Gap (points) | −14.0 (1.8) | −10.7 (0.9) | +7.0 (3.4) | +0.3 (1.4) |
 | 95% interval of the gap | −17.8 to −10.9 | −12.6 to −9.0 | −1.5 to +11.8 | −2.4 to +3.0 |
@@ -591,7 +594,7 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/check_reproduction.csv` | New code against preliminary estimates |
 | `tables/robustness_2022.csv`, `robustness_2020.csv` | The gap under other specifications |
 | `tables/sensitivity_pretests.csv` | The 2022 gap if pre-existing differences were hiding in it |
-| `tables/bayes_last_mayoral_dates.csv` | The election day behind each municipality's mayoral-turnout predictor, and the day effects |
+| `tables/bayes_last_mayoral_dates.csv` | The election day behind each municipality's mayoral-turnout predictor (the 744 model municipalities, the other concurrent ones, those predicted), and the day effects |
 | `tables/heterogeneity_2022.csv` | The gap in seventeen groups of municipalities |
 | `tables/other_quorum_referendums.csv` | Complier estimates for 2009 and 2025 |
 | `tables/who_declines_2022.csv`, `ballot_refusal_by_electors_abroad.csv` | Where ballot refusal is higher; the electors-abroad check |
@@ -813,6 +816,7 @@ statement as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-23** — Second review, internal inconsistencies only: every standard error of the main estimates from one bootstrap (the regression ones understated the elector-weighted uncertainty; gaps and intervals unchanged); the predictor-date table separates the 744 model municipalities from the other concurrent ones; overlapping 2009 rows relabelled; probabilities never printed as 0 or 1; net-shortfall wording in the outline. See `docs/PROJECT_LOG.md`, Step 11.
 - **2026-11-23** — Revisions after an independent review. Estimates now describe the electors of the concurrent municipalities (comparisons reweighted within province; regular voters' votes with the same weights): 2022 gap −14.0 (1.8) weighted, −10.7 (0.9) unweighted; 2020 +7.0 and +0.3. Event study, balance and sensitivity use the same weights; the weighted gap is now the less robust one to pre-existing differences. Concurrency in Sicily and Friuli-Venezia Giulia from official regional lists (`00b_special_statute_2022.py`, new raw files and manifest rows). New check of the mayoral-turnout predictor for its election day. Ballot refusal described as a net shortfall, with negative cases reported. Robustness main rows read from `04_main.R`. Q3 relabelled "separation of functions" (panel rebuilt, only that label changed). Armillei & Cavallotti cited as Working Paper No. 164. Outline updated.
 - **2026-11-19** — Group meeting: writing and presentation split agreed (Team table); Nicola assembles and formats the report, Georgina proofreads; slides of the meeting added (`presentation/briefing_slides.pdf`); outline updated (who writes each section; the compliers' YES share written as a two-stage least squares estimate).
 - **2026-11-18** — Stage 5, first part: `paper/outline.md` rewritten as the full plan of the report (section budgets, numbers with their source files, 27 references checked against publisher records or original documents, template set-up); the rule that a refused ballot is not counted now cites the Ministry's Circular 62/2022; the official Sicily and Friuli-Venezia Giulia counts checked; `data/raw/MANIFEST.csv` and `scripts/01_check_raw_data.R` (source and fingerprint of every raw file); Figure 3 labels no longer cross the quorum line (no number changed). Decisions: no Significance box; no slides in this step.
