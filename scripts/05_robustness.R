@@ -17,19 +17,23 @@
 #      Sardinia added.
 #   2. SENSITIVITY TO PRE-EXISTING DIFFERENCES. The event study (03) showed
 #      that, in referendums with no mayoral election, the 2022 group differs
-#      from the others by up to about one point. Here we ask: if a difference
-#      of that size were hidden inside the June 2022 comparison too, how much
-#      would the gap change?
+#      from the others by up to one or two points (YES share, elector-weighted).
+#      Here we ask: if a difference of that size were hidden inside the June
+#      2022 comparison too, how much would the gap change?
 #   3. DIFFERENCES ACROSS GROUPS: by size, area, party strength, education and
 #      type of mayoral race (including races with a single candidate, where
-#      there is no local campaign that could sway referendum votes).
+#      there is less of a contest that could sway referendum votes; a sole
+#      candidate can still campaign, so this weakens, not removes, the worry).
 #   4. WHO DECLINES THE BALLOT: which municipalities have more ballot refusal.
 #   5. OTHER QUORUM REFERENDUMS: the same complier estimates for June 2009 and
 #      June 2025, where the local elections were runoffs.
 #
 #  Symbols (pi, thetaC, thetaA, gap) are explained in helpers/estimation.R.
+#  The "Main specification" rows are read from 04_main.R's output
+#  (main_estimates.csv), so the main estimate and its bootstrap standard
+#  error are the same numbers everywhere: run 04_main.R first.
 #
-#  INPUT : data/processed/panel.csv.gz
+#  INPUT : data/processed/panel.csv.gz, output/tables/main_estimates.csv
 #  OUTPUT: output/tables/robustness_2022.csv, robustness_2020.csv   (part 1)
 #          output/tables/sensitivity_pretests.csv                   (part 2)
 #          output/tables/heterogeneity_2022.csv                     (part 3)
@@ -60,6 +64,12 @@ both <- function(d, spec, R = R_ROB, ...) {
 show <- function(x) print(x[, .(spec, weighting, n, concurrent = n_treated, turnout = pp(pi),
                                 `complier YES` = pp(thetaC), `regular YES` = pp(thetaA),
                                 gap = sprintf("%s (%s)", pp(gap), pp(gap_se)))])
+# the main specification, exactly as estimated in 04_main.R (999 bootstrap samples)
+main04 <- fread(file.path(tabs, "main_estimates.csv"))
+from04 <- function(id_main) {
+  m <- main04[id == id_main][order(match(weighting, c("unweighted", "weighted")))]
+  cbind(data.table(spec = "Main specification"), m[, !"id"])
+}
 
 # =====================================================================
 # 1. Other specifications
@@ -73,7 +83,7 @@ S2 <- load_main_sample(root, extra = "SARDEGNA")
 d22s <- make_fd(S2$B, S2$attr, "2022", 1:5)
 cat("\nRobustness, June 2022\n")
 rob22 <- rbind(
-  both(d22, "Main specification"),
+  from04("2022_pooled"),
   both(d22, "Standard errors clustered by province", cl = "prov"),
   both(make_fd(B, attr, "2022", 1:5, base = c("2016A", "2025")), "Baseline: April 2016 and June 2025"),
   both(make_fd(B, attr, "2022", 1:5, base = c("2011", "2016A"))[!is.na(dT)], "Baseline: June 2011 and April 2016"),
@@ -97,7 +107,7 @@ d20 <- make_fd(B, attr, "2020", 1, base = "2016D")
 d20[, pxs := paste(prov, sizebin)]
 cat("\nRobustness, September 2020\n")
 rob20 <- rbind(
-  both(d20, "Main specification"),
+  from04("2020"),
   both(d20, "Standard errors clustered by province", cl = "prov"),
   both(make_fd(B, attr, "2020", 1, base = c("2016D", "2026")), "Baseline: December 2016 and March 2026"),
   both(make_fd(B, attr, "2020", 1, base = "2016A"), "Baseline: April 2016"),
@@ -143,11 +153,18 @@ save_fig(pr, "figS_robustness", width = 9.5, height = 4.6)
 # Step 3. Worst case: take the largest placebo difference in YES votes and in
 #   NO votes per elector and apply them in the direction that shrinks the gap
 #   most, and in the direction that widens it most.
+# The algebra: with shifts sY and sN subtracted from the YES and NO effects,
+#   thetaC = (rhoY - sY) / (rhoY - sY + rhoN - sN)
+#   thetaA = (Y1 - rhoY + sY) / (V1 - rhoY + sY - rhoN + sN)
+# What this guarantees is CONDITIONAL: if the hidden 2022 difference is no
+# larger than the largest seen in the five placebo referendums, the gap stays
+# within the worst-case rows. A larger hidden difference is not ruled out.
 adj_gap <- function(d, w, shiftY = 0, shiftN = 0) {
-  ww <- if (is.null(w)) NULL else d[[w]]
-  rY <- fast_rho(d$dY, d$conc, d$prov, ww) - shiftY
-  rN <- fast_rho(d$dN, d$conc, d$prov, ww) - shiftN
-  tr <- d$conc == 1; wt <- if (is.null(ww)) rep(1, sum(tr)) else ww[tr]
+  aw <- att_w(d$conc, d$prov, if (is.null(w)) NULL else d[[w]])   # as in derived()
+  k <- aw > 0; d <- d[k]; aw <- aw[k]
+  rY <- fast_rho(d$dY, d$conc, d$prov, aw) - shiftY
+  rN <- fast_rho(d$dN, d$conc, d$prov, aw) - shiftN
+  tr <- d$conc == 1; wt <- aw[tr]
   Y1 <- sum(wt * d$yes_pe[tr]) / sum(wt); V1 <- sum(wt * d$valid_pe[tr]) / sum(wt)
   thC <- rY / (rY + rN); thA <- (Y1 - rY) / (V1 - rY - rN)
   c(thetaC = thC, thetaA = thA, gap = thC - thA)
@@ -277,10 +294,12 @@ print(abt[, .(referendum, quarter, municipalities, `abroad %` = pp(abroad_share)
 # =====================================================================
 # 5. Other quorum referendums: June 2025 and June 2009
 # =====================================================================
-# In both, the local elections on referendum day were RUNOFFS. Runoffs happen
-# only where the first round was close (and, for mayors, only in towns above
-# 15,000 inhabitants), so these municipalities are a selected group and the
-# comparison is weaker than in 2022. We report them as supporting evidence.
+# In both, the local elections on referendum day were RUNOFFS. A runoff
+# happens only where no candidate won an absolute majority in the first round
+# (for mayors, only in towns above 15,000 inhabitants; for provincial
+# presidents in 2009, whatever the size), so these municipalities are a
+# selected group and the comparison is weaker than in 2022. We report them as
+# supporting evidence.
 #   2025: 13 mayoral runoffs; baseline April 2016.
 #   2009: baseline June 2011, the nearest referendum without local elections.
 #     a. mayoral runoffs, in provinces that had no provincial runoff, compared

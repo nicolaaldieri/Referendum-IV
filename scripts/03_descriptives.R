@@ -97,9 +97,12 @@ balance <- function(dd, z, vars) rbindlist(lapply(names(vars), function(v) {
   x <- dd[!is.na(get(v))]
   m1 <- x[get(z) == 1, mean(get(v))]; m0 <- x[get(z) == 0, mean(get(v))]
   sdp <- sqrt((x[get(z) == 1, var(get(v))] + x[get(z) == 0, var(get(v))]) / 2)
-  # North and South do not vary within a province, so no province fixed effects there
+  # North and South do not vary within a province, so no province fixed effects there.
+  # Within province, the other municipalities are weighted as in the estimates
+  # (helpers/estimation.R, att_w()), so the difference describes concurrent ones.
+  x[, aw := att_w(get(z), prov)]
   fe <- if (v %in% c("north", "south")) feols(as.formula(paste(v, "~", z)), x, vcov = "hetero") else
-    feols(as.formula(paste(v, "~", z, "| prov")), x, vcov = "hetero")
+    feols(as.formula(paste(v, "~", z, "| prov")), x[aw > 0], weights = ~aw, vcov = "hetero")
   data.table(var = v, label = vars[v], mean_t = m1, mean_c = m0, std_diff = (m1 - m0) / sdp,
              within = coef(fe)[z], within_se = se(fe)[z])
 }))
@@ -155,15 +158,21 @@ save_fig(raw_panel("turnout", "A. Referendum turnout", "Turnout (%)") +
 #   base    the baseline referendum
 #   wgt     FALSE: every municipality counts the same; TRUE: weighted by the
 #           electors of April 2016 (fixed weights, so only behaviour moves)
+# As in the main estimates, the other municipalities of each province are
+# reweighted to weigh as much as its concurrent ones (att_w() in
+# helpers/estimation.R), so the pretests test the same comparison.
 event_study <- function(grp, treat, base, wgt) {
   d <- copy(mr)
   d[, g := d[[grp]]]
+  wm <- unique(d[, .(key, prov, g, e16)])
+  wm[, aw := att_w(g, prov, if (wgt) e16 else NULL)]
+  d <- merge(d, wm[, .(key, aw)], by = "key")[aw > 0]
   d[, other_conc := as.integer(conc == 1 & ref_id != treat)]
   d[, ref_id := factor(ref_id, levels = ref_levels)]
   pre_refs <- setdiff(ref_levels[seq_len(match(treat, ref_levels) - 1)], base)   # pretests
   out <- lapply(c("turnout", "yes_share", "yes_pe"), function(v) {
     f <- as.formula(sprintf("%s ~ i(ref_id, g, ref = '%s') + other_conc | key + prov^ref_id", v, base))
-    m <- if (wgt) feols(f, d, weights = ~e16, cluster = ~key) else feols(f, d, cluster = ~key)
+    m <- feols(f, d, weights = ~aw, cluster = ~key)
     ct <- as.data.table(coeftable(m), keep.rownames = "term")[grepl(":g$", term)]
     ct[, ref_id := sub("ref_id::([0-9A-Z]+):g", "\\1", term)]
     # joint test: are all pretest differences zero?
