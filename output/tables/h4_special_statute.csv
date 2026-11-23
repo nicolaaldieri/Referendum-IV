@@ -1,6 +1,6 @@
-group,municipalities,flagged,electors_flagged,official,share_right,false_positives,false_negatives
-Test of the rule: ordinary-statute regions and Sardinia,6889,803,5982443,810,0.984758310349833,49,56
-FRIULIVENEZIAGIULIA,215,33,187689,33,,,
-SICILIA,390,119,1323155,120,,,
-TRENTINOALTOADIGE,282,0,0,,,,
-VALLEDAOSTA,74,1,137,,,,
+group,municipalities,official,flagged,share_right,false_positives,false_negatives,electors_official,electors_flagged,electors_false_positives,electors_false_negatives
+Ordinary-statute regions and Sardinia (rule not used),6889,810,803,0.984758310349833,49,56,6401582,5982443,26875,446014
+FRIULIVENEZIAGIULIA,215,33,33,1,0,0,187689,187689,0,0
+SICILIA,390,120,119,0.997435897435897,0,1,1324034,1323155,0,879
+TRENTINOALTOADIGE,282,0,0,1,0,0,0,0,0,0
+VALLEDAOSTA,74,0,1,0.986486486486486,1,0,0,137,137,0
