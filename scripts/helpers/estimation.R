@@ -179,7 +179,7 @@ derived <- function(d, z = "conc", fe = "prov", w = NULL) {
   Y1 <- sum(wt * d$yes_pe[tr]) / sum(wt); V1 <- sum(wt * d$valid_pe[tr]) / sum(wt)
   thC <- rY / rV; thA <- (Y1 - rY) / (V1 - rV)
   c(pi = rT, rhoY = rY, rhoN = rN, rhoB = rB, thetaC = thC, thetaA = thA, gap = thC - thA,
-    bi_share = rB / rT, valid_rate = rV / rT)
+    yes_of_compliers = rY / rT, bi_share = rB / rT, valid_rate = rV / rT)
 }
 
 # ---------------------------------------------------------------------
@@ -206,8 +206,15 @@ boot_derived <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", R = 9
 
 # ---------------------------------------------------------------------
 # est(): the full set of results for one comparison, in one row.
-# Regressions (fixest) give the effects and their robust standard errors;
-# the bootstrap gives standard errors and 95% intervals for thetaA and the gap.
+# Regressions (fixest) give the effects; every reported standard error and
+# 95% interval comes from the same bootstrap draws. The regressions' robust
+# standard errors treat the att_w() weights as fixed, but those weights are
+# themselves estimated from the sample (the ratio of treated to comparison
+# electors in each province), so with elector weights the regression standard
+# errors are too small (for thetaC, about two thirds of the bootstrap ones).
+# They are kept as *_se_reg for reference; the first-stage F uses them.
+# Because all bootstrap standard errors come from the same draws,
+# var(gap) = var(thetaC) + var(thetaA) - 2 cov_CA holds exactly.
 #   z   the instrument: 1 if the municipality had a local election that day
 #   fe  fixed effects ("prov" = compare within province; NULL = none)
 #   w   weights (NULL = every municipality counts the same; "electors" =
@@ -240,20 +247,23 @@ est <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", label = "", R 
   ivB <- feols(as.formula(paste0("dB ~ 1", ivfe, "dT ~ ", z)), d, weights = wf, cluster = cf)
   dv <- derived(d, z, fe, w)
   bt <- boot_derived(d, z, fe, w, cl, R)
-  se <- apply(bt, 2, sd, na.rm = TRUE)
-  q  <- apply(bt, 2, quantile, probs = c(0.025, 0.975), na.rm = TRUE)
+  ok <- is.finite(bt[, "gap"])
+  bt <- bt[ok, , drop = FALSE]
+  se <- apply(bt, 2, sd)
+  q  <- apply(bt, 2, quantile, probs = c(0.025, 0.975))
   data.table(label = label, n = nobs(fs), n_treated = sum(d[[z]]),
              n_sample = n_sample, n_treated_sample = n_treated_sample,
-             boot_failed = sum(!is.finite(bt[, "gap"])),
-             pi = coef(fs)[z], pi_se = se(fs)[z], F = (coef(fs)[z] / se(fs)[z])^2,
-             rhoY = coef(rfY)[z], rhoY_se = se(rfY)[z], rhoN = coef(rfN)[z], rhoN_se = se(rfN)[z],
-             rhoB = coef(rfB)[z], rhoB_se = se(rfB)[z],
-             thetaC = coef(ivC)["fit_dV"], thetaC_se = se(ivC)["fit_dV"],
+             boot_failed = sum(!ok),
+             pi = coef(fs)[z], pi_se = se["pi"], pi_se_reg = se(fs)[z], F = (coef(fs)[z] / se(fs)[z])^2,
+             rhoY = coef(rfY)[z], rhoY_se = se["rhoY"], rhoN = coef(rfN)[z], rhoN_se = se["rhoN"],
+             rhoB = coef(rfB)[z], rhoB_se = se["rhoB"],
+             thetaC = coef(ivC)["fit_dV"], thetaC_se = se["thetaC"], thetaC_se_reg = se(ivC)["fit_dV"],
              thetaC_lo = q[1, "thetaC"], thetaC_hi = q[2, "thetaC"],
-             yes_of_compliers = coef(ivY)["fit_dT"], yes_of_compliers_se = se(ivY)["fit_dT"],
-             bi_share = coef(ivB)["fit_dT"], bi_share_se = se(ivB)["fit_dT"],
+             yes_of_compliers = coef(ivY)["fit_dT"], yes_of_compliers_se = se["yes_of_compliers"],
+             bi_share = coef(ivB)["fit_dT"], bi_share_se = se["bi_share"],
              thetaA = dv["thetaA"], thetaA_se = se["thetaA"],
              thetaA_lo = q[1, "thetaA"], thetaA_hi = q[2, "thetaA"],
+             cov_CA = cov(bt[, "thetaC"], bt[, "thetaA"]),
              gap = dv["gap"], gap_se = se["gap"], gap_lo = q[1, "gap"], gap_hi = q[2, "gap"],
              valid_rate = dv["valid_rate"])
 }

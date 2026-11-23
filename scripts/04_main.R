@@ -179,10 +179,12 @@ episode <- function(x, lv, id, when, local_election, quorum) {
              # where more people voted in the referendum than for mayor
              municipalities_negative = sum(L < V), negative_total = round(sum((L - V)[L < V])))
 }
+# The two 2009 rows by type of runoff overlap: a municipality with both a
+# municipal and a provincial runoff appears in each.
 br <- rbind(
   episode(ro[ref_id == "2009"], "local",      "2009",      "June 2009",      "Municipal or provincial runoff", TRUE),
-  episode(ro[ref_id == "2009"], "local_mun",  "2009_mun",  "June 2009",      "Municipal runoff only",          TRUE),
-  episode(ro[ref_id == "2009"], "local_prov", "2009_prov", "June 2009",      "Provincial runoff only",         TRUE),
+  episode(ro[ref_id == "2009"], "local_mun",  "2009_mun",  "June 2009",      "Municipal runoff",               TRUE),
+  episode(ro[ref_id == "2009"], "local_prov", "2009_prov", "June 2009",      "Provincial runoff",              TRUE),
   episode(ro[ref_id == "2020"], "local",      "2020",      "September 2020", "Municipal first round",          FALSE),
   episode(ro[ref_id == "2022"], "local",      "2022",      "June 2022",      "Municipal first round",          TRUE),
   episode(ro[ref_id == "2025"], "local",      "2025",      "June 2025",      "Municipal runoff",               TRUE))
@@ -246,7 +248,7 @@ pA <- ggplot(a, aes(x, 100 * declined_share)) +
   geom_text(aes(y = 100 * hi, label = sprintf("%.1f%%", 100 * declined_share)), vjust = -0.6, colour = ink, size = 2.9) +
   scale_y_continuous(limits = c(0, 24), expand = expansion(mult = c(0, 0.02))) +
   labs(x = NULL, y = "Local-election voters minus referendum\nvoters (% of local-election voters)",
-       title = "A. Ballot refusal in four referendums")
+       title = "A. Net shortfall in four referendums")
 b <- copy(decomp)
 b[, group := factor(group, levels = rev(c("Regular voters", "Compliers", "Decliners", "Did not come")))]
 b[, referendum := factor(referendum, levels = c("September 2020 (no quorum)", "June 2022 (quorum)"))]

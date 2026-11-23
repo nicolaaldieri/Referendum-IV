@@ -201,9 +201,15 @@ day_fit <- lm(L_last ~ day + cell + Tref, data = dfit, weights = e22)
 day_eff <- coef(day_fit)[grep("^day", names(coef(day_fit)))]
 day_eff <- c("2017-06-11" = 0, setNames(day_eff, sub("^day", "", names(day_eff))))
 mun[, L_adj := L_last - fifelse(L_missing, 0, day_eff[as.character(L_date)])]
+# Three groups: the 744 concurrent municipalities of the main sample, on which
+# the model is fitted; the other municipalities that elected a mayor that day
+# (special-statute regions, Sardinia, municipalities outside the balanced
+# sample), which keep their observed votes; and those to be predicted.
+train_keys <- B[ref_id == "2022" & concurrent == 1, unique(key)]
 dates <- mun[, .(municipalities = .N, electors = sum(e22), mean_turnout = weighted.mean(L_last, e22, na.rm = TRUE)),
-             by = .(group = fifelse(conc_all, "Elected a mayor on 12 June 2022 (model data)",
-                                    "Did not (predicted)"),
+             by = .(group = fifelse(key %in% train_keys, "Elected a mayor on 12 June 2022 (model data)",
+                            fifelse(conc_all, "Elected a mayor on 12 June 2022 (not in the model data)",
+                                    "Did not (predicted)")),
                     date = fifelse(L_missing, "unknown", as.character(L_date)))]
 dates[, day_effect := fifelse(date == "unknown", NA_real_, day_eff[date])]
 setorder(dates, group, date)
@@ -639,7 +645,11 @@ pA <- ggplot(ta, aes(y = lab)) +
            family = "sans") +
   # probability that turnout passes 50%; the labels start just right of the
   # quorum line, so the line never crosses them
-  geom_text(aes(x = 51.5, label = ifelse(is.na(p), "", sprintf("P(quorum) = %.2f", p))),
+  # (a share of simulation draws: never printed as exactly 0 or 1)
+  geom_text(aes(x = 51.5, label = ifelse(is.na(p), "",
+                                          ifelse(p >= 0.995, "P(quorum) > 0.99",
+                                                 ifelse(p < 0.005, "P(quorum) < 0.01",
+                                                        sprintf("P(quorum) = %.2f", p))))),
             nudge_y = 0.32, hjust = 0, size = 2.5, colour = ink_soft, family = "sans") +
   scale_colour_manual(values = c("Actual vote" = col_orange, "Model" = col_blue), guide = "none") +
   scale_shape_manual(values = c("Actual vote" = 18, "Model" = 16), guide = "none") +

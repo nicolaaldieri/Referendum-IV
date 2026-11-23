@@ -56,7 +56,7 @@ opposed)? Are they a "silent majority" against the proposals?
 **Our idea.** On 12 June 2022 Italy voted on five referendums on the justice system. Turnout was
 20.5% of all electors (Italy and abroad), far below the 50% quorum, although YES won 53% to 73%
 of valid votes. That same day, 744 municipalities of our main sample also elected their mayor.
-The mayoral election brought people to the polling station at no extra cost, and once there each
+The mayoral election brought people to the polling station at little extra cost, and once there each
 of them could take the referendum ballot or refuse it. Comparing these municipalities with the
 others of the same province, before and after, separates three groups among the people who came:
 
@@ -84,10 +84,10 @@ others of the same province, before and after, separates three groups among the 
    even if every decliner had voted NO.
 
 **The answer to the title.** The abstainers that a local election brings out are not a silent
-majority against the proposals: they are lukewarm, less favourable to YES than regular voters but
-not opposed. They are about four in ten of those who would otherwise stay home; the others remain
-unobserved. Some of those who come do not take the ballot, almost only under a quorum, and in the
-scenario that behaviour decides the outcome: the "no-show paradox" that theory predicts. In the
+majority against the proposals: their valid ballots were less favourable to YES than regular
+voters', but they did not reject the proposals. They are about four in ten of those who would otherwise stay home; the others remain
+unobserved. Referendum voters fall short of mayoral voters, almost only under a quorum, and in the
+scenario that shortfall decides the outcome: the "no-show paradox" that theory predicts. In the
 actual vote (20.5% turnout) it was not decisive.
 
 ---
@@ -113,7 +113,9 @@ actual vote (20.5% turnout) it was not decisive.
 Do not use "always-voters", "never-takers" or "strategic voters" in the text: we observe that
 fewer people took the referendum ballot, not who refused it or why. Do not write that decliners
 are "a count, not an estimate" or that "we observe everyone who came". Do not write that most
-abstainers in general are lukewarm: we identify only those a local election brings out.
+abstainers in general are lukewarm: we identify only those a local election brings out. Do not
+call compliers "lukewarm" or decliners "deliberate" as a fact: describe the vote pattern and the
+net shortfall, and give deliberate refusal as one reading of it.
 
 ---
 
@@ -192,8 +194,8 @@ One paragraph, in this order:
    0.2% without; no robust gap without a quorum.
 4. The scenario (model-based): with a mayoral election everywhere, median turnout 49.3%, just
    short of the quorum; had the missing ballots been cast, three questions pass even if all are NO.
-5. The answer: abstainers mobilized by local elections are lukewarm rather than opposed, and under
-   a turnout quorum deliberate abstention can decide.
+5. The answer: abstainers mobilized by local elections voted less favourably than regular voters
+   but did not reject the proposals, and under a turnout quorum not taking the ballot can decide.
 
 **Keywords:** direct democracy | turnout quorum | abstention | concurrent elections | instrumental variables
 
@@ -257,7 +259,7 @@ Cross-national data [R19] and laboratory experiments [R20, R21] confirm that quo
 turnout and induce boycotts; Italian parties learned to use abstention against referendums [R16].
 
 **What we add.** To our knowledge (a literature search, not an exhaustive one), no study has
-measured ballot refusal at the polling station, or compared abstainers' preferences with and
+measured how far referendum voters fall short of voters in a concurrent election, or compared abstainers' preferences with and
 without a quorum using the same instrument. We do both with official municipal totals.
 
 ### Data (270 words)
@@ -304,7 +306,7 @@ preregistered (do not write "fixed in advance"); every question is reported.
 θC = ρ_Y / (ρ_Y + ρ_N), the instrumental-variable ratio [R12, R13]. Write it as the second stage of
 two-stage least squares, ΔYES_i = α_province + θC · ΔValid_i + u_i, with ΔValid_i instrumented by
 Z_i (one equation; it shows where the IV is); θA = (YES − ρ_Y) / (valid − ρ_Y − ρ_N) in concurrent
-municipalities, with the same weights; gap = θC − θA. Ballot refusal needs no model.
+municipalities, with the same weights; gap = θC − θA. The net-shortfall rate is (L − V)/L; reading it as refusal needs assumption (iv).
 
 **M3. Identifying assumptions (about 120 words).** (i) Parallel changes in turnout and in YES, NO
 and blank votes per elector: tested with an event study on the six other referendums since 2011.
@@ -327,14 +329,15 @@ would add regression to the mean) and its province, with partial pooling across 
 Sicily and Friuli-Venezia Giulia from official regional lists. (3) Full turnout: the breakdown
 value.
 
-**M5. Inference (about 40 words).** Robust standard errors; bootstrap (999 resamples of
-municipalities, percentile intervals) for θA and the gap; resampling whole provinces as a check.
+**M5. Inference (about 40 words).** Every standard error and interval from one bootstrap (999
+resamples of municipalities, percentile intervals), which also captures the estimated weights;
+resampling whole provinces as a check.
 Elector-weighted first, unweighted alongside.
 
 ### Results (640 words)
 
 **R1. The mayoral election brought people out (about 80 words).** Referendum turnout rose by
-**35.9 points** (s.e. 0.9; elector-weighted), 39.1 unweighted (`main_estimates.csv`). Fig. 1:
+**35.9 points** (s.e. 1.4; elector-weighted), 39.1 unweighted (`main_estimates.csv`). Fig. 1:
 in the three referendums before 2022 the two groups differed in turnout by at most 0.3 points and
 in YES share by at most 1.2 (0.5 unweighted); in the two after, by up to 1.4 and 2.5 points
 (`event_study.csv`). Several joint tests reject equality, most clearly for the elector-weighted
@@ -458,9 +461,10 @@ All four types [R25]: the threat, what we did, what remains. About 60 words each
 
 ### Conclusion (80 words)
 
-The answer to the title, for those a local election brings out: mostly the lukewarm, not the
-opposed. Some of those who come do not take the ballot when, and almost only when, abstention
-counts, and under a turnout quorum that behaviour could decide the outcome; what surveys on why
+The answer to the title, for those a local election brings out: less favourable to YES than
+regular voters, but not rejecting the proposals. Referendum voters fall short of mayoral voters
+when, and almost only when, abstention counts, and under a turnout quorum not taking the ballot
+could decide the outcome; what surveys on why
 people refuse the ballot, and other countries with quorums, could add.
 
 ### Data, code and use of AI (75 words)
