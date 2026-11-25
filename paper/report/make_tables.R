@@ -112,7 +112,7 @@ ols <- ols[order(match(id, c("2022_pooled", paste0("2022_", 1:5), "2020")), -ran
 body <- ols[, row(olab2[id], ifelse(weighting == "weighted", "W", "U"), paste(p(iv), ps(iv_se)),
                   paste(p(ols_same), ps(ols_same_se)), paste(p(ols_other), ps(ols_other_se)),
                   paste(p(ols_levels), ps(ols_levels_se))), by = seq_len(nrow(ols))]$V1
-save(tab("llrrrr", body, row("Referendum", "", "2SLS", "OLS, same", "OLS, no mayor", "OLS, levels")), "s_ols")
+save(tab("llrrrr", body, row("Referendum", "", "2SLS share", "OLS slope, same", "OLS slope, no mayor", "OLS slope, levels")), "s_ols")
 
 # --- mayoral against European turnout -------------------------------------
 mv <- rd("mayoral_vs_european_turnout.csv")
