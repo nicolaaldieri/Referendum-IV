@@ -156,6 +156,31 @@ fast_rho <- function(y, z, g, w = NULL) {
 }
 
 # ---------------------------------------------------------------------
+# fast_rho_x(): the same comparison, holding fixed some characteristics of
+# the municipalities (covariates such as size, income or past party votes).
+# It is the coefficient of z in a regression of y on z, the covariates and
+# province fixed effects. Computed in two steps (Frisch-Waugh-Lovell):
+#   1. take out the province averages from y, z and the covariates;
+#   2. take out of z the part the covariates predict; the comparison is then
+#      between municipalities that are concurrent "beyond what their
+#      characteristics would suggest".
+#   Y  matrix of outcomes (one column each); X  matrix of covariates
+# Returns one coefficient per column of Y.
+# ---------------------------------------------------------------------
+fast_rho_x <- function(Y, z, g, w, X) {
+  if (is.null(g)) g <- rep(1L, length(z))
+  dm <- function(M) {                               # subtract the weighted province mean
+    M <- as.matrix(M)
+    sw <- rowsum(w, g)[as.character(g), 1]
+    M - rowsum(M * w, g)[as.character(g), , drop = FALSE] / sw
+  }
+  Yd <- dm(Y); zd <- dm(z)[, 1]; Xd <- dm(X)
+  b  <- solve(crossprod(Xd * w, Xd), crossprod(Xd * w, zd))   # what the covariates predict of z
+  zt <- zd - drop(Xd %*% b)
+  colSums(w * zt * Yd) / sum(w * zt^2)
+}
+
+# ---------------------------------------------------------------------
 # derived(): from the four comparisons to the quantities of interest.
 #   compliers' YES share      thetaC = rhoY / (rhoY + rhoN)
 #   regular voters' YES share thetaA = (YES - rhoY) / (valid - rhoY - rhoN),
@@ -166,13 +191,19 @@ fast_rho <- function(y, z, g, w = NULL) {
 # All comparisons and the observed votes use the same weights (att_w()), so
 # every quantity refers to the same concurrent municipalities.
 # ---------------------------------------------------------------------
-derived <- function(d, z = "conc", fe = "prov", w = NULL) {
+#   x   optional covariates (names of columns of d) held fixed in the comparisons
+derived <- function(d, z = "conc", fe = "prov", w = NULL, x = NULL) {
   g  <- if (is.null(fe)) NULL else d[[fe]]
   aw <- att_w(d[[z]], g, if (is.null(w)) NULL else d[[w]])
   keep <- aw > 0
   d <- d[keep]; aw <- aw[keep]; if (!is.null(g)) g <- g[keep]
-  rT <- fast_rho(d$dT, d[[z]], g, aw); rY <- fast_rho(d$dY, d[[z]], g, aw)
-  rN <- fast_rho(d$dN, d[[z]], g, aw); rB <- fast_rho(d$dB, d[[z]], g, aw)
+  if (is.null(x)) {
+    rT <- fast_rho(d$dT, d[[z]], g, aw); rY <- fast_rho(d$dY, d[[z]], g, aw)
+    rN <- fast_rho(d$dN, d[[z]], g, aw); rB <- fast_rho(d$dB, d[[z]], g, aw)
+  } else {
+    r <- fast_rho_x(as.matrix(d[, .(dT, dY, dN, dB)]), d[[z]], g, aw, as.matrix(d[, x, with = FALSE]))
+    rT <- r[["dT"]]; rY <- r[["dY"]]; rN <- r[["dN"]]; rB <- r[["dB"]]
+  }
   rV <- rY + rN
   tr <- d[[z]] == 1
   wt <- aw[tr]                                   # for concurrent municipalities: their own weight
@@ -189,7 +220,7 @@ derived <- function(d, z = "conc", fe = "prov", w = NULL) {
 # the uncertainty from how much the results vary.
 #   cl  what is resampled: "key" = municipalities; "prov" = whole provinces
 # ---------------------------------------------------------------------
-boot_derived <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", R = 999) {
+boot_derived <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", R = 999, x = NULL) {
   ids <- unique(d[[cl]])
   idx <- split(seq_len(nrow(d)), d[[cl]])
   t(sapply(seq_len(R), function(b) {
@@ -200,7 +231,7 @@ boot_derived <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", R = 9
       # a province drawn twice enters as two separate provinces
       db[, prov := paste(prov, rep(seq_along(s), lengths(idx[as.character(s)])))]
     }
-    derived(db, z, fe, w)
+    derived(db, z, fe, w, x)
   }))
 }
 
@@ -220,14 +251,17 @@ boot_derived <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", R = 9
 #   w   weights (NULL = every municipality counts the same; "electors" =
 #       every elector counts the same)
 #   cl  cluster for standard errors ("key" = municipality)
+#   x   optional covariates held fixed (names of columns of d; rows with a
+#       missing covariate must be removed beforehand)
 # The regressions use the att_w() weights, so their coefficients equal the
 # comparisons inside derived(); municipalities with weight 0 (provinces
 # without a comparison) are left out, and n counts the municipalities used.
 # The 95% intervals are percentiles of the bootstrap draws; boot_failed counts
 # draws in which the gap could not be computed (left out of the summaries).
 # ---------------------------------------------------------------------
-est <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", label = "", R = 999) {
-  rhs_fe <- if (is.null(fe)) "" else paste0(" | ", fe)
+est <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", label = "", R = 999, x = NULL) {
+  rhs_x  <- if (is.null(x)) "" else paste0(" + ", paste(x, collapse = " + "))
+  rhs_fe <- paste0(rhs_x, if (is.null(fe)) "" else paste0(" | ", fe))
   n_sample <- nrow(d); n_treated_sample <- sum(d[[z]])
   d <- copy(d)
   d[, att_weight := att_w(d[[z]], if (is.null(fe)) NULL else d[[fe]], if (is.null(w)) NULL else d[[w]])]
@@ -241,12 +275,12 @@ est <- function(d, z = "conc", fe = "prov", w = NULL, cl = "key", label = "", R 
   rfB <- feols(as.formula(paste0("dB ~ ", z, rhs_fe)), d, weights = wf, cluster = cf)
   # two-stage least squares: YES votes per extra valid vote (= thetaC), per extra
   # voter, and blank/invalid ballots per extra voter
-  ivfe <- if (is.null(fe)) " | " else paste0(" | ", fe, " | ")
+  ivfe <- paste0(rhs_x, if (is.null(fe)) " | " else paste0(" | ", fe, " | "))
   ivC <- feols(as.formula(paste0("dY ~ 1", ivfe, "dV ~ ", z)), d, weights = wf, cluster = cf)
   ivY <- feols(as.formula(paste0("dY ~ 1", ivfe, "dT ~ ", z)), d, weights = wf, cluster = cf)
   ivB <- feols(as.formula(paste0("dB ~ 1", ivfe, "dT ~ ", z)), d, weights = wf, cluster = cf)
-  dv <- derived(d, z, fe, w)
-  bt <- boot_derived(d, z, fe, w, cl, R)
+  dv <- derived(d, z, fe, w, x)
+  bt <- boot_derived(d, z, fe, w, cl, R, x)
   ok <- is.finite(bt[, "gap"])
   bt <- bt[ok, , drop = FALSE]
   se <- apply(bt, 2, sd)
