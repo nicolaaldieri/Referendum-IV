@@ -28,8 +28,10 @@
 #
 #  INPUT : data/processed/panel.csv.gz
 #  OUTPUT: output/tables/main_estimates.csv      result 1, one row per question and weighting
+#          output/tables/ols_vs_iv.csv           result 1 without the instrument (OLS)
 #          output/tables/quorum_contrast.csv     result 2
 #          output/tables/ballot_refusal.csv      result 3
+#          output/tables/shortfall_by_question_2022.csv  result 3, June 2022 question by question
 #          output/tables/decomposition.csv       result 4
 #          output/figures/fig2_ballot_refusal.(pdf|png)   Figure 2 of the paper
 #          output/figures/figS_complier_shares.(pdf|png)  compliers and regular voters, by question
@@ -105,6 +107,46 @@ pc <- ggplot(fpl, aes(100 * est, lab, colour = who, shape = who, group = who)) +
   theme(panel.grid.major.x = element_line(colour = rule_grid, linewidth = 0.3),
         panel.grid.major.y = element_blank())
 save_fig(pc, "figS_complier_shares", height = 3.4)
+
+# ---------------------------------------------------------------------
+# 1b. The same regression without the instrument (OLS), for comparison
+# ---------------------------------------------------------------------
+# thetaC is the slope of the change in YES votes on the change in valid votes,
+# using only the part of the change in valid votes due to the mayoral election
+# (two-stage least squares). Ordinary least squares (OLS) uses ALL changes in
+# valid votes, whatever caused them. If turnout moves for reasons that also
+# move preferences (for example, where the promoters mobilised their own
+# supporters), OLS mixes the two. Three versions:
+#   ols_same     the same regression, sample and weights as the 2SLS estimate,
+#                with the change in valid votes not instrumented
+#   ols_other    the same regression among municipalities WITHOUT a mayoral
+#                election: changes in turnout that have other causes
+#   ols_levels   the simplest comparison: across municipalities in the target
+#                referendum, YES votes per elector on valid votes per elector,
+#                within province (no change over time, no instrument)
+# Standard errors are robust (one row per municipality).
+ols <- rbindlist(lapply(c("2022_pooled", paste0("2022_", 1:5), "2020"), function(this) {
+  d <- copy(fd[[this]])
+  rbindlist(lapply(c("unweighted", "weighted"), function(wt) {
+    # base weights, then the weights of the 2SLS estimate (set with $, not inside
+    # d[...], so that the second pass cannot pick up the first pass's column)
+    d$bw <- if (wt == "weighted") d$electors else rep(1, nrow(d))
+    d$aw <- att_w(d$conc, d$prov, d$bw)
+    m_same  <- feols(dY ~ dV | prov, d[aw > 0], weights = ~aw, vcov = "hetero")
+    m_other <- feols(dY ~ dV | prov, d[conc == 0], weights = ~bw, vcov = "hetero")
+    m_lev   <- feols(yes_pe ~ valid_pe | prov, d, weights = ~bw, vcov = "hetero")
+    m <- main[main$id == this & main$weighting == wt]
+    data.table(id = this, weighting = wt, label = labels[this],
+               iv = m$thetaC, iv_se = m$thetaC_se,
+               ols_same = coef(m_same)[["dV"]], ols_same_se = se(m_same)[["dV"]],
+               ols_other = coef(m_other)[["dV"]], ols_other_se = se(m_other)[["dV"]], n_other = nobs(m_other),
+               ols_levels = coef(m_lev)[["valid_pe"]], ols_levels_se = se(m_lev)[["valid_pe"]])
+  }))
+}))
+fwrite(ols, file.path(tabs, "ols_vs_iv.csv"))
+cat("\nYES votes per extra valid vote: 2SLS against OLS (%)\n")
+print(ols[, .(id, weighting, `2SLS` = pp(iv), `OLS same` = pp(ols_same), `OLS no mayoral election` = pp(ols_other),
+              `OLS levels` = pp(ols_levels))])
 
 # =====================================================================
 # 2. Quorum against no quorum: is the gap different in 2022 and 2020?
@@ -190,9 +232,15 @@ br <- rbind(
   episode(ro[ref_id == "2025"], "local",      "2025",      "June 2025",      "Municipal runoff",               TRUE))
 # the share question by question (lowest and highest), to show how little it depends on
 # averaging over questions
-byq <- pan[ordinary == 1 & concurrent == 1 & !is.na(local_voters),
-           .(s = (sum(local_voters) - sum(voters)) / sum(local_voters)), by = .(id = ref_id, q)][
-             , .(lowest_question = min(s), highest_question = max(s)), by = id]
+byq_all <- pan[ordinary == 1 & concurrent == 1 & !is.na(local_voters),
+               .(local_voters = sum(local_voters), referendum_voters = sum(voters),
+                 s = (sum(local_voters) - sum(voters)) / sum(local_voters)), by = .(id = ref_id, q)]
+# question by question in June 2022: if mayoral voters had singled out one
+# question (for example question 1, on a law about mayors), its shortfall
+# would differ from the others
+fwrite(byq_all[id == "2022", .(q, local_voters, referendum_voters, shortfall = s)],
+       file.path(tabs, "shortfall_by_question_2022.csv"))
+byq <- byq_all[, .(lowest_question = min(s), highest_question = max(s)), by = id]
 br <- merge(br, byq, by = "id", all.x = TRUE, sort = FALSE)
 fwrite(br, file.path(tabs, "ballot_refusal.csv"))
 cat("\nBallot refusal: local-election voters minus referendum voters (net shortfall)\n")
