@@ -42,6 +42,7 @@ cols <- list(me[id == "2022_pooled" & weighting == "weighted"], me[id == "2022_p
              me[id == "2020" & weighting == "weighted"],        me[id == "2020" & weighting == "unweighted"])
 g <- function(fn) sapply(cols, fn)
 es <- function(x, s, signed = FALSE) paste(if (signed) sgn(x) else p(x), ps(s))   # estimate (s.e.)
+# Full page width, at the top of a page: estimate and standard error on one line.
 body1 <- c(
   row("Concurrent municipalities", g(function(r) n0(r$n_treated))),
   row("Complier share $\\pi$ (points)", g(function(r) es(r$pi, r$pi_se))),

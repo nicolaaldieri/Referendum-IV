@@ -8,7 +8,7 @@
 # comment line "% Introduction: no heading" to the bibliography.
 abs=$(sed -n '/\\begin{abstract}/,/\\end{abstract}/p' main.tex | texcount -brief -q - 2>/dev/null | awk -F'+' '{print $1}')
 body=$(sed -n '/^% Introduction: no heading/,/\\bibliography{references}/p' main.tex | texcount -brief -q - 2>/dev/null | awk -F'[+ ]' '{print $1+$2}')
-tab2=$(sed -n '/^Assumption & Meaning/,/^\\bottomrule/p' main.tex | sed 's/\\\\//g; s/&/ /g; s/\\[a-zA-Z]*//g; s/[{}~]/ /g' | wc -w | tr -d ' ')
+tab2=$(sed -n '/^Assumption &/,/^\\bottomrule/p' main.tex | sed 's/\\\\//g; s/&/ /g; s/\\[a-zA-Z]*//g; s/[{}~]/ /g' | wc -w | tr -d ' ')
 echo "Abstract: $abs words"
 echo "Sections (text + headings): $body words"
 echo "Table 2 (assumptions, a table of words): $tab2 words"
