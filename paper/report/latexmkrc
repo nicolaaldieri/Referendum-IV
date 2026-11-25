@@ -1,0 +1,6 @@
+# latexmkrc -- build with:  latexmk main.tex   (then: latexmk supplement.tex)
+# The PNAS class, styles and bibliography style are read from ../pnas-template,
+# left exactly as downloaded from Overleaf.
+ensure_path('TEXINPUTS', '../pnas-template//');
+ensure_path('BSTINPUTS', '../pnas-template//');
+$pdf_mode = 1;
