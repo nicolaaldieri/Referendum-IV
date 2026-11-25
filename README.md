@@ -8,7 +8,7 @@ University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experime
 study on existing data.
 
 > **Status (last updated 25 Nov 2026):** the **final report is published**:
-> [`paper/report/main.pdf`](paper/report/main.pdf) (6 pages, 2,975 counted words)
+> [`paper/report/main.pdf`](paper/report/main.pdf) (5 pages, 2,983 counted words)
 > and its SI Appendix [`paper/report/supplement.pdf`](paper/report/supplement.pdf).
 > It merges the group's section drafts ([`collaborators/`](collaborators/)) and the
 > TA's comments of 24 Nov: a broader opening on falling turnout, an explicit table
@@ -194,7 +194,7 @@ station on referendum day:
 | Construct | Compliers are passive abstainers only; refusal is a net shortfall between two electorates; blank ballots are not only indifference; "deliberate" is not provably "strategic" | Stated explicitly; negative shortfalls reported; bounds conditional on the reading of the shortfall |
 | External | Concurrent municipalities are larger and more southern; compliers of a mayoral election may differ from those of other elections; one country; the national scenario assumes unchanged behaviour | Estimates describe their electors; 2009 provincial runoffs and mayoral against European turnout; shortfall replicated in 2009 and 2025; checks on large cities and on the election day of the predictor |
 
-**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,975
+**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,983
 counted words including Table 2): four figures (the comparison at a glance; the
 shortfall and the four groups of electors; compliers against regular voters in
 every referendum; the model-based scenario) and two tables (main estimates with
@@ -248,10 +248,10 @@ contrast is suggestive, not a causal effect of the quorum.
 **OLS against 2SLS** (`ols_vs_iv.csv`). The same regression without the
 instrument gives 60.1% YES per extra valid vote weighted (65.2% unweighted),
 above the 2SLS 56.4% (60.8%). Among municipalities without a mayoral election,
-where turnout changes for other reasons, extra valid votes went entirely to YES
-(slope 1.03 weighted, 0.97 unweighted): under a quorum, turnout seems to move
-with the mobilization of the proposals' supporters, so OLS mixes who votes with
-how they vote. In 2020 OLS and 2SLS are close (77.0 against 77.6 weighted).
+where turnout changes for other reasons, changes in YES and valid votes were
+about one-for-one (slope 1.03 weighted, 0.97 unweighted): consistent with
+supporter mobilization, which would make OLS mix who votes with how they vote,
+although a regression slope does not identify its cause. In 2020 OLS and 2SLS are close (77.0 against 77.6 weighted).
 
 ![Figure 3: compliers against regular voters](output/figures/fig3_compliers_regular.png)
 
@@ -318,10 +318,13 @@ round, so these municipalities are selected and the comparisons are weaker than
 different election, also brought out compliers less favourable to YES (−12.1).
 In the 2022 concurrent municipalities, mayoral turnout exceeded turnout in the
 2019 European election by 20 points in the South and fell 9 points short in the
-North (`mayoral_vs_european_turnout.csv`). Where the mayoral election out-draws
-the European one most, it brings out more compliers (52 against 27 points) who
-vote like regular voters (gap +0.5, s.e. 4.6); where it out-draws it least, the
-gap is −20.9 (2.5). Descriptive: it mirrors the North–South split.
+North (`mayoral_vs_european_turnout.csv`). The gap is smaller where mayoral
+turnout exceeds European turnout more (+0.5, s.e. 4.6, in the top third; −20.9,
+s.e. 2.5, in the bottom third). Exploratory and municipal: it uses 2022 turnout
+itself and two different electoral rolls (the mayoral roll includes Italians
+abroad: on the referendum roll mayoral turnout is 60.0%, on its own 54.7%),
+follows the North–South split, and says nothing about individual voting
+histories.
 
 **6. In 2020, without a quorum, there is no robust gap.** Across the
 specifications with fixed effects and the two weightings the 2020 gap ranges
@@ -641,7 +644,8 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/h4_full_turnout.csv` | Full turnout: the breakdown value against the compliers' YES share |
 | `tables/h4_special_statute.csv` | Official special-statute concurrency on 12 June 2022 (regional lists) against the old turnout-jump rule |
 | `tables/bayes_*.csv` | The Bayesian model: coefficients (main model, and the versions without province effects, with April 2016 turnout and with the election-day adjustment), convergence and constraints, the Stan check, the prior check, the election day behind each predictor |
-| `figures/fig1_comparison`, `fig2_ballot_refusal`, `fig3_compliers_regular`, `fig4_outcome` | The paper's four figures (PDF and PNG) |
+| `figures/fig1_comparison`, `fig2_ballot_refusal`, `fig3_compliers_regular`, `fig4_outcome` | The paper's four figures, wide (PDF and PNG; for slides and this README) |
+| `figures/fig*_col` | The same four figures one column wide, as set in the report (drawn by `07_figures.R`) |
 | `figures/figS_*` | Supplementary figures: who the concurrent municipalities are, 2022 and 2020 event studies, raw averages, compliers by question, robustness, groups |
 
 ## How to reproduce
@@ -865,6 +869,7 @@ statement, as the guidelines require. *Add each new substantive use here.*
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-25 (evening)** — Final corrections after a last review of the PDFs: the national scenario described by posterior medians (some credible intervals cross 50%); the Fig. 3 caption no longer implies intervals it does not show; the mayoral–European split kept exploratory and municipal, with its electoral rolls reconciled (54.7% on the mayoral roll, 60.0% on the referendum roll); the OLS slope described as an association; compliers' YES share qualified as pooled valid ballots; an unsupported inference about Q1 removed in the SI; other-year concurrency described exactly. Layout: figures and Table 2 one column wide next to their text, Table 1 full width; 5 pages, 2,983 words. No estimate changed. See `docs/PROJECT_LOG.md`, Step 13.
 - **2026-11-25** — Final report and SI Appendix published (`paper/report/`), merging the group's drafts (`collaborators/`) and the TA's comments of 24 Nov. New analyses, all added without changing any earlier number: OLS against 2SLS (`ols_vs_iv.csv`), pre-treatment covariates and the outcome without Q1 as robustness rows, a joint bootstrap interval for the gap net of the March 2026 differences (weighted −1.7 [−10.5, 9.3]), mayoral against European turnout and the gap by its thirds, the shortfall by question. Figure 1 redrawn as plain lines (event study to the SI); new Figure 3 (compliers against regular voters everywhere); the scenario is Figure 4, drawn by the new `07_figures.R`. `helpers/estimation.R` can hold covariates fixed. See `docs/PROJECT_LOG.md`, Step 12.
 - **2026-11-23** — Second review, internal inconsistencies only: every standard error of the main estimates from one bootstrap (the regression ones understated the elector-weighted uncertainty; gaps and intervals unchanged); the predictor-date table separates the 744 model municipalities from the other concurrent ones; overlapping 2009 rows relabelled; probabilities never printed as 0 or 1; net-shortfall wording in the outline. See `docs/PROJECT_LOG.md`, Step 11.
 - **2026-11-23** — Revisions after an independent review. Estimates now describe the electors of the concurrent municipalities (comparisons reweighted within province; regular voters' votes with the same weights): 2022 gap −14.0 (1.8) weighted, −10.7 (0.9) unweighted; 2020 +7.0 and +0.3. Event study, balance and sensitivity use the same weights; the weighted gap is now the less robust one to pre-existing differences. Concurrency in Sicily and Friuli-Venezia Giulia from official regional lists (`00b_special_statute_2022.py`, new raw files and manifest rows). New check of the mayoral-turnout predictor for its election day. Ballot refusal described as a net shortfall, with negative cases reported. Robustness main rows read from `04_main.R`. Q3 relabelled "separation of functions" (panel rebuilt, only that label changed). Armillei & Cavallotti cited as Working Paper No. 164. Outline updated.

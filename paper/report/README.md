@@ -5,7 +5,7 @@ The report and its SI Appendix, published with the final version on
 
 | File | What it is |
 |---|---|
-| `main.pdf` (from `main.tex`) | The report: 5 pages, 2,971 counted words (limit 3,000). Four figures and two tables in the main text: Table 1 (the estimates) across the top of a page, the others one column wide right after the paragraph that discusses them; figures and numeric tables come straight from `output/`; the preamble gives the 2025 PNAS template the look of the course's past PNAS-format reports |
+| `main.pdf` (from `main.tex`) | The report: 5 pages, 2,983 counted words (limit 3,000). Four figures and two tables in the main text: Table 1 (the estimates) across the top of a page, the others one column wide right after the paragraph that discusses them; figures and numeric tables come straight from `output/`; the preamble gives the 2025 PNAS template the look of the course's past PNAS-format reports |
 | `supplement.pdf` (from `supplement.tex`) | SI Appendix: sections S1–S12, Figs. S1–S7, Tables S1–S28 |
 | `references.bib` | Every reference, each checked against the publisher's record, the original document or the official page (the DOI or source is in a comment above each entry) |
 | `make_tables.R` | Writes every table in `tables/` from `../../output/tables/`, so no number in a table is typed by hand |

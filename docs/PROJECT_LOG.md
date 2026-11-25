@@ -459,17 +459,18 @@ changed, point by point:
   unweighted gap stays at −8.3 (−11.4 to −5.4).
 - **OLS next to the IV.** The same regression without the instrument gives
   60.1% YES per extra valid vote against 56.4% by 2SLS (weighted). Among
-  municipalities without a mayoral election, extra valid votes went entirely to
-  YES (slope 1.03): under a quorum, turnout moves with the mobilization of the
-  proposals' supporters, which is why the instrument is needed.
+  municipalities without a mayoral election, changes in YES and valid votes
+  were about one-for-one (slope 1.03), consistent with supporter mobilization
+  (an association, not an identified flow of voters; wording corrected in
+  Step 13).
 - **Different elections, different voters.** Compliers are the people a
   mayoral election brings out; another election could bring out others. In
   2009 provincial runoffs, a different election, gave a similar gap (−12.1).
   In the 2022 concurrent municipalities, mayoral turnout exceeded the 2019
   European turnout by 20 points in the South and fell 9 short in the North;
-  where it out-draws the European election most, compliers are more numerous
-  (52 against 27 points) and vote like regular voters (gap +0.5 against −20.9).
-  This is descriptive and mirrors the North–South split.
+  where it out-draws the European election most, the gap is smaller (+0.5,
+  s.e. 4.6, against −20.9). This is an exploratory municipal association that
+  mirrors the North–South split (Step 13 narrows its reading).
 - **Who the concurrent municipalities are, and how that fits the fixed
   effects.** A new SI figure shows every characteristic across Italy and within
   province: concurrent municipalities are larger and more southern, but within
@@ -489,7 +490,7 @@ changed, point by point:
 - **The Bayesian scenario, in proportion.** It keeps one figure (Figure 4) and
   about 90 words, presented as an implication of the main result under further
   assumptions, not a separate test.
-- **Word count.** 2,975 words, counting the abstract, every section and the
+- **Word count.** 2,975 words at the time (2,983 after Step 13), counting the abstract, every section and the
   words in Table 2 (a table made of words should count); captions, numeric
   tables, references and the SI do not.
 
@@ -497,6 +498,54 @@ Every number that existed before is unchanged: the new checks draw their
 bootstrap samples from their own seeds, and the rows already in the output
 files were compared byte by byte. The report and its SI are now in the
 repository (`paper/report/`); the PNAS class stays local.
+
+---
+
+## Step 13. Final corrections and layout (25 November, evening)
+
+A last independent review of the two PDFs raised seven points of
+interpretation and presentation. We checked each against the code and outputs;
+all seven were right, and two concerned sentences added the same day. No
+estimate changed.
+
+- **Scenario wording.** The national turnout of 49.3% and the checks (45.6% to
+  49.7%) are posterior medians; some credible intervals cross 50% (one check
+  gives a quorum probability of 0.20). The text and the Fig. 4 caption now say
+  "median".
+- **Figure 3 caption.** The grey bar spans the gap between two point
+  estimates; it is not an interval. The caption now says so and points to the
+  tables with the 95% intervals.
+- **Mayoral against European turnout.** Kept as an exploratory association
+  between municipalities: it uses the 2022 mayoral turnout itself, cannot show
+  individual voting histories, and the larger complier share where mayoral
+  turnout is high is partly mechanical. The two turnouts use different rolls.
+  The mayoral roll includes all Italians registered abroad and EU citizens and
+  is 9.7% larger than the referendum roll in these municipalities, which is why
+  mayoral turnout is 54.7% on its own roll and 60.0% on the referendum roll
+  (Fig. 2B); the 31 municipalities left out of the split change nothing (54.6%).
+  The European rolls are also larger than the referendum ones (49.3 million
+  against about 46.4 million nationally); if they hold fewer emigrants than the
+  mayoral roll, the difference works against the split, not for it.
+- **OLS.** The slope of 1.03 is now described as changes in YES and valid votes
+  moving about one-for-one, consistent with supporter mobilization, not as extra
+  votes going "entirely to YES". The SI table labels OLS columns as slopes.
+- **Valid ballots and pooling.** Compliers' "mostly YES" refers to their valid
+  ballots pooled over the five questions (44.7% of all their ballots; under half
+  on Q1 and Q2). The abstract and conclusion say so, and the decisive weight of
+  refusal is placed in the scenario, conditional on reading the shortfall as
+  refused ballots.
+- **Q1.** The SI no longer infers the sign of a direct mayoral effect from Q1
+  having the smallest gap; it keeps the result without Q1 and says that equal
+  shortfalls show no net difference in participation across questions.
+- **Other-year concurrency.** "Six referendums without mayoral elections" is
+  now "the six other referendums, when almost none of these municipalities
+  elected a mayor"; the Fig. 1 caption says the concurrent line keeps the 4 that
+  also voted in September 2020 and the 4 in June 2025 (the event study controls
+  for own concurrency in every municipality, as before).
+- **Layout.** Figures and Table 2 are one column wide, each right after the
+  paragraph that discusses it; Table 1 runs across the top of page 2; captions
+  start at the left margin. The column-width figures are drawn by
+  `07_figures.R` (`fig*_col`). 5 pages, 2,983 counted words.
 
 ---
 
