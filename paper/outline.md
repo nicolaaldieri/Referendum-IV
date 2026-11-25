@@ -5,6 +5,10 @@
 Nicola Aldieri, Tommaso Maria Bertolusso, Pietro De Giosa, Francesco Litterio, Georgina Margaret Smiles.
 Bocconi University, Foundations of Social Sciences, Module I, Group 13 (Class 21), 2026–2027.
 
+> **25 November: the final report is written** ([`paper/report/main.pdf`](report/main.pdf)) and
+> supersedes this plan where they differ (new introduction, Table 2, OLS, figures; see
+> `docs/PROJECT_LOG.md`, Step 12). The plan is kept as the record of how the report was built.
+
 This is the plan of the final report: what each section says, how long it is, which numbers it
 uses and where they come from, and which references support it. It is written so that everyone
 can draft a section from it.

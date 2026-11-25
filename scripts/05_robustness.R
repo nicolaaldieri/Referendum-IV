@@ -14,16 +14,20 @@
 #      referendums, other fixed effects, standard errors clustered by
 #      province, only municipalities on their regular five-year calendar, an
 #      instrument based on the calendar alone, no mergers, small towns only,
-#      Sardinia added.
+#      Sardinia added, pre-treatment covariates held fixed, and (2022) the
+#      pooled outcome without question 1, the one about mayors.
 #   2. SENSITIVITY TO PRE-EXISTING DIFFERENCES. The event study (03) showed
 #      that, in referendums with no mayoral election, the 2022 group differs
 #      from the others by up to one or two points (YES share, elector-weighted).
 #      Here we ask: if a difference of that size were hidden inside the June
-#      2022 comparison too, how much would the gap change?
-#   3. DIFFERENCES ACROSS GROUPS: by size, area, party strength, education and
+#      2022 comparison too, how much would the gap change? For the March 2026
+#      differences, the largest, also a bootstrap interval.
+#   3. DIFFERENCES ACROSS GROUPS: by size, area, party strength, education,
 #      type of mayoral race (including races with a single candidate, where
 #      there is less of a contest that could sway referendum votes; a sole
-#      candidate can still campaign, so this weakens, not removes, the worry).
+#      candidate can still campaign, so this weakens, not removes, the worry),
+#      and how much the mayoral election out-draws the European election of
+#      2019 in the same municipality (different elections, different voters).
 #   4. WHO DECLINES THE BALLOT: which municipalities have more ballot refusal.
 #   5. OTHER QUORUM REFERENDUMS: the same complier estimates for June 2009 and
 #      June 2025, where the local elections were runoffs.
@@ -36,7 +40,9 @@
 #  INPUT : data/processed/panel.csv.gz, output/tables/main_estimates.csv
 #  OUTPUT: output/tables/robustness_2022.csv, robustness_2020.csv   (part 1)
 #          output/tables/sensitivity_pretests.csv                   (part 2)
+#          output/tables/sensitivity_march2026_interval.csv         (part 2)
 #          output/tables/heterogeneity_2022.csv                     (part 3)
+#          output/tables/mayoral_vs_european_turnout.csv            (part 3)
 #          output/tables/who_declines_2022.csv                      (part 4)
 #          output/tables/ballot_refusal_by_electors_abroad.csv      (part 4)
 #          output/tables/other_quorum_referendums.csv               (part 5)
@@ -54,6 +60,15 @@ root <- normalizePath("..")
 tabs <- file.path(root, "output", "tables")
 S <- load_main_sample(root); pan <- S$pan; B <- S$B; attr <- S$attr
 pp <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
+# Rows added after the second review (25 Nov 2026) draw their bootstrap samples
+# from their own seed and then put the random-number stream back where it was,
+# so every row that existed before keeps exactly the same numbers.
+with_seed <- function(seed, expr) {
+  old <- get(".Random.seed", envir = globalenv())
+  on.exit(assign(".Random.seed", old, envir = globalenv()))
+  set.seed(seed)
+  expr
+}
 
 # run one specification twice: every municipality counts the same, every elector counts the same
 both <- function(d, spec, R = R_ROB, ...) {
@@ -77,6 +92,17 @@ from04 <- function(id_main) {
 # ---- June 2022 (five questions pooled; baseline April 2016 unless stated) ----
 d22 <- make_fd(B, attr, "2022", 1:5)
 d22[, pxs := paste(prov, sizebin)]                      # province x size class
+# Pre-treatment characteristics, to let municipalities that differ in them
+# follow different trends (asked by the TA, 24 Nov 2026): concurrent and other
+# municipalities are compared "holding these fixed". Size and density in logs.
+add_covs <- function(d) d[, `:=`(loge = log(e16), ldens = log(density),
+                                 linc21 = log(income2021), linc19 = log(income2019))]
+add_covs(d22)
+covs22 <- c("loge", "ldens", "altitude", "linc21", "sh_tertiary", "sh65_2022", "sh1834_2022",
+            "sh18_m5s", "sh18_lega", "sh18_pd", "sh18_fi", "sh18_fdi")
+covs20 <- c("loge", "ldens", "altitude", "linc19", "sh_tertiary", "sh65_2020", "sh1834_2020",
+            "sh18_m5s", "sh18_lega", "sh18_pd", "sh18_fi", "sh18_fdi")
+complete <- function(d, x) d[complete.cases(d[, x, with = FALSE])]
 # Sardinia is the only special-statute region whose 2022 municipal elections are in
 # the Ministry's files
 S2 <- load_main_sample(root, extra = "SARDEGNA")
@@ -97,7 +123,12 @@ rob22 <- rbind(
   both(d22, "Instrument: voted for mayor in June 2017", z = "v2017"),
   both(d22[stable_size == 1], "Stable electorate (no mergers)"),
   both(d22[e22 < 15000], "Fewer than 15,000 electors"),
-  both(d22s, "Adding Sardinia"))
+  both(d22s, "Adding Sardinia"),
+  with_seed(20261125, both(complete(d22, covs22), "Pre-treatment covariates", x = covs22)),
+  # Question 1 asked to repeal the Severino law, which also suspends local
+  # administrators, mayors included, after a conviction: the one question
+  # about mayors. Leaving it out checks that it does not drive the result.
+  with_seed(20261126, both(make_fd(B, attr, "2022", 2:5), "Questions 2 to 5 only (without the Severino law)")))
 fwrite(rob22, file.path(tabs, "robustness_2022.csv")); show(rob22)
 
 # ---- September 2020 (baseline December 2016 unless stated) ----
@@ -105,6 +136,7 @@ fwrite(rob22, file.path(tabs, "robustness_2022.csv")); show(rob22)
 # which raised turnout everywhere in those regions: we also split by that.
 d20 <- make_fd(B, attr, "2020", 1, base = "2016D")
 d20[, pxs := paste(prov, sizebin)]
+add_covs(d20)
 cat("\nRobustness, September 2020\n")
 rob20 <- rbind(
   from04("2020"),
@@ -118,7 +150,8 @@ rob20 <- rbind(
   both(d20[stable_size == 1], "Stable electorate (no mergers)"),
   both(d20[e22 < 15000], "Fewer than 15,000 electors"),
   both(d20[regional20 == 0], "Regions without a regional election that day"),
-  both(d20[regional20 == 1], "Regions with a regional election that day"))
+  both(d20[regional20 == 1], "Regions with a regional election that day"),
+  with_seed(20261127, both(complete(d20, covs20), "Pre-treatment covariates", x = covs20)))
 fwrite(rob20, file.path(tabs, "robustness_2020.csv")); show(rob20)
 
 # Figure: the gap under every specification
@@ -191,6 +224,30 @@ sens <- rbindlist(lapply(c("unweighted", "weighted"), function(wt) {
                    wc[c(which.max(wc[, "gap"]), which.min(wc[, "gap"])), , drop = FALSE]))
 }))
 fwrite(sens, file.path(tabs, "sensitivity_pretests.csv"))
+
+# How uncertain is the gap once the March 2026 differences are subtracted?
+# Those differences are themselves estimated, so both they and the June 2022
+# effects are recomputed on the same resampled municipalities, and the
+# adjusted gap is recomputed each time (499 draws). The interval says how
+# precisely we know the adjusted gap; it does not make March 2026 a pretest
+# (it comes after 2022).
+d26 <- make_fd(B, attr, "2026", base = "2016A")[conc == 0 & !is.na(dT)]
+i22 <- split(seq_len(nrow(d22)), d22$key); i26 <- split(seq_len(nrow(d26)), d26$key)
+keys <- names(i22)
+sens26 <- rbindlist(lapply(c("unweighted", "weighted"), function(wt) {
+  w <- if (wt == "weighted") "electors" else NULL
+  one <- function(k) {
+    e <- derived(d26[unlist(i26[k[k %in% names(i26)]], use.names = FALSE)], z = "conc22", w = w)
+    adj_gap(d22[unlist(i22[k], use.names = FALSE)], w, unname(e["rhoY"]), unname(e["rhoN"]))[["gap"]]
+  }
+  pt_est <- one(keys)
+  bt <- with_seed(20261128, replicate(R_ROB, one(sample(keys, length(keys), replace = TRUE))))
+  data.table(weighting = wt, case = "Placebo: March 2026", gap = pt_est, gap_se = sd(bt),
+             gap_lo = quantile(bt, 0.025), gap_hi = quantile(bt, 0.975), draws = R_ROB)
+}))
+fwrite(sens26, file.path(tabs, "sensitivity_march2026_interval.csv"))
+cat("\nGap adjusted for the March 2026 differences, with a joint bootstrap interval\n")
+print(sens26[, .(weighting, gap = pp(gap), se = pp(gap_se), interval = sprintf("[%s, %s]", pp(gap_lo), pp(gap_hi)))])
 cat("\nSensitivity of the 2022 gap to pre-existing differences (percentage points)\n")
 print(sens[, .(weighting, case, `placebo turnout` = pp(placebo_turnout, 2), `placebo YES` = pp(placebo_yes, 2),
                `placebo NO` = pp(placebo_no, 2), `complier YES` = pp(thetaC), `regular YES` = pp(thetaA), gap = pp(gap))])
@@ -208,6 +265,23 @@ d22[, edu_t   := terc(sh_tertiary, "Tertiary education")]
 # all municipalities without a mayoral election, within province and size class
 d22[, race := fifelse(conc == 0, "control", fifelse(n_cand == 1, "Mayoral race: one candidate only",
                       fifelse(margin < 0.2, "Mayoral race: margin below 20 points", "Mayoral race: margin 20 points or more")))]
+# Different elections bring out different voters (a point raised by the TA,
+# 24 Nov 2026). Our compliers are those a MAYORAL election brings out. To see
+# whether they depend on how far the mayoral electorate differs from that of a
+# national vote, we compare, in each concurrent municipality, turnout in its
+# 12 June 2022 mayoral election with its turnout in the May 2019 European
+# election ("mayoral pull"). Where the pull is high, the mayoral election
+# brings out many people who skipped the European vote; where it is low or
+# negative, it brings out about the same electorate as a national vote.
+# Municipalities that also elected their mayor in May 2019 are left out of
+# these groups: that mayoral election raised their European turnout too.
+mt22 <- B[ref_id == "2022" & q == 1 & concurrent == 1, .(key, mayoral_turnout = local_voters / local_electors)]
+d22 <- merge(d22, mt22, by = "key", all.x = TRUE)
+d22[, pull := fifelse(conc == 1 & v2019 == 0, mayoral_turnout - turnout19, NA_real_)]
+pull_cut <- quantile(d22$pull, c(0, 1/3, 2/3, 1), na.rm = TRUE)
+d22[, pull_t := fifelse(conc == 0, "control",
+                        as.character(cut(pull, pull_cut, include.lowest = TRUE,
+                                         labels = paste("Mayoral minus European turnout:", c("low third", "middle third", "high third")))))]
 cat("\nDifferences across groups, June 2022\n")
 het <- rbind(
   rbindlist(lapply(levels(d22$sizebin), function(s) both(d22[sizebin == s], paste("Electors:", s), R = R_HET))),
@@ -215,8 +289,26 @@ het <- rbind(
   rbindlist(lapply(levels(d22$right_t), function(g) both(d22[right_t == g], g, R = R_HET))),
   rbindlist(lapply(levels(d22$edu_t), function(g) both(d22[edu_t == g], g, R = R_HET))),
   rbindlist(lapply(setdiff(unique(d22$race), "control"), function(g)
-    both(d22[race %in% c("control", g)], g, R = R_HET, fe = "pxs"))))
+    both(d22[race %in% c("control", g)], g, R = R_HET, fe = "pxs"))),
+  rbindlist(lapply(paste("Mayoral minus European turnout:", c("low third", "middle third", "high third")),
+                   function(g) with_seed(20261129, both(d22[pull_t %in% c("control", g)], g, R = R_HET)))))
 fwrite(het, file.path(tabs, "heterogeneity_2022.csv")); show(het)
+
+# The two electorates side by side, by area: turnout in the mayoral election of
+# 12 June 2022, in the European election of May 2019 and in the referendums of
+# April 2016 and June 2022, in the same concurrent municipalities (elector-
+# weighted; municipalities with a mayoral election in May 2019 left out, as above).
+el <- d22[conc == 1 & v2019 == 0 & !is.na(pull)]
+el_sum <- function(x, area) x[, .(area = area, municipalities = .N, cut_low = pull_cut[2], cut_high = pull_cut[3],
+                                  mayoral_2022 = weighted.mean(mayoral_turnout, electors),
+                                  european_2019 = weighted.mean(turnout19, electors),
+                                  referendum_2016A = weighted.mean(turnout_b, electors),
+                                  referendum_2022 = weighted.mean(turnout, electors))]
+elect <- rbind(el_sum(el, "All"), rbindlist(lapply(c("North", "Centre", "South"), function(m) el_sum(el[macro == m], m))))
+fwrite(elect, file.path(tabs, "mayoral_vs_european_turnout.csv"))
+cat("\nMayoral against European turnout in the concurrent municipalities (%)\n")
+print(elect[, .(area, municipalities, mayoral = pp(mayoral_2022), european = pp(european_2019),
+                `ref. 2016` = pp(referendum_2016A), `ref. 2022` = pp(referendum_2022))])
 
 hf <- copy(het)
 hf[, spec := factor(spec, levels = rev(unique(spec)))]

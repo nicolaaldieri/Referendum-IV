@@ -8,8 +8,8 @@ to the current state, for example before the presentation.
 - The design itself is in the [README](../README.md).
 - What each variable means is in `data/processed/panel_codebook.csv`.
 - Each step records the numbers as they were at the time. Step 10 (23 November)
-  revised the estimates; for current numbers use the README and
-  `paper/outline.md`.
+  revised the estimates; for current numbers use the final report
+  (`paper/report/main.pdf`) and the README.
 
 ---
 
@@ -435,8 +435,73 @@ those; choices of model and method it raised are left for later.
 
 ---
 
+## Step 12. The final report, after the TA meeting (24–25 November)
+
+We met the TA on 24 November. He found the question interesting and asked for
+more transparency and clearer exposition. The group's section drafts
+(`collaborators/`) arrived the same day; they were written from the outline and
+quote the numbers of 18–19 November, so they were merged by content and updated
+to the current numbers (`collaborators/README.md` says how each was used). What
+changed, point by point:
+
+- **A bigger puzzle first.** The introduction now opens with falling turnout
+  (European Parliament elections: 62% in 1979, 51% in 2024; Italy 86% to 48%)
+  and the question of whether low turnout changes outcomes (Lijphart 1997;
+  Citrin et al. 2003; Kostelka and Blais 2021, all checked), then narrows to
+  quorum referendums, where abstaining is itself a vote, and to Italy. The
+  abstract follows the clear structure of our first abstract, which the TA liked.
+- **Transparency.** A table (Table 2) states each identifying assumption, how we
+  check it and what remains open, and the validity section names the trade-off
+  of studying one country (internal against external validity). The weakest
+  point is said openly, now with a confidence interval: net of the March 2026
+  differences the elector-weighted gap is −1.7 points (95% interval −10.5 to
+  9.3), so its robustness to differences of that size is not established; the
+  unweighted gap stays at −8.3 (−11.4 to −5.4).
+- **OLS next to the IV.** The same regression without the instrument gives
+  60.1% YES per extra valid vote against 56.4% by 2SLS (weighted). Among
+  municipalities without a mayoral election, extra valid votes went entirely to
+  YES (slope 1.03): under a quorum, turnout moves with the mobilization of the
+  proposals' supporters, which is why the instrument is needed.
+- **Different elections, different voters.** Compliers are the people a
+  mayoral election brings out; another election could bring out others. In
+  2009 provincial runoffs, a different election, gave a similar gap (−12.1).
+  In the 2022 concurrent municipalities, mayoral turnout exceeded the 2019
+  European turnout by 20 points in the South and fell 9 short in the North;
+  where it out-draws the European election most, compliers are more numerous
+  (52 against 27 points) and vote like regular voters (gap +0.5 against −20.9).
+  This is descriptive and mirrors the North–South split.
+- **Who the concurrent municipalities are, and how that fits the fixed
+  effects.** A new SI figure shows every characteristic across Italy and within
+  province: concurrent municipalities are larger and more southern, but within
+  province they resemble the others. The design needs parallel changes, not
+  equal levels; a robustness row holding size, density, altitude, income,
+  education, age and 2018 party votes fixed lets trends differ by them: −10.8
+  weighted, −10.2 unweighted.
+- **Q1 and monotonicity.** Q1 (the Severino law) also suspends mayors after
+  some convictions (Legislative Decree 235/2012, arts. 10–11, checked on
+  Normattiva). The complier share and the shortfall are the same on all five
+  questions (14.8% to 14.9%), so mayoral voters did not single it out, and the
+  pooled gap without Q1 is larger (−15.1).
+- **Clearer figures.** Figure 1 now shows two lines per panel (concurrent
+  municipalities and the others of the same provinces) instead of event-study
+  coefficients, which move to the SI; a new Figure 3 shows compliers and regular
+  voters side by side in every referendum we can compare.
+- **The Bayesian scenario, in proportion.** It keeps one figure (Figure 4) and
+  about 90 words, presented as an implication of the main result under further
+  assumptions, not a separate test.
+- **Word count.** 2,975 words, counting the abstract, every section and the
+  words in Table 2 (a table made of words should count); captions, numeric
+  tables, references and the SI do not.
+
+Every number that existed before is unchanged: the new checks draw their
+bootstrap samples from their own seeds, and the rows already in the output
+files were compared byte by byte. The report and its SI are now in the
+repository (`paper/report/`); the PNAS class stays local.
+
+---
+
 ## What comes next
 
 | Stage | Content |
 |---|---|
-| 5 | Each of us drafts their part of the report from `paper/outline.md` (see the README, *Team*); tick each reference after opening it; Nicola joins and formats the report, writes the abstract and the AI statement; Georgina proofreads; then the final slides (12 minutes, six parts) and a rehearsal. TA meeting on 24 November. Report, slides and code due 29 November. |
+| 5 | Georgina proofreads the report; the final slides (12 minutes, six parts, very clear figures) and a rehearsal; report, slides and code on Blackboard by 29 November. |

@@ -1,0 +1,322 @@
+% =====================================================================
+%  supplement.tex -- SI Appendix of the final report (Group 13, Class 21)
+%  Published with the report (25 Nov 2026). Build from paper/report/:
+%      Rscript make_tables.R && latexmk supplement.tex && latexmk main.tex
+%  Every table is written by make_tables.R from output/tables/; every
+%  figure is read from output/figures/.
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,textcomp}
+\usepackage{booktabs,array,graphicx,xcolor}
+\usepackage[labelfont={bf,sf},font={small,sf},justification=justified,singlelinecheck=false]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{jabbrv}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{float}
+\DeclareUnicodeCharacter{2212}{\textminus}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{1.5em}   % long file names break without overflowing
+\renewcommand{\bibfont}{\raggedright}  % long URLs in references do not stretch the line
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{../../output/figures/#1.pdf}}
+\newcommand{\tabin}[1]{\footnotesize\input{tables/#1}}
+\input{tables/si_numbers}             % numbers quoted in the text, written by make_tables.R
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Supplementary Information for}\\[0.6em]
+{\large The Silent Majority? Concurrent Elections and Abstainers' Preferences in Italian Quorum Referendums}\\[0.8em]
+Nicola Aldieri, Tommaso Maria Bertolusso, Pietro De Giosa, Francesco Litterio, Georgina Margaret Smiles\\[0.3em]
+{\small MSc in Economic and Social Sciences, Bocconi University\\
+20886 Foundations of Social Sciences, Module I: Group 13, Class 21}
+\end{center}
+
+\textbf{This PDF file includes:} supplementary text (sections S1 to S12), Figs.~S1 to S7, Tables~S1 to S28, and SI references. Every number in the tables, and the numbers quoted in the text of sections S5, S6 and S9 to S11, is read from the files in \texttt{output/tables/} of the repository, and every figure from \texttt{output/figures/}; section~\ref{sec:repro} explains how to reproduce them.
+
+% =====================================================================
+\section{Data}\label{sec:data}
+% =====================================================================
+All sources are public (Table~\ref{tab:sources}). Election files are kept exactly as downloaded in \path{data/raw/}; \path{data/raw/MANIFEST.csv} lists each file with its source and a SHA-256 fingerprint, and \path{scripts/01_check_raw_data.R} confirms that the files are unchanged.
+
+\textbf{The panel.} \texttt{scripts/02\_build\_panel.R} reads every file and builds one row per municipality, referendum and question (167,459 rows, 7,903 municipalities on 2022 boundaries). The Ministry's files identify municipalities by name only, so names are standardized and matched to the 2022 list; ISTAT codes are attached to 7,901 of the 7,903 municipalities. Renamed municipalities are linked through their ISTAT code (266 municipality-referendum pairs). Because a merger keeps the code of the absorbing municipality, a link through the code is accepted only if it is one-to-one and the electorate before 2022 is between 90\% and 125\% of the 2022 electorate (after 2022, between 80\% and 110\%); otherwise the municipality keeps its own identifier and drops out of the balanced sample. There are no duplicate rows; in every municipality-question row, voters equal YES, NO, blank and invalid ballots; every covariate is present for every municipality of the main sample; and the counts of concurrent municipalities match the Ministry's lists (753 of 753 ordinary-statute municipalities in June 2022, 606 in September 2020; \path{output/tables/data_verification.csv}). With the formula of our preliminary analysis (province fixed effects without the reweighting of the main estimates), the code reproduces its estimates exactly on the municipalities they share (largest difference $4\times10^{-14}$); this checks the panel and the code, not the current estimates, which differ by design.
+
+\textbf{The main sample} is the 6,496 ordinary-statute municipalities present in all six referendums from 2016 to 2026; it contains 744 of the 753 municipalities that elected a mayor on 12 June 2022 and 604 of the 606 of September 2020 (the others were created or absorbed by mergers between 2016 and 2026, so they miss some referendums). The estimates compare each concurrent municipality with the others of its province, so they use the municipalities of provinces that have both kinds: \SInUsed{} in 2022 and \SInUsedTwenty{} in 2020; the remaining municipalities, in provinces with no concurrent one, cannot enter a comparison. The special-statute regions (Sicily, Sardinia, Trentino-Alto Adige, Valle d'Aosta and Friuli-Venezia Giulia) run their own municipal elections; Sardinia, whose elections are in the Ministry's files, is added in a robustness check (Table~\ref{tab:robust22}). Table~\ref{tab:referendums} describes the eight referendums.
+
+\begin{table}[H]
+\caption{Data sources. Accessed 14--15 November 2026 unless stated.}\label{tab:sources}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+Source & What we use & Where \\
+\midrule
+Ministry of the Interior, Eligendo & Referendum results by municipality: 2009, 2011, April and December 2016, 2020, 2022, 2025, 2026; national totals including voters abroad (2022) & \url{https://elezionistorico.interno.gov.it/eligendo/opendata.php} \\
+Eligendo & Municipal elections 2009 and 2012--2025 (concurrency, mayoral voters, candidates); provincial elections 2009; regional elections 2020; European elections 2019; Chamber of Deputies 2018 & same page \\
+Regional governments & Special-statute municipalities voting on 20--21 September 2020: Trentino-Alto Adige decree 33/2020; Valle d'Aosta statistical yearbook 2021, table 9.2; Friuli-Venezia Giulia election portal & \url{https://bollettino.regione.taa.it}, \url{https://www.regione.vda.it}, \url{https://elezioni.regione.fvg.it} \\
+Regional governments & Special-statute municipalities voting on 12 June 2022: Sicily, press releases of 1 April and 10 June 2022; Friuli-Venezia Giulia, list of the 2022 municipal elections; Valle d'Aosta, decree 151/2022 (elections on 15 May 2022). Accessed 23 November 2026 & \url{https://www.regione.sicilia.it}, \url{https://autonomielocali.regione.fvg.it}, \url{https://www.regione.vda.it} \\
+ISTAT & Municipal codes and boundary changes; boundaries (1 January 2020); altitude and area; population by age (1 January 2020 and 2022); 2021 census, education of residents aged 9 and over & \url{https://www.istat.it}, \url{https://demo.istat.it}, \url{https://esploradati.istat.it} \\
+Ministry of Economy and Finance & Taxable income by municipality, tax years 2019 and 2021 & \url{https://www1.finanze.gov.it/finanze/analisi_stat} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\caption{The eight referendums. Electors, turnout and YES share for Italy (municipal files; voters abroad excluded), in percent; turnout of the first question, YES share pooled over a referendum's questions. Q., questions. Conc.: ordinary-statute municipalities holding a local election that day; Main: municipalities of the main sample with results; Conc.\ (main): concurrent municipalities in the main sample.}\label{tab:referendums}
+\tabin{s_referendums}
+\end{table}
+
+% =====================================================================
+\section{Comparability of concurrent and other municipalities}\label{sec:balance}
+% =====================================================================
+Tables~\ref{tab:balance22} and \ref{tab:balance20} compare concurrent and other municipalities before each referendum. Concurrent municipalities are larger and more often in the South; differences within province, which is the comparison our estimates use, are below one point for referendum turnout and YES shares, although some are statistically distinguishable from zero. Turnout at the 2019 European elections is lower in concurrent municipalities largely because 3,651 municipalities, none of them on the 2017--2022 cycle, elected their mayor on that day. Fig.~\ref{fig:characteristics} puts all characteristics on one scale. The design does not need the two groups to be alike in levels, only to change alike; the figure shows who the concurrent municipalities are and how much of the difference the comparison within province already removes. Fig.~\ref{fig:es2022} is the formal event study behind Fig.~1 of the main text: the difference between concurrent and other municipalities of the same province in each referendum, relative to April 2016, from a regression with municipality and province-by-referendum fixed effects. Figs.~\ref{fig:es2020} and \ref{fig:raw} and Table~\ref{tab:pretests} complete it. The event study weights the other municipalities of each province to its concurrent ones, as the estimates do, and controls for municipalities holding their own local election in another referendum: of the 744 municipalities of the 2022 group, 4 also voted for mayor in September 2020 and 4 in June 2025. The pretests therefore compare the two groups net of those few overlaps; the referendums they cover are not entirely free of local elections.
+
+\begin{table}[H]
+\caption{Balance, June 2022 group. Means of municipalities that elected a mayor on 12 June 2022 (744) and of the others (5,752); standardized difference; difference within province, with the other municipalities of each province weighted to the number of its concurrent ones as in the estimates, and robust standard error (for North and South, which do not vary within a province, the raw difference). Shares in percent, others in natural units.}\label{tab:balance22}
+\tabin{s_balance22}
+\end{table}
+
+\begin{table}[H]
+\caption{Balance, September 2020 group (604 concurrent municipalities). As in Table~\ref{tab:balance22}.}\label{tab:balance20}
+\tabin{s_balance20}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.82\linewidth]{../../output/figures/figS_characteristics.pdf}
+\caption{Who the concurrent municipalities are. Difference between the municipalities that elected a mayor on 12 June 2022 and the others, in standard deviations of each characteristic: across Italy (squares) and within the same province, with the other municipalities weighted as in the estimates (circles). The shaded band marks differences below 0.1 standard deviations. Concurrent municipalities are also more often in the South (41\% against 26\%; Table~\ref{tab:balance22}). Turnout at the 2019 European elections is lower mainly because many other municipalities elected their mayor that day.}\label{fig:characteristics}
+\end{figure}
+
+\begin{figure}[H]
+\fig{figS_event_study_2022}
+\caption{Event study for the municipalities that elected a mayor on 12 June 2022, relative to April 2016, with 95\% confidence intervals. (\emph{A}) Turnout. (\emph{B}) YES share of valid votes. Regressions with municipality and province-by-referendum fixed effects, the other municipalities of each province weighted to its concurrent ones; standard errors clustered by municipality. Circles count every municipality the same; triangles count every elector of April 2016 the same.}\label{fig:es2022}
+\end{figure}
+
+\begin{figure}[H]
+\fig{figS_event_study_2020}
+\caption{Event study for the municipalities that elected a mayor on 20--21 September 2020, relative to December 2016. As Fig.~\ref{fig:es2022}.}\label{fig:es2020}
+\end{figure}
+
+\begin{figure}[H]
+\fig{figS_raw_means}
+\caption{Raw averages of turnout and YES share in each referendum, for the two groups of concurrent municipalities and for the others (unweighted).}\label{fig:raw}
+\end{figure}
+
+\begin{table}[H]
+\caption{Joint tests that all pre-existing differences are zero (event-study coefficients of the referendums before the group's own, relative to the baseline). Largest: the largest absolute pre-existing difference, in points. Several tests reject equality, most clearly for the elector-weighted YES share; Table~\ref{tab:sensitivity} shows what differences of the observed size would do to the gap.}\label{tab:pretests}
+\tabin{s_pretests}
+\end{table}
+
+% =====================================================================
+\section{Compliers question by question}\label{sec:questions}
+% =====================================================================
+Question 1 asked to repeal the Severino law (Legislative Decree 235/2012), which bars people convicted of some crimes from elective office and suspends local administrators, mayors included, after some non-final convictions (arts.\ 10--11) \cite{dlgs235}. It is the one question about mayors, so a mayoral election could have affected it directly: candidates might have campaigned on it, or some voters might have taken the other ballots but not this one. Two checks. The complier share and the shortfall are the same on all five questions (Table~\ref{tab:questions}), so mayoral voters did not single out question 1; and the pooled gap without question 1 is larger, not smaller (Table~\ref{tab:robust22}). Question 1 has the smallest gap, so if the mayoral context shifted its votes, it narrowed the gap rather than creating it.
+
+\begin{table}[H]
+\caption{June 2022, question by question. W, elector-weighted; U, unweighted. $\pi$, complier share (points); $\theta_C$ and $\theta_A$, YES shares of compliers and regular voters (\%); gap in points with bootstrap standard error; share of compliers casting a blank or invalid ballot (\%); Shortfall, local-election voters minus referendum voters on that question, as a share of local-election voters (\%, all 753 concurrent ordinary-statute municipalities).}\label{tab:questions}
+\tabin{s_questions}
+\end{table}
+
+\begin{figure}[H]
+\fig{figS_complier_shares}
+\caption{YES shares of compliers and regular voters by question, with 95\% bootstrap intervals.}\label{fig:compliers}
+\end{figure}
+
+% =====================================================================
+\section{Instrumental variables and ordinary least squares}\label{sec:ols}
+% =====================================================================
+The compliers' YES share $\theta_C$ is the slope of the change in YES votes on the change in valid votes (Eq.~2 of the main text), using only the part of the change in valid votes caused by the mayoral election. Ordinary least squares (OLS) uses every change in valid votes, whatever caused it. Table~\ref{tab:ols} reports three OLS versions: the same regression, sample and weights as the instrumented estimate (``same''); the same regression among municipalities without a mayoral election only (``no mayor''), where changes in turnout have other causes; and the simplest comparison, across municipalities in the target referendum, of YES votes on valid votes per elector, within province (``levels''). In 2022 OLS lies above the instrumented estimate. Among municipalities without a mayoral election the slope is about 1: where turnout rose more than elsewhere in the province, the extra valid votes were all YES (and NO votes fell slightly). Under a quorum, turnout that varies for reasons other than the mayoral election seems to vary with the mobilization of the proposals' supporters, so OLS mixes who votes with how they vote. In 2020, without a quorum, OLS and the instrumented estimate are close.
+
+\begin{table}[H]
+\caption{YES votes per extra valid vote (\%): two-stage least squares (2SLS, $\theta_C$, bootstrap standard errors) against OLS (robust standard errors). W, elector-weighted; U, unweighted. Same: Eq.~2 not instrumented, same sample and weights as 2SLS; No mayor: the same regression among municipalities without a mayoral election; Levels: YES votes on valid votes per elector in the target referendum, with province fixed effects.}\label{tab:ols}
+\tabin{s_ols}
+\end{table}
+
+% =====================================================================
+\section{Robustness}\label{sec:robust}
+% =====================================================================
+All estimates compare each concurrent municipality with the others of its province (or of the group named by the fixed effects) and average over concurrent municipalities; a province without both kinds of municipality cannot supply a comparison, so $N$ counts the municipalities used and can differ across rows. The 95\% intervals are percentiles of the bootstrap draws; no draw failed. Tables~\ref{tab:robust22} and \ref{tab:robust20} change one choice at a time: the standard errors (clustered by province), the baseline referendum, the fixed effects (none, region, province by size class), the sample (only municipalities on their regular five-year calendar, no mergers, fewer than 15,000 electors, Sardinia added), the instrument (whether the municipality voted for mayor in June 2017, which the five-year cycle alone would place in June 2022), pre-treatment covariates (log electors in April 2016, log density, altitude, log taxable income per taxpayer, share with tertiary education, shares aged 65 and over and 18 to 34, and the 2018 shares of the Five Star Movement, League, Democratic Party, Forza Italia and Brothers of Italy), which let municipalities with different characteristics follow different trends, and, for 2022, the pooled outcome without question 1 (section~\ref{sec:questions}). Without fixed effects the comparison is across the whole country and is not credible; the main text reports the range of the other specifications.
+
+Table~\ref{tab:sensitivity} asks how much the pre-existing differences of Table~\ref{tab:pretests} could matter. For each referendum in which the 2022 group held no mayoral election (municipalities with their own local election that day are left out), we estimate the same comparison and obtain placebo effects $s_Y$ and $s_N$ on YES and NO votes per elector. Subtracting them gives $\theta_C=(\rho_Y-s_Y)/(\rho_Y-s_Y+\rho_N-s_N)$ and $\theta_A=(\bar Y_1-\rho_Y+s_Y)/(\bar V_1-\rho_Y+s_Y-\rho_N+s_N)$. The worst cases use the largest absolute placebo effects on YES and on NO, with the signs that shrink and that widen the gap most. The exercise is conditional: it shows what a hidden 2022 difference as large as the largest seen in five other referendums would do, not that a larger one is impossible. The March 2026 differences matter most. Since they are themselves estimated, we recompute both them and the June 2022 effects on the same 499 bootstrap resamples: the adjusted gap is \SIsensMarW{} points elector-weighted (95\% interval \SIsensMarWci) and \SIsensMarU{} unweighted (\SIsensMarUci). Statistical robustness of the elector-weighted gap to differences of this size is therefore not established; March 2026 comes after 2022, so it is a removed-treatment period, not a pretest.
+
+\begin{table}[H]
+\caption{The 2022 gap under other specifications. $N$, municipalities used (those in provinces, or groups, with both kinds); Conc., concurrent municipalities; $\pi$, complier share, elector-weighted (points); gap in points (bootstrap standard error).}\label{tab:robust22}
+\tabin{s_robust22}
+\end{table}
+
+\begin{table}[H]
+\caption{The 2020 gap under other specifications. As in Table~\ref{tab:robust22}; the last two rows split the sample by whether the region also held a regional election that day.}\label{tab:robust20}
+\tabin{s_robust20}
+\end{table}
+
+\begin{table}[H]
+\caption{Sensitivity of the 2022 gap to pre-existing differences. YES shares and gaps in percent and points.}\label{tab:sensitivity}
+\tabin{s_sensitivity}
+\end{table}
+
+\begin{figure}[H]
+\fig{figS_robustness}
+\caption{The 2022 and 2020 gaps across specifications, with 95\% bootstrap intervals.}\label{fig:robust}
+\end{figure}
+
+% =====================================================================
+\section{Groups of municipalities and the net shortfall}\label{sec:groups}
+% =====================================================================
+Table~\ref{tab:groups} estimates the 2022 gap within groups of municipalities. Each group is compared within province (types of race within province and size class), so concurrent municipalities without a comparison municipality in the same province and group are left out; this is why the size groups add up to fewer municipalities than the main sample, and why terciles of party strength and education differ slightly. These comparisons are exploratory. The last three groups split the concurrent municipalities by how much their turnout in the mayoral election of 12 June 2022 exceeded their turnout in the European election of May 2019 (thirds: below \SIpullLow{} points, between, and above \SIpullHigh{} points; \SIpullN{} municipalities, leaving out those that also elected their mayor in May 2019, whose European turnout that election raised). Different elections bring out different voters: where the mayoral election draws many people who skip European elections, its compliers are more often voters mobilized by local politics. Table~\ref{tab:mayeu} shows the two electorates by area. The split largely follows the North--South divide. In races with a single mayoral candidate there is less of a local contest that could sway referendum votes, but a sole candidate and local parties can still campaign, so this group weakens rather than removes the concern. Table~\ref{tab:who} relates the net-shortfall rate to municipal characteristics, all standardized, with province fixed effects, in the 735 ordinary-statute concurrent municipalities with complete data in which at least 5\% of electors voted for mayor (the threshold excludes Castelguidone, where a boycotted single list drew one voter, and Table~\ref{tab:abroad} excludes it too, so its quarters add up to 752 municipalities). Tables~\ref{tab:refusal} and \ref{tab:abroad} give the net shortfall for every episode and by the share of electors registered abroad, who are on the municipal roll but vote in referendums by post.
+
+\textbf{What the net shortfall measures.} The data contain two official totals per municipality, mayoral voters $L$ and referendum voters $V$, and no record of who refused a ballot. Their difference is a net shortfall: $L-V$ equals the people who voted only for mayor minus those who voted only in the referendum. It equals the number of mayoral voters who refused the referendum ballot only if nobody voted in the referendum alone; otherwise it is a lower bound on them. Differences between the two electorates push the other way: citizens of other EU countries may vote for mayor but not in the referendum, and Italians registered abroad who return to vote for mayor cannot take a referendum ballot at home. The shortfall is negative in \SInegTwoTwo{} of 753 municipalities in 2022 (\SInegTwoTwoV{} voters in all) and in \SInegTwoZero{} of 606 in 2020 (\SInegTwoZeroV{}), so both flows exist. The 0.2\% of 2020 is a net figure: it is consistent with small electorate differences but cannot bound offsetting flows, and it need not carry over to 2022. Refusal, decliners and the four groups of Fig.~2B in the main text are therefore read under the assumption that referendum-only voting and electorate differences are small, which the 11.6\% shortfall where fewest electors live abroad supports but does not prove. In 2009, when some municipalities had both a municipal and a provincial runoff, local voters are the larger of the two counts, a lower bound on the people who voted in at least one local election; the municipal and provincial rows of Table~\ref{tab:refusal} overlap: each counts the municipalities with that type of runoff, whether or not they also had the other.
+
+\begin{table}[H]
+\caption{The 2022 gap in groups of municipalities (W, elector-weighted; U, unweighted). Columns as in Table~\ref{tab:questions}.}\label{tab:groups}
+\tabin{s_groups}
+\end{table}
+
+\begin{table}[H]
+\caption{Turnout in the same concurrent municipalities in the mayoral election of 12 June 2022, the European election of May 2019 and the referendums of April 2016 and June 2022 (elector-weighted, \%). Municipalities that also elected their mayor in May 2019 are left out.}\label{tab:mayeu}
+\tabin{s_mayeu}
+\end{table}
+
+\begin{figure}[H]
+\fig{figS_heterogeneity}
+\caption{The 2022 gap in groups of municipalities, with 95\% bootstrap intervals.}\label{fig:groups}
+\end{figure}
+
+\begin{table}[H]
+\caption{Where is the net shortfall larger? Regression of the 2022 net-shortfall rate on standardized characteristics, with province fixed effects; robust standard errors in parentheses. Coefficients in points per standard deviation (for the indicator, the difference in points).}\label{tab:who}
+\tabin{s_who_declines}
+\end{table}
+
+\begin{table}[H]
+\caption{The net shortfall: local-election voters minus referendum voters, ordinary-statute municipalities, referendum voters averaged over each referendum's questions. Q., quorum; Mun., municipalities; share of local-election voters with 95\% intervals from resampling municipalities; Median, median municipality (\%); Neg., municipalities where the shortfall is negative (its total in voters). The two 2009 rows by type of runoff overlap (municipalities with both appear in each).}\label{tab:refusal}
+\tabin{s_refusal}
+\end{table}
+
+\begin{table}[H]
+\caption{The net shortfall by quarter of the share of electors registered abroad (shortfall as a share of local-election voters).}\label{tab:abroad}
+\tabin{s_abroad}
+\end{table}
+
+% =====================================================================
+\section{The other quorum referendums}\label{sec:other}
+% =====================================================================
+In June 2009 and June 2025 the local elections held on referendum day were runoffs, which for mayors are held in municipalities above 15,000 inhabitants where no candidate won an absolute majority in the first round, and in smaller ones only after a tie (Legislative Decree 267/2000, arts.\ 71--72). These municipalities are selected, the comparisons are weaker than 2022, and we treat them as supporting evidence (Table~\ref{tab:other}).
+
+\begin{table}[H]
+\caption{Compliers and regular voters in the 2009 and 2025 quorum referendums. Conc., concurrent municipalities; other columns as in Table~\ref{tab:questions}.}\label{tab:other}
+\tabin{s_other}
+\end{table}
+
+% =====================================================================
+\section{Replication of Armillei and Cavallotti (2021)}\label{sec:ac}
+% =====================================================================
+Armillei and Cavallotti \cite{armillei2021} study the September 2020 referendum by comparing concurrent and other municipalities within 2020, with controls. Their regression on our data reproduces their Table~2 closely (Table~\ref{tab:ac2}). Applied to the December 2016 referendum, four years before the 2020 elections, the same regression gives a turnout difference of 1.0 point (Table~\ref{tab:acplacebo}): part of the cross-sectional comparison reflects differences that predate the 2020 elections. This placebo concerns turnout; it does not show that their whole result is spurious. Their turnout effect is reproduced in every step of Table~\ref{tab:acbridge}; their small negative effect on the YES share shrinks to about zero once each municipality is compared with itself, and the implied complier gap is then close to ours. We count 952 municipalities that voted for mayor on 20--21 September 2020; they report 962, and the Tuttitalia tally gives 955. We did not replicate their second design, a comparison across regional borders for the regional elections, because it concerns a different treatment.
+
+\begin{table}[H]
+\caption{Their Table~2 and their specification on our data. Effects of a concurrent election in points (standard errors).}\label{tab:ac2}
+\tabin{s_ac_table2}
+\end{table}
+
+\begin{table}[H]
+\caption{Placebo: their specification applied to referendums without a concurrent election.}\label{tab:acplacebo}
+\tabin{s_ac_placebo}
+\end{table}
+
+\begin{table}[H]
+\caption{From their specification to ours, step by step: (a) their specification; (b) adding the December 2016 results as controls; (c) first differences with region fixed effects; (d) first differences with province fixed effects. Gap: implied complier gap in points.}\label{tab:acbridge}
+\tabin{s_ac_bridge}
+\end{table}
+
+% =====================================================================
+\section{Would the referendums have passed?}\label{sec:h4}
+% =====================================================================
+\textbf{Where a mayor was elected} (Table~\ref{tab:bounds}) no model is needed: the 744 concurrent municipalities of the main sample report referendum votes and mayoral voters, and the decliners are the net shortfall of section~\ref{sec:groups}. Bounds count every decliner as NO and as YES \cite{manski1990}; they are conditional on reading the shortfall as refusals.
+
+\textbf{Universal concurrency} (Table~\ref{tab:universal}). For each posterior draw of the model of section~\ref{sec:bayes}, every municipality without a mayoral election receives predicted extra voters, YES and NO votes and decliners per elector, including its province effect (drawn from the estimated distribution for the 23 provinces without a concurrent municipality) and municipal noise. Predictions are increments added to each municipality's observed 2022 levels, and respect three constraints, applied in this order: (1) no increment is negative (a mayoral election brings people, it never removes them); (2) if extra YES and NO votes exceed extra voters, both are scaled down in proportion, the rest being blank or invalid; (3) if observed turnout plus extra voters and decliners exceeds 98\%, all four increments are scaled down in proportion. A constraint changes the prediction for \SIconstrBind\% of the predicted electorate (\SIconstrBindBig\% in cities of more than 30,000 electors), and moves national turnout by \SIconstrTurnout{} points and decliners by \SIconstrDecl{} points of all electors, depending on the question: the near-quorum result does not come from the constraints. Where a mayor was elected, observed decliners are used (predicted in Sicily and Friuli-Venezia Giulia, whose mayoral voters are not in the Ministry's files). Votes cast abroad are left as they were, because electors abroad cannot vote for mayor from abroad. National turnout counts every elector in Italy and abroad. The table reports posterior medians, 95\% intervals and the probability that turnout exceeds 50\% (P(quorum)), that YES wins among valid votes, and that the question passes with the decliners taking the ballot and all voting NO. Probabilities are shares of 2,000 draws: $<$0.01 and $>$0.99 mean that almost no draw, or almost every draw, crossed the threshold, not certainty; with 2,000 draws a probability of 0.04 has a simulation standard error of about 0.004 (more with autocorrelated draws), which covers the difference between Gibbs and Stan in Table~\ref{tab:bayesstan}. All of these probabilities are conditional on the model and on the scenario: they assume that municipalities without a mayoral election would have responded like comparable ones that had one, with campaigns, salience and boycott calls unchanged by nationwide concurrency. The checks: own mayoral turnout adjusted for its election day (section~\ref{sec:bayes}); cities over 30,000 electors capped by their own last mayoral turnout net of refusals; average effects by area and size, without the model (499 bootstrap resamples); special-statute regions left as they were; the model without province effects; and April 2016 turnout as predictor, with and without province effects (Table~\ref{tab:versions}).
+
+\textbf{Full turnout} (Table~\ref{tab:fullturnout}). If every elector had voted, those who stayed home are assumed to cast valid votes at the compliers' rate. The breakdown value is the YES share among their valid votes at which YES and NO would tie; the last column assumes they all cast valid votes. It describes an assumption under which the outcome reverses, not an estimate of how those who never vote would vote.
+
+\begin{table}[H]
+\caption{Where a mayor was elected: referendum turnout, turnout counting the decliners, and YES share of valid votes, with the decliners counted as all NO and as all YES (percent).}\label{tab:bounds}
+\tabin{s_bounds}
+\end{table}
+
+\begin{table}[H]
+\caption{Universal concurrency: national turnout and YES shares by question, main model and checks (percent; probabilities from 2,000 posterior draws, or 499 bootstrap resamples for the version without the model). Decl.: with the decliners taking the ballot.}\label{tab:universal}
+\scriptsize\input{tables/s_universal}
+\end{table}
+
+\begin{table}[H]
+\caption{Full turnout: actual turnout and YES share (Italy and abroad), electors who stayed home (millions), compliers' YES share and valid-vote rate, and the breakdown value (percent).}\label{tab:fullturnout}
+\tabin{s_fullturnout}
+\end{table}
+
+% =====================================================================
+\section{The Bayesian model}\label{sec:bayes}
+% =====================================================================
+\textbf{Data.} For each of the 744 concurrent municipalities $i$ and each question, the outcome is a vector of four effects per elector: the municipality's change since April 2016 in turnout, YES and NO votes, minus the elector-weighted mean change of the non-concurrent municipalities of its province, and the net shortfall of referendum voters per elector. For each question their elector-weighted average equals the elector-weighted turnout effect of the main estimates (Table~\ref{tab:bayesdiag}), since both describe the electors of concurrent municipalities. The province means are treated as known. Their standard error is \SIcmpSE{} points for the median concurrent municipality (at most \SIcmpSEmax{}), against a standard deviation of province effects of about 2.6 points, The error a province mean shares across its municipalities enters the estimated province effect together with true differences between provinces, which the model cannot separate; the reported intervals are conditional on the estimated province means.
+
+\textbf{Model.} With $y_i$ the vector of four effects and $x_i$ the predictors,
+\begin{equation}
+y_i = B^\top x_i + u_{p(i)} + e_i, \qquad u_p \sim N(0,\Sigma), \qquad e_i \sim N(0,\Omega_{s(i)}),
+\end{equation}
+where $x_i$ contains fifteen area-by-size cells (North, Centre and South by five classes of electors), the municipality's turnout at its own last mayoral election (first round, the last one held from 2016 up to the day before 12 June 2022, so never the concurrent election itself) and its usual referendum turnout (the mean of June 2011 and December 2016), both centred; $u_p$ are province effects for the 84 provinces with a concurrent municipality; and the noise covariance $\Omega_s$ differs by size class, because small municipalities are noisier. Priors: $\mathrm{vec}(B) \sim N(0, 10^2 I)$, $\Sigma \sim \mathrm{IW}(6, s_0^2 I)$ and $\Omega_s \sim \mathrm{IW}(6, \psi^2 I)$ with $s_0=\psi=0.05$. Partial pooling lets a province with one concurrent municipality lean on the national prediction and one with thirty on its own data \cite{gelman2007}.
+
+\textbf{Computation.} A Gibbs sampler draws the coefficients and the province effects jointly, then the covariances; four chains of 1,250 iterations, 250 discarded, one draw in two kept, give 2,000 draws. R-hat \cite{vehtari2021} is at most 1.006 for every coefficient (Table~\ref{tab:bayesdiag}). The same model written in Stan \cite{carpenter2017}, with a different algorithm, gives the same answers (Table~\ref{tab:bayesstan}), and a tighter or looser prior on the province effects changes nothing (Table~\ref{tab:bayesprior}). The predictors explain 45\% of the variation of the turnout effect across municipalities, against 39\% for the area-by-size cells alone.
+
+\textbf{The election day behind the mayoral turnout.} Of the 744 concurrent municipalities, \SIdaySeventeen{} last elected their mayor on 11 June 2017, a day with no other vote; most municipalities to be predicted did so on 26 May 2019 (\SIdayNinteen{}, with the European elections) or on 20 September 2020 (with the constitutional referendum). For comparable municipalities (same area-by-size cell and usual referendum turnout), mayoral turnout was \SIdayEU{} points higher on 26 May 2019 and \SIdayRef{} points higher on 20 September 2020 than on 11 June 2017 (\SIdaySar{} points for Sardinia's elections of 25 October 2020), so the main model may overstate the mobilizing power of mayoral elections in those municipalities. These are associations, not identified effects of the election day; check (f) subtracts them from each municipality's own mayoral turnout before fitting and predicting (Table~\ref{tab:universal}). Municipalities with no recorded mayoral turnout (special-statute regions outside Sardinia, a few merged municipalities) receive the mean of their area-by-size cell.
+
+\textbf{Why not April 2016 turnout.} April 2016 is the baseline of every effect, so a municipality with an unusually high turnout that day shows a smaller change for that reason alone: regression to the mean. Its coefficient doubles when municipalities are compared within their province, whereas the coefficient of the 2011 and December 2016 average barely moves, and with that average the province effects no longer change the forecast (Table~\ref{tab:versions}).
+
+\begin{table}[H]
+\caption{Posterior means and 95\% intervals of the coefficients, main model, question 1. Area-by-size cells give the expected effect for a municipality with average turnouts; turnouts are shares of electors.}\label{tab:bayescoef}
+\scriptsize\input{tables/s_bayes_coef}
+\end{table}
+
+\begin{table}[H]
+\caption{Convergence and fit. R-hat and bulk effective sample size (ESS) of the coefficients and of national turnout; share of the variance of the municipal turnout effect explained by the area-by-size cells and by all predictors; average turnout effect in the data and in the model (percent).}\label{tab:bayesdiag}
+\tabin{s_bayes_diag}
+\end{table}
+
+\begin{table}[H]
+\caption{Gibbs sampler against Stan, question 1 (turnout and YES shares in percent). Stan: largest R-hat 1.011, smallest bulk ESS 472, no divergent transitions.}\label{tab:bayesstan}
+\tabin{s_bayes_stan}
+\end{table}
+
+\begin{table}[H]
+\caption{Prior sensitivity: prior scale $s_0$ of the province effects, question 1 (percent).}\label{tab:bayesprior}
+\tabin{s_bayes_prior}
+\end{table}
+
+\begin{table}[H]
+\caption{Versions of the model, question 1: coefficients of own last mayoral turnout and of referendum turnout (with its 95\% interval) on the extra voters, standard deviation of the province effects (points), national turnout (percent) and probability of reaching the quorum.}\label{tab:versions}
+\scriptsize\input{tables/s_bayes_versions}
+\end{table}
+
+% =====================================================================
+\section{Concurrency in Sicily and Friuli-Venezia Giulia}\label{sec:special}
+% =====================================================================
+The Ministry's files do not cover the municipal elections of Sicily, Friuli-Venezia Giulia, Trentino-Alto Adige and Valle d'Aosta. For universal concurrency, the municipalities there that elected a mayor on 12 June 2022 come from official regional sources (\path{scripts/00b_special_statute_2022.py}): the 120 Sicilian municipalities listed in the Region's announcements of 1 April and 10 June 2022 for the elections of 12 June; and the 33 municipalities of Friuli-Venezia Giulia called to vote, 32 of which have results on the regional portal, while in Vito d'Asio the election took place but was void because too few electors voted. Valle d'Aosta held its 2022 municipal elections on 15 May, and no municipality of Trentino-Alto Adige voted on 12 June. All 153 municipalities are matched to ISTAT codes. Earlier versions inferred concurrency from a rise in referendum turnout of more than 5 points since April 2016, a rule that uses the outcome itself. Against the official lists it missed \SIsicMiss{} Sicilian municipality (\SIsicMissE{} electors) and flagged \SIvdaFP{} in Valle d'Aosta (\SIvdaFPE{} electors); where the Ministry's files give the answer, its errors are larger (Table~\ref{tab:special}).
+
+\begin{table}[H]
+\caption{Official concurrency on 12 June 2022 against the earlier turnout-jump rule (a rise of more than 5 points since April 2016), now used only as a check. Official: municipalities that elected a mayor that day (Ministry's files; regional lists for Sicily and Friuli-Venezia Giulia). False positives and negatives with their electors.}\label{tab:special}
+\tabin{s_special}
+\end{table}
+
+% =====================================================================
+\section{Reproducibility}\label{sec:repro}
+% =====================================================================
+Code, data and outputs are at \url{https://github.com/nicolaaldieri/Referendum-IV}. From \path{scripts/}, run in order: \path{00_special_statute_2020.py} and \path{00b_special_statute_2022.py} (optional, as their outputs are in the repository), \path{01_check_raw_data.R} (fingerprints of the raw files), \path{02_build_panel.R} (panel, about one minute), \path{03_descriptives.R} (balance, event study, Fig.~1), \path{04_main.R} (Table~1, Fig.~2, OLS), \path{05_robustness.R} (which reads the main rows from \path{04_main.R}, so both documents report the same bootstrap) and \path{05b_replication_ac.R} (sections~\ref{sec:robust} to \ref{sec:ac}), and \path{06_bounds_bayes.R} (sections~\ref{sec:h4} and \ref{sec:bayes}, including the Stan check; 15 to 30 minutes), and \path{07_figures.R} (Figs.~3 and 4, from the tables of the previous scripts). Random seeds are fixed (20261104; checks added on 25 November 2026 draw from their own seeds, so earlier rows keep their numbers); bootstrap intervals are percentiles of 999 draws (499 for robustness rows, 299 for groups). A rebuild from a fresh copy of the repository reproduces the numbers in every output file; figure files can differ in their metadata. The tables of this appendix are written by \path{paper/report/make_tables.R} from \path{output/tables/}. Software: R 4.5.3 with data.table 1.18.2.1, fixest 0.14.1, ggplot2 4.0.3, patchwork 1.3.2, posterior 1.6.1.9000, readxl 1.4.5 and cmdstanr 0.9.0 with CmdStan 2.38.0; Python 3 with pdftotext for the 2020 special-statute list.
+
+\textbf{Use of generative AI.} Claude Code (Anthropic; models Claude Opus 5.5 and Sonnet 5.5) was used to write and debug the analysis code, locate and check data sources, and draft and edit the report and this appendix. ChatGPT (OpenAI; 6.1-Sol, Ultra) was used for an independent review of the draft report and appendix, whose points we checked against the code before revising. All numbers come from the scripts in the repository.
+
+\bibliographystyle{pnas-new}
+\bibliography{references}
+
+\end{document}

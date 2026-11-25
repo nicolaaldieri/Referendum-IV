@@ -81,7 +81,6 @@
 #          output/tables/bayes_diagnostics.csv         convergence and in-sample checks
 #          output/tables/bayes_gibbs_vs_stan.csv       the Stan check
 #          output/tables/bayes_prior_sensitivity.csv   the prior check
-#          output/figures/fig3_outcome.pdf/.png        Figure 3
 # =====================================================================
 
 source("helpers/estimation.R")
@@ -625,55 +624,10 @@ print(ft[, .(question, `actual YES` = pc(yes_share), breakdown = pc(breakdown), 
              `YES if all voted like compliers` = pc(yes_if_all_voted_like_compliers))])
 
 # =====================================================================
-# 4. Figure 3
+# 4. Figure 4 of the paper
 # =====================================================================
-act <- nat[, .(q, turnout = V / E, yes = Y / (Y + N))]
-mv <- bayes[variant == "main"]
-labs_a <- c("Actual vote", "Every municipality elects a mayor,\ndecliners stay away",
-            "Every municipality elects a mayor,\ndecliners take the ballot")
-ta <- data.table(lab = factor(labs_a, levels = rev(labs_a)), who = c("Actual vote", "Model", "Model"),
-                 est = c(act[q == 1, turnout], mv[q == 1, turnout], mv[q == 1, turnout_dec]),
-                 lo = c(NA, mv[q == 1, turnout_lo], mv[q == 1, turnout_dec_lo]),
-                 hi = c(NA, mv[q == 1, turnout_hi], mv[q == 1, turnout_dec_hi]),
-                 p = c(NA, mv[q == 1, p_quorum], mv[q == 1, p_quorum_dec]))
-pA <- ggplot(ta, aes(y = lab)) +
-  geom_vline(xintercept = 50, colour = rule_zero, linetype = "dashed", linewidth = 0.4) +
-  geom_errorbar(aes(xmin = 100 * lo, xmax = 100 * hi), width = 0, orientation = "y", colour = col_blue,
-                linewidth = 0.6, na.rm = TRUE) +
-  geom_point(aes(x = 100 * est, colour = who, shape = who), size = 2.3) +
-  annotate("text", x = 51.5, y = 3.5, label = "quorum", size = 2.6, colour = ink_soft, hjust = 0, vjust = 0,
-           family = "sans") +
-  # probability that turnout passes 50%; the labels start just right of the
-  # quorum line, so the line never crosses them
-  # (a share of simulation draws: never printed as exactly 0 or 1)
-  geom_text(aes(x = 51.5, label = ifelse(is.na(p), "",
-                                          ifelse(p >= 0.995, "P(quorum) > 0.99",
-                                                 ifelse(p < 0.005, "P(quorum) < 0.01",
-                                                        sprintf("P(quorum) = %.2f", p))))),
-            nudge_y = 0.32, hjust = 0, size = 2.5, colour = ink_soft, family = "sans") +
-  scale_colour_manual(values = c("Actual vote" = col_orange, "Model" = col_blue), guide = "none") +
-  scale_shape_manual(values = c("Actual vote" = 18, "Model" = 16), guide = "none") +
-  scale_x_continuous(limits = c(0, 85), breaks = seq(0, 80, 20)) +
-  coord_cartesian(clip = "off") +
-  labs(title = "A. Turnout (question 1)", x = "% of all electors, Italy and abroad", y = NULL)
-yb <- merge(mv[, .(q, yes, yes_lo, yes_hi, lo_b = yes_dec_no, hi_b = yes_dec_yes)], act[, .(q, actual = yes)], by = "q")
-yb[, question := factor(q22[q], levels = rev(q22))]
-pB <- ggplot(yb, aes(y = question)) +
-  geom_vline(xintercept = 50, colour = rule_zero, linetype = "dashed", linewidth = 0.4) +
-  geom_segment(aes(x = 100 * lo_b, xend = 100 * hi_b, yend = question,
-                   colour = "If decliners had voted: all NO to all YES"), linewidth = 3.4) +
-  geom_errorbar(aes(xmin = 100 * yes_lo, xmax = 100 * yes_hi), width = 0, orientation = "y", colour = col_blue,
-                linewidth = 0.6) +
-  geom_point(aes(x = 100 * yes, shape = "Every municipality elects a mayor (95% interval)"), colour = col_blue, size = 2.3) +
-  geom_point(aes(x = 100 * actual, shape = "Actual vote"), colour = col_orange, size = 2.3) +
-  scale_colour_manual(values = c("If decliners had voted: all NO to all YES" = col_grey), name = NULL) +
-  scale_shape_manual(values = c("Every municipality elects a mayor (95% interval)" = 16, "Actual vote" = 18), name = NULL) +
-  scale_x_continuous(limits = c(35, 80), breaks = seq(40, 80, 10)) +
-  labs(title = "B. YES share by question", x = "% of valid votes", y = NULL) +
-  guides(shape = guide_legend(order = 1, override.aes = list(colour = c(col_orange, col_blue))),
-         colour = guide_legend(order = 2))
-save_fig(pA + pB + plot_layout(widths = c(1, 1.15), guides = "collect") & theme(legend.position = "bottom"),
-         "fig3_outcome", width = 7.2, height = 3.3)
+# Drawn by 07_figures.R from h4_universal_concurrency.csv and
+# h4_full_turnout.csv, so it can be redrawn without rerunning the model.
 
-cat(sprintf("\nDone in %.1f minutes: tables in output/tables/, Figure 3 in output/figures/\n",
+cat(sprintf("\nDone in %.1f minutes: tables in output/tables/ (Figure 4: run 07_figures.R)\n",
             as.numeric(difftime(Sys.time(), t_start, units = "mins"))))

@@ -7,16 +7,16 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 23 Nov 2026):** Stages 1 to 4 done and revised on 23 Nov
-> after an independent review (see [Results so far](#results-so-far) and
-> [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md), Step 10): every estimate now
-> describes the electors of the concurrent municipalities, concurrency in Sicily
-> and Friuli-Venezia Giulia comes from official lists, and several claims are
-> worded more carefully. Stage 5: the plan of the report is in
-> [`paper/outline.md`](paper/outline.md) (updated: **use its numbers, not those of
-> the briefing slides of 19 Nov**). Next: each of us drafts their part; Nicola
-> joins and formats the report, Georgina proofreads; then the final slides. TA
-> meeting on 24 Nov, 10:00.
+> **Status (last updated 25 Nov 2026):** the **final report is published**:
+> [`paper/report/main.pdf`](paper/report/main.pdf) (6 pages, 2,975 counted words)
+> and its SI Appendix [`paper/report/supplement.pdf`](paper/report/supplement.pdf).
+> It merges the group's section drafts ([`collaborators/`](collaborators/)) and the
+> TA's comments of 24 Nov: a broader opening on falling turnout, an explicit table
+> of assumptions, OLS next to the IV estimate, the question of whether different
+> elections bring out different voters, the question about mayors (Q1) checked,
+> clearer figures, and the Bayesian scenario presented as an implication, not a
+> main result ([`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md), Step 12). Next:
+> Georgina proofreads; the final 12-minute slides; submission on 29 Nov.
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -76,11 +76,12 @@ member speaks), in speaking order.
 | 5 | Limitations | Tommaso Maria Bertolusso |
 | 6 | Discussion and conclusion | Francesco Litterio |
 
-**How the report comes together.** Each of us drafts their part from
-[`paper/outline.md`](paper/outline.md). Nicola joins the parts into the final report,
-writes the abstract and the "Data, code and use of AI" statement, and formats it;
-Georgina then proofreads the whole report. Once the report is complete, we prepare
-the final presentation slides.
+**How the report came together.** Each of us drafted their part from
+[`paper/outline.md`](paper/outline.md); the drafts are in
+[`collaborators/`](collaborators/), with a note on how each was used. Nicola joined
+the parts into the final report ([`paper/report/`](paper/report/)), wrote the
+abstract and the "Data, code and use of AI" statement, and formatted it; Georgina
+proofreads the whole report. Next we prepare the final presentation slides.
 
 Every member must be able to answer questions on any part (course
 rule), so the split sets who *leads* a part, not who *knows* it.
@@ -125,6 +126,7 @@ station on referendum day:
 | Paper (17 Nov) | Title kept; official PNAS template; sections: Abstract, Keywords, Introduction (with institutional background and policy relevance), Literature review, Data, Methodology, Results, Discussion, Validity, Limitations, Conclusion, References |
 | Paper format (18 Nov) | PNAS research-report template from Overleaf (2025), set to look like the course's PNAS-format reports of past years (orange title and headings, Helvetica, two equal columns from page 1, no logo; see the outline); no Significance box; no "Introduction" heading, as PNAS asks; slides in a later step |
 | Data access (18 Nov) | `data/raw/MANIFEST.csv` lists every raw file with its official source and a SHA-256 fingerprint; `scripts/01_check_raw_data.R` confirms the files are unchanged |
+| After the TA meeting (24–25 Nov) | Introduction opens with the general puzzle (falling turnout; does it change outcomes?) before Italy; a table states each identifying assumption, its checks and what remains open; OLS reported next to 2SLS; compliers depend on the election that mobilizes them (2009 provincial runoffs; mayoral against European turnout); Q1, on the Severino law, which concerns mayors, checked question by question; covariate-adjusted row; Figure 1 redrawn as two plain lines per panel (the formal event study moved to the SI); the Bayesian scenario kept as one figure with little text, as an implication of the main result. Tables made of words count toward the 3,000 words |
 
 **How each piece is estimated.**
 
@@ -190,33 +192,37 @@ station on referendum day:
 | Statistical conclusion | Spatial correlation; five related questions; ratios of estimates; detectable pre-existing differences | Bootstrap over municipalities and over provinces; one primary summary, all questions reported; conditional sensitivity analysis |
 | Internal | Electoral cycle not random; mayoral campaigns may sway regular voters; runoff towns are selected | First differences; pretests; removed treatment; predicted-cycle instrument; single-candidate races; no-quorum contrast |
 | Construct | Compliers are passive abstainers only; refusal is a net shortfall between two electorates; blank ballots are not only indifference; "deliberate" is not provably "strategic" | Stated explicitly; negative shortfalls reported; bounds conditional on the reading of the shortfall |
-| External | Concurrent municipalities are smaller and more southern; one country; the national scenario assumes unchanged behaviour | Estimates describe their electors; shortfall replicated in 2009 and 2025; checks on large cities and on the election day of the predictor |
+| External | Concurrent municipalities are larger and more southern; compliers of a mayoral election may differ from those of other elections; one country; the national scenario assumes unchanged behaviour | Estimates describe their electors; 2009 provincial runoffs and mayoral against European turnout; shortfall replicated in 2009 and 2025; checks on large cities and on the election day of the predictor |
 
-**Paper structure** (3,000 words at most): abstract 190; introduction 400;
-literature review 220; data 270; methodology 470; results 640; discussion 230;
-validity 250; limitations 105; conclusion 80; data, code and AI statement 65. Three
-figures (event study; ballot refusal; would the referendums have passed) and one
-table (main estimates). Everything else goes in the supplement. Section by
-section, with the numbers to use and where they come from:
-[`paper/outline.md`](paper/outline.md).
+**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,975
+counted words including Table 2): four figures (the comparison at a glance; the
+shortfall and the four groups of electors; compliers against regular voters in
+every referendum; the model-based scenario) and two tables (main estimates with
+OLS; identifying assumptions). Everything else is in the SI Appendix. The plan it
+was written from is [`paper/outline.md`](paper/outline.md).
 
 ## Results so far
 
-From Stages 2 to 4 (`scripts/03_descriptives.R` to `06_bounds_bayes.R`), on the
-main sample of 6,496 municipalities, as revised on 23 Nov 2026 after an
-independent review (see [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md), Step 10).
+From `scripts/03_descriptives.R` to `07_figures.R`, on the main sample of 6,496
+municipalities, as revised on 23 Nov 2026 after an independent review and
+extended on 25 Nov after the TA meeting (see
+[`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md), Steps 10 to 12).
 Every estimate now describes the electors (or, unweighted, the municipalities)
 of the concurrent municipalities: each one is compared with the other
 municipalities of its province, and the comparisons are averaged over the
 concurrent municipalities.
 
 **1. A mayoral election on referendum day raises turnout sharply (H1).**
-Outside June 2022 the differences between concurrent and other municipalities are
-small: before 2022 at most 0.3 points in turnout and 1.2 in the YES share
-(elector-weighted; 0.5 unweighted); after 2022 up to 1.4 and 2.5. Several joint
-tests reject equality, most clearly for the elector-weighted YES share.
+In the six referendums without mayoral elections, concurrent municipalities and
+the other municipalities of the same provinces voted alike; on 12 June 2022
+turnout was 51% against 15%, and the YES share 61% against 70% (Figure 1).
+Within province, the differences before 2022 are at most 0.3 points in turnout
+and 1.2 in the YES share (elector-weighted; 0.5 unweighted); after 2022 up to 1.4
+and 2.5. The joint tests reject equality for the YES share (most clearly
+elector-weighted, p = 0.001), not for turnout. The formal event study is in the
+SI Appendix (`figS_event_study_2022`).
 
-![Figure 1: event study](output/figures/fig1_event_study.png)
+![Figure 1: the comparison at a glance](output/figures/fig1_comparison.png)
 
 **2. Under a quorum, compliers' valid ballots are less favourable to YES than
 regular voters'; without a quorum there is no robust difference (H3).** Bootstrap
@@ -238,6 +244,16 @@ our headline; "unweighted" counts every concurrent municipality the same. The
 2022 gap minus the 2020 gap is −21.1 points weighted (s.e. 3.9) and −11.0
 unweighted (s.e. 1.6). The two years differ in more than the quorum, so this
 contrast is suggestive, not a causal effect of the quorum.
+
+**OLS against 2SLS** (`ols_vs_iv.csv`). The same regression without the
+instrument gives 60.1% YES per extra valid vote weighted (65.2% unweighted),
+above the 2SLS 56.4% (60.8%). Among municipalities without a mayoral election,
+where turnout changes for other reasons, extra valid votes went entirely to YES
+(slope 1.03 weighted, 0.97 unweighted): under a quorum, turnout seems to move
+with the mobilization of the proposals' supporters, so OLS mixes who votes with
+how they vote. In 2020 OLS and 2SLS are close (77.0 against 77.6 weighted).
+
+![Figure 3: compliers against regular voters](output/figures/fig3_compliers_regular.png)
 
 **3. Under a quorum, referendum voters fall about one in seven short of
 local-election voters; without a quorum almost not at all (H2).** These come from
@@ -266,17 +282,21 @@ observed.
 | Check | Gap, weighted | Gap, unweighted |
 |---|---|---|
 | Main estimate | −14.0 (1.8) | −10.7 (0.9) |
-| Ten other specifications: range | −10.2 to −15.4 | −9.1 to −19.1 |
+| Twelve other specifications: range | −10.2 to −15.4 | −9.1 to −11.9 (−19.1 without fixed effects) |
+| Pre-treatment covariates (size, density, altitude, income, education, age, 2018 party votes) | −10.8 (1.2) | −10.2 (0.7) |
+| Questions 2 to 5 only (without Q1, the Severino law, which concerns mayors) | −15.1 (1.6) | −11.9 (0.9) |
 | Subtracting the differences of each earlier referendum (2011, Dec 2016, 2020) | −10.4 to −20.5 | −8.7 to −14.1 |
-| Subtracting the differences of March 2026 | −1.7 | −8.3 |
+| Subtracting the differences of March 2026 (joint bootstrap 95% interval) | −1.7 [−10.5, 9.3] | −8.3 [−11.4, −5.4] |
 | Worst combination of differences | −0.8 | −6.3 |
 | Seventeen groups of municipalities: range | −4.2 to −20.2 | −6.2 to −12.7 |
 | Towns with a single mayoral candidate | −6.0 (2.6) | −6.3 (2.3) |
 
 The other specifications change the baseline referendum, the fixed effects, the
-clustering, the sample (regular calendar only, no mergers, small towns, Sardinia
-added) and the instrument (the electoral calendar alone); −19.1 (unweighted) is
-the comparison without fixed effects, which is not credible. The sensitivity rows
+sample (regular calendar only, no mergers, small towns, Sardinia added), the
+instrument (the electoral calendar alone), add covariates, or leave out Q1; the
+comparison without fixed effects is not credible. Q1 is the question about mayors:
+its complier share and its shortfall (14.8%) are the same as the other questions',
+and leaving it out widens the gap. The sensitivity rows
 are conditional: they show what differences of the size seen in other
 referendums would do, not that larger ones are impossible. **The elector-weighted
 gap is the less robust of the two**: the differences seen in March 2026 nearly
@@ -293,6 +313,15 @@ remove it, while the unweighted gap stays clearly negative.
 A runoff happens only where no candidate won an absolute majority in the first
 round, so these municipalities are selected and the comparisons are weaker than
 2022. They are supporting evidence.
+
+**5b. Different elections, different compliers.** In 2009, provincial runoffs, a
+different election, also brought out compliers less favourable to YES (−12.1).
+In the 2022 concurrent municipalities, mayoral turnout exceeded turnout in the
+2019 European election by 20 points in the South and fell 9 points short in the
+North (`mayoral_vs_european_turnout.csv`). Where the mayoral election out-draws
+the European one most, it brings out more compliers (52 against 27 points) who
+vote like regular voters (gap +0.5, s.e. 4.6); where it out-draws it least, the
+gap is −20.9 (2.5). Descriptive: it mirrors the North–South split.
 
 **6. In 2020, without a quorum, there is no robust gap.** Across the
 specifications with fixed effects and the two weightings the 2020 gap ranges
@@ -344,7 +373,7 @@ elector, abroad included; YES shares are of valid votes.
 | **A mayoral election everywhere**, decliners stay away (model, medians) | 49.3% | 51.5% | 53.1% | 68.7% | 66.1% | 66.7% |
 | … decliners take the ballot, all vote NO | 57.7% | 42.9% | 44.2% | 57.1% | 54.8% | 55.4% |
 
-![Figure 3: would the referendums have passed](output/figures/fig3_outcome.png)
+![Figure 4: would the referendums have passed (model-based scenario)](output/figures/fig4_outcome.png)
 
 - **Where a mayor was elected** no model is needed, but the bounds read the
   shortfall as refusals: turnout there was 51.2%, and YES won all five questions.
@@ -538,7 +567,9 @@ final project/
 ├── output/                   figures and tables produced by scripts/
 ├── docs/                     PROJECT_LOG.md: what we did at each step, and why
 ├── paper/                    abstract (abstract.tex/.pdf); outline.md, the plan of the report
-├── presentation/             briefing_slides.pdf: the whole project, slides of the 19 Nov meeting
+│   └── report/               the final report and SI Appendix (PDF and LaTeX sources)
+├── collaborators/            the group's section drafts of 24 Nov, and how each was used
+├── presentation/             2026-11-19_briefing/briefing_slides.pdf: the whole project, slides of the 19 Nov meeting
 └── preliminary analysis/     frozen proposal-stage package (see its own README)
 ```
 
@@ -556,11 +587,12 @@ improve its code in `scripts/`.
 | `helpers/estimation.R` | 2 | The estimation tools shared by scripts 03 to 06, explained in plain words | done |
 | `helpers/plot_style.R` | 2 | One look for every figure | done |
 | `checks/check_against_preliminary.R` | 2 | Confirms the new code returns the preliminary estimates on the same municipalities | done |
-| `03_descriptives.R` | 2 | Referendums at a glance, balance, event study (Figure 1) | done |
-| `04_main.R` | 2 | Complier estimates (Table 1), quorum contrast, ballot refusal and the four groups (Figure 2) | done |
-| `05_robustness.R` | 3 | Other specifications, sensitivity to pre-existing differences, groups of municipalities, who declines, 2009 and 2025 | done |
+| `03_descriptives.R` | 2 | Referendums at a glance, balance and who the concurrent municipalities are, event study, Figure 1 | done (Figure 1 redrawn 25 Nov) |
+| `04_main.R` | 2 | Complier estimates (Table 1), OLS against 2SLS, quorum contrast, ballot refusal (also by question) and the four groups (Figure 2) | done (OLS added 25 Nov) |
+| `05_robustness.R` | 3 | Other specifications (with covariates; without Q1), sensitivity to pre-existing differences (with a bootstrap interval for March 2026), groups of municipalities (with mayoral against European turnout), who declines, 2009 and 2025 | done (rows added 25 Nov) |
 | `05b_replication_ac.R` | 3 | Armillei & Cavallotti (2021): replication, placebo, bridge to our estimate | done |
-| `06_bounds_bayes.R` | 4 | Would the referendums have passed: bounds where a mayor was elected, universal concurrency (Bayesian model), full turnout (Figure 3) | done |
+| `06_bounds_bayes.R` | 4 | Would the referendums have passed: bounds where a mayor was elected, universal concurrency (Bayesian model), full turnout | done |
+| `07_figures.R` | 5 | Figures 3 (compliers against regular voters in every referendum) and 4 (the scenario), drawn from the tables of 04 to 06 without rerunning them | done (25 Nov) |
 | `helpers/bayes.R` | 4 | The Bayesian model and its Gibbs sampler, explained in plain words | done |
 | `stan/effects_model.stan` | 4 | The same model in Stan, used only to check the sampler | done |
 
@@ -584,6 +616,11 @@ the last build. Read `istat` as text so leading zeros survive.
 | File | Content |
 |---|---|
 | `tables/main_estimates.csv` | Table 1: compliers and regular voters, by question and weighting |
+| `tables/ols_vs_iv.csv` | The same regression without the instrument (three OLS versions) against 2SLS |
+| `tables/shortfall_by_question_2022.csv` | The 2022 shortfall question by question |
+| `tables/fig1_lines.csv` | The numbers drawn in Figure 1 |
+| `tables/mayoral_vs_european_turnout.csv` | Mayoral (2022) against European (2019) turnout in the concurrent municipalities, by area |
+| `tables/sensitivity_march2026_interval.csv` | The gap net of the March 2026 differences, with a joint bootstrap interval |
 | `tables/quorum_contrast.csv` | The 2022 gap, the 2020 gap and their difference |
 | `tables/ballot_refusal.csv` | Ballot refusal in the four referendums |
 | `tables/decomposition.csv` | Regular voters, compliers, decliners and absent electors |
@@ -595,7 +632,7 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/robustness_2022.csv`, `robustness_2020.csv` | The gap under other specifications |
 | `tables/sensitivity_pretests.csv` | The 2022 gap if pre-existing differences were hiding in it |
 | `tables/bayes_last_mayoral_dates.csv` | The election day behind each municipality's mayoral-turnout predictor (the 744 model municipalities, the other concurrent ones, those predicted), and the day effects |
-| `tables/heterogeneity_2022.csv` | The gap in seventeen groups of municipalities |
+| `tables/heterogeneity_2022.csv` | The gap in seventeen groups of municipalities, and in thirds of mayoral against European turnout |
 | `tables/other_quorum_referendums.csv` | Complier estimates for 2009 and 2025 |
 | `tables/who_declines_2022.csv`, `ballot_refusal_by_electors_abroad.csv` | Where ballot refusal is higher; the electors-abroad check |
 | `tables/replication_ac_*.csv` | Replication of Armillei & Cavallotti (2021): their table, placebo, bridge |
@@ -604,8 +641,8 @@ the last build. Read `istat` as text so leading zeros survive.
 | `tables/h4_full_turnout.csv` | Full turnout: the breakdown value against the compliers' YES share |
 | `tables/h4_special_statute.csv` | Official special-statute concurrency on 12 June 2022 (regional lists) against the old turnout-jump rule |
 | `tables/bayes_*.csv` | The Bayesian model: coefficients (main model, and the versions without province effects, with April 2016 turnout and with the election-day adjustment), convergence and constraints, the Stan check, the prior check, the election day behind each predictor |
-| `figures/fig1_event_study`, `fig2_ballot_refusal`, `fig3_outcome` | The paper's three figures (PDF and PNG) |
-| `figures/figS_*` | Supplementary figures: 2020 event study, raw averages, compliers by question, robustness, groups |
+| `figures/fig1_comparison`, `fig2_ballot_refusal`, `fig3_compliers_regular`, `fig4_outcome` | The paper's four figures (PDF and PNG) |
+| `figures/figS_*` | Supplementary figures: who the concurrent municipalities are, 2022 and 2020 event studies, raw averages, compliers by question, robustness, groups |
 
 ## How to reproduce
 
@@ -644,10 +681,11 @@ python3 -I 00b_special_statute_2022.py  # optional: its output is already commit
 Rscript 01_check_raw_data.R             # a few seconds; every raw file unchanged?
 Rscript 02_build_panel.R                # about one minute; writes data/processed/
 Rscript 03_descriptives.R               # a few seconds; balance, event study, Figure 1
-Rscript 04_main.R                       # about two minutes; Table 1, Figure 2
-Rscript 05_robustness.R                 # about eight minutes; robustness, groups, 2009 and 2025
+Rscript 04_main.R                       # about two minutes; Table 1, OLS, Figure 2
+Rscript 05_robustness.R                 # about five minutes; robustness, groups, 2009 and 2025
 Rscript 05b_replication_ac.R            # about two minutes; replication of the closest paper
-Rscript 06_bounds_bayes.R               # 15 to 30 minutes; would the referendums have passed, Figure 3
+Rscript 06_bounds_bayes.R               # 15 to 30 minutes; would the referendums have passed
+Rscript 07_figures.R                    # seconds; Figures 3 and 4
 Rscript checks/check_against_preliminary.R   # optional check
 ```
 
@@ -655,7 +693,11 @@ Rscript checks/check_against_preliminary.R   # optional check
 
 ```sh
 cd paper && latexmk -pdf abstract.tex && latexmk -c
+cd report && Rscript make_tables.R && latexmk supplement.tex && latexmk main.tex && ./wordcount.sh
 ```
+
+The report needs the PNAS class from Overleaf in `paper/pnas-template/` (not in the
+repository; see [`paper/report/README.md`](paper/report/README.md)).
 
 No API keys are needed. If one is ever needed, put it in `.Renviron`, which is
 git-ignored, and never in code.
@@ -685,7 +727,7 @@ git-ignored, and never in code.
 | Date | Milestone |
 |---|---|
 | 10 Nov 2026 | Abstract (≤ 15 lines / 300 words) — `paper/abstract.pdf` |
-| 24 Nov 2026, 10:00 | TA appointment (one per group), with the Stage 2 results |
+| 24 Nov 2026, 10:00 | TA appointment (one per group): held; comments merged into the report on 25 Nov |
 | 29 Nov 2026 | Final report (PNAS style, ≤ 3,000 words), slides and code on Blackboard |
 | 30 Nov – 3 Dec 2026 | Presentation (max 12 minutes; every member speaks) |
 
@@ -697,7 +739,7 @@ git-ignored, and never in code.
 | 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
 | 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | done (16 Nov) |
 | 4 | Bounds, counterfactuals, Bayesian model; outline of the paper | 23–24 Nov | done (17 Nov) |
-| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | in progress: outline with checked references and data access done (18 Nov); writing split agreed (19 Nov); revisions after an independent review (23 Nov); report, then slides |
+| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | report and SI published (25 Nov); proofreading and slides next |
 
 **To do**
 
@@ -708,7 +750,7 @@ git-ignored, and never in code.
 - [x] Stage 1: build the panel with ISTAT codes, covariates and ballot-refusal counts
 - [x] Assign presentation parts in the [Team](#team) table (15 Nov; new split for report and presentation agreed on 19 Nov)
 - [x] Book the TA meeting: 24 Nov, 10:00
-- [ ] Ask the TA: do tables, captions, references and the supplement count toward the 3,000 words; is the reframed headline fine
+- [x] TA meeting (24 Nov): comments merged into the report (25 Nov). Word count: text counts, and so does a table made of words; captions, numeric tables, references and the SI do not
 - [x] Stage 2: main estimates, event study, ballot refusal
 - [x] Stage 3: robustness; sensitivity to pre-existing differences; groups; 2009 and 2025; replication of Armillei & Cavallotti (2021)
 - [x] Decided (16 Nov): their border design for regional elections is not replicated. It is a different treatment from ours; the paper will say so
@@ -720,7 +762,10 @@ git-ignored, and never in code.
 - [x] Check the official number of municipalities that voted for mayor on 12 June 2022 in Sicily (120) and Friuli-Venezia Giulia (33); since 23 Nov their identities come from the official regional lists
 - [x] Revisions after the independent review (23 Nov): estimand aligned to the concurrent municipalities, official special-statute lists, election-day check of the predictor, net-shortfall wording, Q3 label, one bootstrap source for the main rows
 - [x] Data-access instructions: `data/raw/MANIFEST.csv` and `scripts/01_check_raw_data.R`
-- [ ] Stage 5: report (all four validity types, AI disclosure, verified references), slides, rehearsal
+- [x] Stage 5: report and SI (all four validity types, AI disclosure, verified references), published 25 Nov
+- [ ] Proofreading (Georgina)
+- [ ] Final slides (12 minutes, every member speaks), then rehearsal
+- [ ] Submit report, slides and code on Blackboard (29 Nov)
 
 ## Related literature and contribution
 
@@ -802,6 +847,10 @@ Generative AI (Claude, by Anthropic) was used for:
 - the raw-data manifest and `scripts/01_check_raw_data.R`;
 - the revisions of 23 Nov: checking an independent review of the draft against
   the code, changing the estimation and rerunning the analysis (Claude Code);
+- the slides and study guide for the TA meeting (24 Nov), and explanations of the
+  design for the group (Claude Code, including Claude Sonnet 5.5);
+- the final version (25 Nov): merging the group's drafts, adding the checks the TA
+  asked for, redrawing the figures and checking new references (Claude Code);
 - this README.
 
 An independent review of the draft report and supplement was produced with
@@ -809,13 +858,14 @@ ChatGPT (OpenAI; 6.1-Sol, Ultra); every point was checked against the code befor
 we changed anything.
 
 All numbers come from our scripts, and the group checks references and factual
-claims against the original sources. The final report will include a disclosure
-statement as the guidelines require. *Add each new substantive use here.*
+claims against the original sources. The final report includes a disclosure
+statement, as the guidelines require. *Add each new substantive use here.*
 
 ## Changelog
 
 Add a line, newest first, whenever something substantive changes.
 
+- **2026-11-25** — Final report and SI Appendix published (`paper/report/`), merging the group's drafts (`collaborators/`) and the TA's comments of 24 Nov. New analyses, all added without changing any earlier number: OLS against 2SLS (`ols_vs_iv.csv`), pre-treatment covariates and the outcome without Q1 as robustness rows, a joint bootstrap interval for the gap net of the March 2026 differences (weighted −1.7 [−10.5, 9.3]), mayoral against European turnout and the gap by its thirds, the shortfall by question. Figure 1 redrawn as plain lines (event study to the SI); new Figure 3 (compliers against regular voters everywhere); the scenario is Figure 4, drawn by the new `07_figures.R`. `helpers/estimation.R` can hold covariates fixed. See `docs/PROJECT_LOG.md`, Step 12.
 - **2026-11-23** — Second review, internal inconsistencies only: every standard error of the main estimates from one bootstrap (the regression ones understated the elector-weighted uncertainty; gaps and intervals unchanged); the predictor-date table separates the 744 model municipalities from the other concurrent ones; overlapping 2009 rows relabelled; probabilities never printed as 0 or 1; net-shortfall wording in the outline. See `docs/PROJECT_LOG.md`, Step 11.
 - **2026-11-23** — Revisions after an independent review. Estimates now describe the electors of the concurrent municipalities (comparisons reweighted within province; regular voters' votes with the same weights): 2022 gap −14.0 (1.8) weighted, −10.7 (0.9) unweighted; 2020 +7.0 and +0.3. Event study, balance and sensitivity use the same weights; the weighted gap is now the less robust one to pre-existing differences. Concurrency in Sicily and Friuli-Venezia Giulia from official regional lists (`00b_special_statute_2022.py`, new raw files and manifest rows). New check of the mayoral-turnout predictor for its election day. Ballot refusal described as a net shortfall, with negative cases reported. Robustness main rows read from `04_main.R`. Q3 relabelled "separation of functions" (panel rebuilt, only that label changed). Armillei & Cavallotti cited as Working Paper No. 164. Outline updated.
 - **2026-11-19** — Group meeting: writing and presentation split agreed (Team table); Nicola assembles and formats the report, Georgina proofreads; slides of the meeting added (`presentation/briefing_slides.pdf`); outline updated (who writes each section; the compliers' YES share written as a two-stage least squares estimate).
