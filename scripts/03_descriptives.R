@@ -26,9 +26,12 @@
 #          output/tables/event_study.csv            every coefficient
 #          output/tables/event_study_pretests.csv   joint tests of the pretests
 #          output/tables/raw_means_by_group.csv
-#          output/figures/fig1_event_study.(pdf|png)       Figure 1 of the paper
+#          output/tables/fig1_lines.csv                    the numbers drawn in Figure 1
+#          output/figures/fig1_comparison.(pdf|png)        Figure 1 of the paper
+#          output/figures/figS_event_study_2022.(pdf|png)  event study, 2022 group
 #          output/figures/figS_event_study_2020.(pdf|png)  same for the 2020 group
 #          output/figures/figS_raw_means.(pdf|png)         raw averages by group
+#          output/figures/figS_characteristics.(pdf|png)   who the concurrent municipalities are
 # =====================================================================
 
 source("helpers/estimation.R")    # load_main_sample(), get_out()
@@ -104,7 +107,7 @@ balance <- function(dd, z, vars) rbindlist(lapply(names(vars), function(v) {
   fe <- if (v %in% c("north", "south")) feols(as.formula(paste(v, "~", z)), x, vcov = "hetero") else
     feols(as.formula(paste(v, "~", z, "| prov")), x[aw > 0], weights = ~aw, vcov = "hetero")
   data.table(var = v, label = vars[v], mean_t = m1, mean_c = m0, std_diff = (m1 - m0) / sdp,
-             within = coef(fe)[z], within_se = se(fe)[z])
+             within = coef(fe)[z], within_se = se(fe)[z], sd_pooled = sdp)
 }))
 bal22 <- balance(pre, "conc22", vars22); bal20 <- balance(pre, "conc20", vars20)
 fwrite(bal22, file.path(tabs, "balance_2022.csv")); fwrite(bal20, file.path(tabs, "balance_2020.csv"))
@@ -112,6 +115,31 @@ cat("\nBalance, 2022 concurrency (past outcomes):\n")
 print(bal22[var %in% c("t11", "y11", "t16a", "y16a", "t16d", "y16d"),
             .(label, mean_t = round(mean_t, 3), mean_c = round(mean_c, 3), std_diff = round(std_diff, 2),
               within = round(within, 4), within_se = round(within_se, 4))])
+
+# ---- Figure for the supplement: who are the concurrent municipalities? ----
+# Each characteristic as a difference between concurrent and other
+# municipalities, in standard deviations (so that size, income and votes can be
+# read on one scale): across Italy (raw), and between municipalities of the
+# same province (the comparison the estimates use). The design does not need
+# the two groups to be alike in levels, only to change alike; this figure
+# shows who they are, and how much of the difference the province comparison
+# already removes. The pale band marks differences below 0.1 standard
+# deviations, a common threshold for "small".
+cf <- bal22[!var %in% c("north", "south")]
+cf <- rbind(cf[, .(label, where = "Across Italy", d = std_diff)],
+            cf[, .(label, where = "Within the same province", d = within / sd_pooled)])
+cf[, label := factor(label, levels = rev(bal22[!var %in% c("north", "south")]$label))]
+pcf <- ggplot(cf, aes(d, label, colour = where, shape = where)) +
+  annotate("rect", xmin = -0.1, xmax = 0.1, ymin = -Inf, ymax = Inf, fill = "#f1f1ef") +
+  geom_vline(xintercept = 0, colour = rule_zero, linewidth = 0.3) +
+  geom_point(size = 2.1) +
+  scale_colour_manual(values = c("Across Italy" = rule_zero, "Within the same province" = col_blue)) +
+  scale_shape_manual(values = c("Across Italy" = 15, "Within the same province" = 16)) +
+  scale_x_continuous(breaks = seq(-1, 0.5, 0.25)) +
+  labs(x = "Concurrent minus other municipalities (standard deviations)", y = NULL) +
+  theme(panel.grid.major.x = element_line(colour = rule_grid, linewidth = 0.3),
+        panel.grid.major.y = element_blank())
+save_fig(pcf, "figS_characteristics", width = 6.5, height = 4.2)
 
 # =====================================================================
 # 3. Raw averages by group, referendum by referendum
@@ -140,6 +168,49 @@ save_fig(raw_panel("turnout", "A. Referendum turnout", "Turnout (%)") +
            raw_panel("yes_share", "B. YES share of valid votes", "YES share (%)") +
            plot_layout(guides = "collect") & theme(legend.position = "bottom"),
          "figS_raw_means", height = 3.3)
+
+# ---- Figure 1: the comparison at a glance ----
+# Two lines per panel, over the seven referendums: the municipalities that
+# elected their mayor on 12 June 2022, and the other municipalities of the
+# same provinces, reweighted as in the estimates (in each province they count
+# as much as its concurrent municipalities, in electors of April 2016). In
+# each referendum, municipalities holding their own local election that day
+# (for example the 2020 group in September 2020) are left out of the
+# comparison line. If the design works, the two lines run together except in
+# June 2022. This is what the paper's estimates formalise.
+fr <- B[ref_id %in% ref_levels, .(electors = mean(electors), voters = mean(voters), yes = sum(yes), no = sum(no),
+                                  conc = max(concurrent)), by = .(key, ref_id)]
+fr <- merge(fr, attr[, .(key, prov, conc22, e16)], by = "key")
+fig1 <- rbindlist(lapply(ref_levels, function(r) {
+  x <- fr[ref_id == r & (conc22 == 1 | conc == 0)]
+  x[, aw := att_w(conc22, prov, e16)]
+  x <- x[aw > 0]
+  x[, .(turnout = sum(aw * voters / electors) / sum(aw),
+        yes_share = sum(aw * yes / electors) / sum(aw * (yes + no) / electors),
+        municipalities = .N), by = .(conc22)][, ref_id := r]
+}))
+fig1[, group := factor(conc22, levels = c(1, 0),
+                       labels = c(sprintf("Elected a mayor on 12 June 2022 (%s municipalities)", fig1[conc22 == 1 & ref_id == "2022"]$municipalities),
+                                  "Other municipalities of the same provinces"))]
+fig1[, ref := factor(ref_id, levels = ref_levels, labels = two_line[ref_levels])]
+fwrite(fig1[, .(ref_id, group, turnout, yes_share, municipalities)], file.path(tabs, "fig1_lines.csv"))
+t22 <- match("2022", ref_levels)
+f1_panel <- function(v, title, ylim) {
+  lab <- fig1[ref_id == "2022"]
+  ggplot(fig1, aes(ref, 100 * get(v), colour = group, shape = group, group = group)) +
+    annotate("rect", xmin = t22 - 0.45, xmax = t22 + 0.45, ymin = -Inf, ymax = Inf, fill = "#f1f1ef") +
+    geom_line(linewidth = 0.6) + geom_point(size = 2.2) +
+    geom_text(data = lab, aes(label = sprintf("%.0f%%", 100 * get(v))), colour = ink, size = 2.8,
+              nudge_x = 0.42, hjust = 0, show.legend = FALSE) +
+    scale_colour_manual(values = c(col_orange, col_blue)) + scale_shape_manual(values = c(17, 16)) +
+    scale_y_continuous(limits = ylim) +
+    labs(x = NULL, y = NULL, title = title)
+}
+save_fig(f1_panel("turnout", "A. Referendum turnout (%)", c(0, 80)) +
+           f1_panel("yes_share", "B. YES share of valid votes (%)", c(30, 100)) +
+           plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.direction = "vertical"),
+         "fig1_comparison", height = 3.2)
+cat("\nFigure 1 lines (June 2022):\n"); print(fig1[ref_id == "2022"])
 
 # =====================================================================
 # 4. Event study: pretests and removed treatment
@@ -225,6 +296,6 @@ es_figure <- function(grp, treat, base_label, name) {
     labs(x = NULL, y = sprintf("Difference from %s (percentage points)", base_label))
   save_fig(p, name, height = 3.2)
 }
-es_figure("conc22", "2022", "April 2016", "fig1_event_study")
+es_figure("conc22", "2022", "April 2016", "figS_event_study_2022")
 es_figure("conc20", "2020", "December 2016", "figS_event_study_2020")
 cat("\nDone: tables in output/tables/, figures in output/figures/\n")
