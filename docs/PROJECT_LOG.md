@@ -490,7 +490,7 @@ changed, point by point:
 - **The Bayesian scenario, in proportion.** It keeps one figure (Figure 4) and
   about 90 words, presented as an implication of the main result under further
   assumptions, not a separate test.
-- **Word count.** 2,975 words at the time (2,983 after Step 13), counting the abstract, every section and the
+- **Word count.** 2,975 words at the time (2,983 after Step 13, 2,998 after Step 14), counting the abstract, every section and the
   words in Table 2 (a table made of words should count); captions, numeric
   tables, references and the SI do not.
 
@@ -546,6 +546,32 @@ estimate changed.
   paragraph that discusses it; Table 1 runs across the top of page 2; captions
   start at the left margin. The column-width figures are drawn by
   `07_figures.R` (`fig*_col`). 5 pages, 2,983 counted words.
+
+## Step 14. The group's comments on the final report (26 November)
+
+The group read the merged report; we adopted these changes and left the rest
+as it was. No estimate changed.
+
+- **Percentage points.** Written out at first use in the abstract and in the
+  main text; "points" afterwards.
+- **OLS.** The Methods introduce it as a descriptive benchmark, not a causal
+  estimate.
+- **Monotonicity.** Internal validity now discusses it: it cannot be tested
+  for individuals, but in 2020 almost no mayoral voter skipped the referendum,
+  under a quorum refusing the ballot counts like staying home (so those who
+  refused would likely have abstained anyway), and the shortfall was the same
+  on every question.
+- **Why Italy.** The abstract and the third paragraph of the introduction say
+  why Italy is the test case (quorums often void referendums; official results
+  for every municipality; a calendar set years in advance) before the findings;
+  the "one country" caveat stays in External validity.
+- **Cuts to stay within 3,000 words.** The approval-quorum aside in the
+  Discussion, a sentence of the "Different elections" results that External
+  validity repeats, and a redundant clause on the shortfall across questions.
+  5 pages, 2,998 counted words.
+- **Not changed.** Sample sizes stay explained in the SI (section S1); "(iv)"
+  in Table 2 is the fourth assumption, not an abbreviation of instrumental
+  variables; the US Senate comparison in the Discussion stays as written.
 
 ---
 
