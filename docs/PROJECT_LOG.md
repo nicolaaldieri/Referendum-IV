@@ -490,7 +490,7 @@ changed, point by point:
 - **The Bayesian scenario, in proportion.** It keeps one figure (Figure 4) and
   about 90 words, presented as an implication of the main result under further
   assumptions, not a separate test.
-- **Word count.** 2,975 words at the time (2,983 after Step 13, 2,998 after Step 14), counting the abstract, every section and the
+- **Word count.** 2,975 words at the time (2,983 after Step 13, 2,998 after Step 14, 2,989 after Step 15), counting the abstract, every section and the
   words in Table 2 (a table made of words should count); captions, numeric
   tables, references and the SI do not.
 
@@ -572,6 +572,22 @@ as it was. No estimate changed.
 - **Not changed.** Sample sizes stay explained in the SI (section S1); "(iv)"
   in Table 2 is the fourth assumption, not an abbreviation of instrumental
   variables; the US Senate comparison in the Discussion stays as written.
+
+## Step 15. Proofreading (27 November)
+
+Georgina Smiles proofread the report line by line
+(`collaborators/Proofreading_Smiles.pdf`). We adopted the edits that clarify
+the text at no cost in words: punctuation; "ones" made explicit as
+municipalities; "tracked" for "ran with"; the Severino clause without a double
+"on"; the monotonicity definition in parentheses; "gains" for "buys"; "Voters a
+local election brought out"; and shorter phrasings (fixed characteristics of
+municipalities, the rest remain unobserved, no sentence-initial "And"). We kept
+the text where an edit would change its meaning (compliers are brought out by
+the mayoral election, not the referendum; 2020 differed in the pandemic; the
+quorum contrast "almost only when"), rename defined terms ("concurrent
+municipalities", "regular voters", "baseline"), break the present-tense
+convention for what the paper does, or add words. The US Senate sentence stays
+as written. No estimate changed. 5 pages, 2,989 counted words.
 
 ---
 
