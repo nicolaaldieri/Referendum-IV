@@ -7,8 +7,8 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 28 Nov 2026):** the **final report**
-> [`paper/report/main.pdf`](paper/report/main.pdf) (5 pages, 2,811 counted words;
+> **Status (last updated 29 Nov 2026):** the **final report**
+> [`paper/report/main.pdf`](paper/report/main.pdf) (5 pages, 2,940 counted words;
 > the abstract does not count) and its SI Appendix
 > [`paper/report/supplement.pdf`](paper/report/supplement.pdf) are proofread, and
 > the **final presentation** is ready:
@@ -196,7 +196,7 @@ station on referendum day:
 | Construct | Compliers are passive abstainers only; refusal is a net shortfall between two electorates; blank ballots are not only indifference; "deliberate" is not provably "strategic" | Stated explicitly; negative shortfalls reported; bounds conditional on the reading of the shortfall |
 | External | Concurrent municipalities are larger and more southern; compliers of a mayoral election may differ from those of other elections; one country; the national scenario assumes unchanged behaviour | Estimates describe their electors; 2009 provincial runoffs and mayoral against European turnout; shortfall replicated in 2009 and 2025; checks on large cities and on the election day of the predictor |
 
-**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,811
+**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,940
 counted words including Table 2; the abstract does not count): four figures (the comparison at a glance; the
 shortfall and the four groups of electors; compliers against regular voters in
 every referendum; the model-based scenario) and two tables (main estimates with
@@ -875,6 +875,8 @@ statement, as the guidelines require. *Add each new substantive use here.*
 ## Changelog
 
 Add a line, newest first, whenever something substantive changes.
+
+- **2026-11-29** — Report, last additions within the words freed by the abstract: the Bayesian model explained (inputs, partial pooling, the assumption behind the predictions, how uncertainty reaches the national scenario); validity made more explicit (first-stage strength; the exclusion and parallel-changes threats, each with the direction of its bias); a policy implication for referendum design (participation against approval quorums); "Q1 also concerned mayors". To keep 5 pages with every figure next to its text, the Inference subsection was folded into statistical conclusion validity and a few details already in the SI were cut. 5 pages, 2,940 words. No estimate changed. See `docs/PROJECT_LOG.md`, Step 16.
 
 - **2026-11-28** — Final presentation (`presentation/final/`): 20 slides for 12 minutes in the Team table's order, a 31-slide appendix linked by buttons, and a speaker guide with scripts, tough questions and the numbers to know; slide figures redrawn from `output/` with no number re-estimated. Report: a second round of Georgina's proofreading; "YES won each question" clarifies the 53.1–73.3% range. The abstract no longer counts toward the 3,000 words (instructors, 28 Nov): `wordcount.sh` leaves it out and prints the count by section. 5 pages, 2,811 words. No estimate changed. See `docs/PROJECT_LOG.md`, Step 16.
 
