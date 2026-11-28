@@ -621,6 +621,33 @@ No estimate changed.
 3,000 words. `wordcount.sh` now leaves it out (and still shows it) and prints
 the count by section and subsection. 5 pages, 2,811 counted words.
 
+**Last additions (29 November).** With the abstract out of the count, about 190
+words were free. We used them for three things the group asked for:
+- **The Bayesian model**, in Methods: what it relates (four effects per elector
+  to area and size, past mayoral and referendum turnout, and province), partial
+  pooling across provinces, the assumption behind its predictions (comparable
+  municipalities would respond alike), and how its draws carry uncertainty into
+  the national scenario.
+- **Validity**: the first stage is strong (robust $F$ of 1,729); internal
+  validity names the two threats and the direction of each bias (campaigns
+  that moved regular voters toward NO would inflate the gap; the gap is smaller,
+  −6.0, in single-candidate races; a continuing divergence like that of March
+  2026 would make part of the elector-weighted gap a trend, while the
+  unweighted gap survives every correction). "Q1 also concerned mayors": the
+  Severino law covers every elected office, but its suspension rule hits
+  mayors.
+- **A policy implication**, in the Discussion: a participation quorum counts
+  indifferent and opposed abstainers alike and can make staying home more
+  effective than voting NO; an approval quorum keeps a threshold of support
+  without that incentive, and discouraged turnout less in the experiments of
+  Aguiar-Conraria, Magalhães and Vanberg (2016; abstract checked on RePEc).
+
+To keep exactly 5 pages with each figure next to its text, the Inference
+subsection was folded into statistical conclusion validity (nothing lost), and
+details already in the SI were cut (the covariate and the without-Q1 values,
+inside the robustness range; the list of covariate sources; the panel's row
+count). 5 pages, 2,940 counted words. No estimate changed.
+
 ---
 
 ## What comes next
