@@ -34,5 +34,5 @@ Figures are read directly from `../../output/figures/`. If a script in
 ## Who wrote what
 
 Sections were drafted by the group as agreed on 19 November 2026 (see the
-Team table in the repository README); the drafts are in `../../collaborators/`,
-with a note on how each was used. Nicola joined and formatted the report.
+Team table in the repository README). Nicola joined and formatted the report,
+and Georgina proofread it.
