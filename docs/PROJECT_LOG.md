@@ -10,6 +10,12 @@ to the current state, for example before the presentation.
 - Each step records the numbers as they were at the time. Step 10 (23 November)
   revised the estimates; for current numbers use the final report
   (`paper/report/main.pdf`) and the README.
+- Some files mentioned below are no longer in the repository: the
+  proposal-stage package (`preliminary analysis/`), the report outline
+  (`paper/outline.md`), the group's section drafts (`collaborators/`) and the
+  slides of the 19 November briefing. They were removed before the repository
+  went public (Step 17) and are kept in the tag
+  [`preliminary-analysis`](https://github.com/nicolaaldieri/Referendum-IV/tree/preliminary-analysis).
 
 ---
 
@@ -648,10 +654,24 @@ details already in the SI were cut (the covariate and the without-Q1 values,
 inside the robustness range; the list of covariate sources; the panel's row
 count). 5 pages, 2,940 counted words. No estimate changed.
 
----
+## Step 17. Ready to go public (29 November)
 
-## What comes next
+Before the repository was made public we removed what would confuse a visitor,
+without deleting it: everything stays in the git history, and the tag
+`preliminary-analysis` points to the last version that still has it.
 
-| Stage | Content |
-|---|---|
-| 5 | A timed rehearsal of the final presentation; report, slides and code on Blackboard by 29 November; presentation on 30 November. |
+- **Removed from the tree:** `preliminary analysis/` (the proposal-stage
+  package, with superseded numbers and its own copy of the raw data, 144 MB) and
+  the check that compared the new code with it
+  (`scripts/checks/check_against_preliminary.R`, `check_reproduction.csv`; it
+  passed on 16 November, Step 5); `paper/outline.md` (the internal plan of the
+  report); `collaborators/` (the group's section drafts, with superseded
+  numbers); the slides of the 19 November briefing; and the group's speaker
+  guide for the final presentation (internal rehearsal material).
+- **README rewritten** for readers outside the group: what the project asks and
+  finds, where to read it, how to reproduce it, the data and their sources, the
+  team and the use of AI. The internal sections (status line, how we work,
+  roadmap, open decisions, changelog) are gone; this log keeps the history.
+
+The report, the SI Appendix, the slides, the code, the data and every output are
+unchanged.

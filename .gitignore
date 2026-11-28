@@ -99,10 +99,3 @@ env/
 .vscode/*
 !.vscode/extensions.json
 
-# ---------------------------------------------------------------------
-# Data: derived duplicates only
-# The Eligendo ZIP archives in preliminary analysis/data/raw/eligendo/ are
-# the source of truth; 01_download.R re-extracts them into extracted/
-# (86 MB of copies with legacy-encoded file names).
-# ---------------------------------------------------------------------
-preliminary analysis/data/raw/eligendo/extracted/

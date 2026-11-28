@@ -1,13 +1,11 @@
 # Final presentation
 
-The 12-minute presentation of Monday 30 November 2026 (Group 13, Class 21),
-and the group's speaker guide.
+The 12-minute presentation of Monday 30 November 2026 (Group 13, Class 21).
 
 | File | What it is |
 |---|---|
 | `slides.pdf` | The slides: 20 main slides (six parts, one per speaker, in the order of the README's Team table), then an appendix of 31 slides for questions. Each main slide has buttons to the appendix slides that answer the likely questions, and every appendix slide has a button back. |
-| `speaker_guide.pdf` | For every main slide: the message, a script of about 130 words a minute (11 minutes in all), the detail behind it, short answers and the words to keep exact. Then the design in detail, 36 tough questions with answers and who answers first, the numbers to know and a glossary. |
-| `slides.tex`, `speaker_guide.tex` | Their LaTeX sources. |
+| `slides.tex` | Its LaTeX source. |
 | `make_slide_figures.R` | Draws the figures made for the slides (`figures/`): EU and Italian turnout in European elections, the maps of concurrent municipalities, Figures 1 to 4 of the paper redrawn at slide size, and the robustness plot. |
 | `make_slide_tables.R` | Writes the slide tables (`tables/`): the main results with first stage, reduced forms, 2SLS and OLS, and the scenario under every check. |
 
@@ -26,7 +24,6 @@ also uses the SI tables of `paper/report/tables/` and figures of
 Rscript make_slide_figures.R
 Rscript make_slide_tables.R
 latexmk -pdf slides.tex
-latexmk -pdf speaker_guide.tex     # after the slides: it reads their page numbers
 ```
 
 **Sources added for the slides.** European Parliament election turnout
