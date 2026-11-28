@@ -5,12 +5,12 @@ The report and its SI Appendix, published with the final version on
 
 | File | What it is |
 |---|---|
-| `main.pdf` (from `main.tex`) | The report: 5 pages, 2,983 counted words (limit 3,000). Four figures and two tables in the main text: Table 1 (the estimates) across the top of a page, the others one column wide right after the paragraph that discusses them; figures and numeric tables come straight from `output/`; the preamble gives the 2025 PNAS template the look of the course's past PNAS-format reports |
+| `main.pdf` (from `main.tex`) | The report: 5 pages, 2,811 counted words (limit 3,000; the abstract does not count). Four figures and two tables in the main text: Table 1 (the estimates) across the top of a page, the others one column wide right after the paragraph that discusses them; figures and numeric tables come straight from `output/`; the preamble gives the 2025 PNAS template the look of the course's past PNAS-format reports |
 | `supplement.pdf` (from `supplement.tex`) | SI Appendix: sections S1–S12, Figs. S1–S7, Tables S1–S28 |
 | `references.bib` | Every reference, each checked against the publisher's record, the original document or the official page (the DOI or source is in a comment above each entry) |
 | `make_tables.R` | Writes every table in `tables/` from `../../output/tables/`, so no number in a table is typed by hand |
 | `tables/` | The tables written by `make_tables.R` (and `si_numbers.tex`, the numbers quoted in the SI text) |
-| `wordcount.sh` | Counts words: the abstract, every section with its heading, and Table 2, which is made of words; captions, numeric tables, references and the SI do not count |
+| `wordcount.sh` | Counts words: every section with its heading, and Table 2, which is made of words; the abstract (shown separately), captions, numeric tables, references and the SI do not count. Also prints the count by section and subsection |
 | `latexmkrc` | Tells LaTeX where to find the PNAS class and styles (`../pnas-template/`) |
 
 ## Building the PDFs
