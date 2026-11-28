@@ -1,0 +1,933 @@
+% =====================================================================
+%  slides.tex -- final presentation (12 minutes), Group 13, Class 21
+%  20886 Foundations of Social Sciences, Module I, Bocconi University
+%
+%  Build from presentation/final/:
+%     Rscript make_slide_figures.R     (figures/: map, EU turnout, robustness)
+%     Rscript make_slide_tables.R      (tables/: main results, scenario checks)
+%     latexmk -pdf slides.tex
+%     latexmk -pdf speaker_guide.tex   (after the slides: it reads their page numbers)
+%
+%  Every number comes from output/tables/ (through tables/ here and
+%  paper/report/tables/, written by paper/report/make_tables.R) or from the
+%  report; nothing is typed from memory. Figures of the paper are read from
+%  output/figures/.
+%
+%  Layout: the Madrid theme of the LaTeXTemplates "Beamer Presentation"
+%  template (v1.0, CC BY-NC-SA 3.0), 16:9, with the colours of the paper's
+%  figures. Main slides carry buttons to the appendix slides that answer the
+%  likely questions; every appendix slide has a button back.
+% =====================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,adjustbox,multirow}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.misc,decorations.pathreplacing}
+\DeclareUnicodeCharacter{2212}{\textminus}
+
+% ---- colours: those of the paper's figures --------------------------------
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{cgreen}{HTML}{1BAF7A}
+\definecolor{cgray}{HTML}{C9C8C0}
+\definecolor{navy}{HTML}{1C4F8F}
+\definecolor{ink}{HTML}{222222}
+\definecolor{inksoft}{HTML}{5A5955}
+\usecolortheme[named=navy]{structure}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{alerted text}{fg=corange!90!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=ink,bg=navy!6}
+\setbeamercolor{block title alerted}{fg=white,bg=corange!90!black}
+\setbeamercolor{block body alerted}{fg=ink,bg=corange!7}
+\setbeamercolor{block title example}{fg=white,bg=cgreen!75!black}
+\setbeamercolor{block body example}{fg=ink,bg=cgreen!7}
+\setbeamercolor{button}{bg=navy!12,fg=navy}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\raisebox{0.15em}{\scalebox{0.65}{$\blacksquare$}}}
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+\setlength{\leftmargini}{1.1em}
+
+% ---- helpers ---------------------------------------------------------------
+\newcommand{\hl}[1]{{\color{corange!90!black}\textbf{#1}}}
+\newcommand{\soft}[1]{{\color{inksoft}#1}}
+\newcommand{\figdir}{../../output/figures}
+\newcommand{\tabdir}{../../paper/report/tables}
+% a source line at the bottom left, above the footline
+\newcommand{\src}[1]{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south west,font=\tiny,text=inksoft,inner sep=0pt,text width=0.62\paperwidth]
+    at ([xshift=0.45cm,yshift=0.62cm]current page.south west) {#1};\end{tikzpicture}}
+% buttons at the bottom right, above the footline
+\newcommand{\buttons}[1]{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south east,inner sep=0pt,font=\scriptsize]
+    at ([xshift=-0.35cm,yshift=0.55cm]current page.south east) {#1};\end{tikzpicture}}
+\definecolor{mapcomp}{HTML}{B9C7D9}
+\definecolor{mapnone}{HTML}{E3E8EE}
+\definecolor{mapout}{HTML}{EFEEE9}
+\newcommand{\swatch}[1]{\tikz[baseline=-0.6ex]\fill[#1] (0,-0.08) rectangle (0.22,0.14);}
+\newcommand{\more}[2]{\hyperlink{#1}{\beamergotobutton{#2}}}
+\newcommand{\back}[1]{\hyperlink{#1}{\beamerreturnbutton{Back}}\,\hyperlink{appindex}{\beamergotobutton{Appendix}}}
+% an SI table scaled to the slide
+\newcommand{\sitable}[2][\textwidth]{\adjustbox{max width=#1,max totalheight=0.66\textheight,center}{\begin{minipage}{1.45\textwidth}\input{\tabdir/#2}\end{minipage}}}
+\tikzset{arr/.style={-{Stealth[length=2mm]},thick,color=inksoft},
+  box/.style={draw=navy,rounded corners=2pt,align=center,inner sep=3pt,font=\footnotesize,text width=#1},
+  box/.default=27mm}
+
+% ---- title -----------------------------------------------------------------
+\title[The Silent Majority?]{The Silent Majority?}
+\subtitle{Concurrent Elections and Abstainers' Preferences in Italian Quorum Referendums}
+\author[Group 13]{Nicola Aldieri \and Tommaso Maria Bertolusso \and Pietro De Giosa \and Francesco Litterio \and Georgina Margaret Smiles}
+\institute[Bocconi University]{Bocconi University\\[0.2em]{\small 20886 Foundations of Social Sciences, Module I \textbar\ Group 13, Class 21}}
+\date[30 November 2026]{Monday 30 November 2026}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}[plain,label=title]
+\titlepage
+\end{frame}
+
+% =====================================================================
+%  1. THE PUZZLE AND OUR CONTRIBUTION -- Georgina Smiles
+% =====================================================================
+\section{Puzzle}
+\subsection{Georgina Smiles}
+
+\begin{frame}[label=puzzle]{Turnout is falling: does it matter who stays home?}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\centering
+{\footnotesize\textbf{Turnout in European Parliament elections}}\par
+\includegraphics[width=0.95\linewidth]{figures/ep_turnout.pdf}\par
+{\tiny\soft{Source: European Parliament (final results; EU members of each year)}}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}
+\item Turnout has declined in democracies across the world \soft{(Kostelka \& Blais 2021)}.
+\item It matters if those who stay home would vote \textbf{differently} from those who vote: unequal turnout \soft{(Lijphart 1997)}.
+\item Whether it changes outcomes is disputed: US Senate nonvoters lean Democratic, yet universal turnout would have changed few results \soft{(Citrin et al.\ 2003)}.
+\item The difficulty: \hl{abstainers leave no ballot behind}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=quorum]{A quorum turns abstention into a vote}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\textbf{The rule} (Art.\ 75 of the Constitution). An abrogative referendum repeals a law only if
+\begin{enumerate}
+\item YES wins a majority of valid votes, \emph{and}
+\item a majority of \textbf{all electors} take part.
+\end{enumerate}
+\medskip
+\textbf{Opponents can win by staying home}, and are invited to: before the June 2025 referendums the Prime Minister said she would go to the polling station but not take the ballots.\par\medskip
+\textbf{The record.} Low turnout voided 18 of 53 questions in 1970--2000 and \textbf{14 of the 18} since 2009.
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{block}{12 June 2022: five questions on justice}
+Turnout \hl{20.5\%}, although YES won \hl{53.1\% to 73.3\%} of valid votes.
+\end{block}
+\medskip
+\begin{alertblock}{Our question}
+Under a quorum, who are the abstainers: \textbf{the indifferent or the opposed?}
+\end{alertblock}
+\end{column}
+\end{columns}
+\src{Sources: Costituzione, Art.\ 75; Il Post (2022, 2025); Uleri (2002); Ministry of the Interior, Eligendo.}
+\buttons{\more{a-refs}{The eight referendums}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=lit]{What we know, what is missing, what we add}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{1. Concurrent elections raise turnout}\par
+\soft{Cantoni et al.\ 2021; Armillei \& Cavallotti 2021 (we replicate it)}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{2. Marginal voters can differ}\par
+\soft{Hansford \& Gomez 2010; Fowler 2015; Bechtel et al.\ 2016; Rienks et al.\ 2025}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{3. Quorums reward abstention}\par
+\soft{Côrte-Real \& Pereira 2004; Herrera \& Mattozzi 2010; Aguiar-Conraria et al.\ 2010, 2016; Hizen 2021}
+\end{column}
+\end{columns}
+\medskip\small
+\begin{alertblock}{The gap}
+No field evidence on \textbf{how mobilized abstainers vote with and without a quorum}, with the same instrument, and no measure of how far referendum voters fall short of voters in a concurrent election.
+\end{alertblock}
+\begin{block}{Our contribution}
+\begin{enumerate}
+\item An IV design that recovers \textbf{compliers'} and \textbf{regular voters'} preferences from official municipal results.
+\item A \textbf{no-quorum benchmark} with the same instrument (September 2020).
+\item A new measure: the \textbf{net shortfall} of referendum voters relative to mayoral voters.
+\end{enumerate}
+\end{block}
+\buttons{\more{a-ac}{Replication}\,\more{a-references}{References}}
+\end{frame}
+
+% =====================================================================
+%  2. DATA -- Tommaso Maria Bertolusso
+% =====================================================================
+\section{Data}
+\subsection{Tommaso Maria Bertolusso}
+
+\begin{frame}[label=data]{Data: official results for every municipality}
+\begin{columns}[T]
+\begin{column}{0.33\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/map_2022.pdf}\par
+\tiny\raggedright
+\swatch{corange}~Mayoral election on 12 June 2022\\
+\swatch{mapcomp}~Comparison: same province\\
+\swatch{mapnone}~Province with no concurrent one\\
+\swatch{mapout}~Not in the sample
+\end{column}
+\begin{column}{0.65\textwidth}
+\small
+\begin{itemize}
+\item \textbf{Ministry of the Interior}: 8 referendums 2009--2026; every municipal election 2009--2025, with \textbf{mayoral voters}.
+\item \textbf{ISTAT, MEF}: age, education, income, boundaries; 2018--2019 party shares.
+\item \textbf{Panel}: 7,903 municipalities; national totals reproduce the Ministry's.
+\end{itemize}
+\vspace{-0.3em}
+\begin{block}{Which municipalities, for what}
+\footnotesize
+\begin{tabular}{@{}rp{0.8\linewidth}@{}}
+\textbf{6,496} & main sample: ordinary statute, all six referendums 2016--26\\
+\textbf{744} & of them elected a mayor on 12 June 2022 (604 in 2020)\\
+\textbf{6,471} & in provinces with a concurrent one: the comparison\\
+\textbf{753} & all concurrent ordinary-statute ones: the shortfall\\
+\end{tabular}
+\end{block}
+\end{column}
+\end{columns}
+\buttons{\more{a-data}{Data construction}\,\more{a-maps}{Maps 2022, 2020}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=calendar]{The natural experiment is in the electoral calendar}
+\centering
+\begin{tikzpicture}[x=1.95cm,
+  ref/.style={circle,draw=navy,fill=white,line width=0.8pt,minimum size=7pt,inner sep=0pt},
+  tag/.style={rounded corners=2pt,font=\scriptsize\bfseries,text=white,inner sep=2.5pt,text width=1.65cm,align=center}]
+\draw[navy!40,line width=1.5pt] (-0.3,0) -- (7.3,0);
+\foreach \i/\d/\k/\q/\c in {0/Jun 2009/abrogative/quorum/1{,}675 runoffs,
+                            1/Jun 2011/abrogative/quorum/no local,
+                            2/Apr 2016/abrogative/quorum/no local,
+                            3/Dec 2016/constitutional/no quorum/no local,
+                            4/Sep 2020/constitutional/no quorum/606 mayors,
+                            5/Jun 2022/abrogative/quorum/753 mayors,
+                            6/Jun 2025/abrogative/quorum/13 runoffs,
+                            7/Mar 2026/constitutional/no quorum/no local} {
+  \node[ref] at (\i,0) {};
+  \node[font=\footnotesize\bfseries,above=5pt] at (\i,0) {\d};
+  \node[font=\scriptsize,below=6pt,align=center,text width=1.9cm] at (\i,0) {\k\\\textbf{\q}\\[1pt]{\tiny\soft{\c}}};
+}
+\node[ref,fill=corange,draw=corange] at (5,0) {};
+\node[ref,fill=cblue,draw=cblue] at (4,0) {};
+\node[tag,fill=cgreen!75!black] at (0,-1.95) {replication};
+\node[tag,fill=inksoft] at (1,-1.95) {pre-period};
+\node[tag,fill=navy] at (2,-1.95) {baseline\\for 2022};
+\node[tag,fill=navy] at (3,-1.95) {baseline\\for 2020};
+\node[tag,fill=cblue] at (4,-1.95) {benchmark:\\no quorum};
+\node[tag,fill=corange] at (5,-1.95) {main\\experiment};
+\node[tag,fill=cgreen!75!black] at (6,-1.95) {replication,\\pre-period};
+\node[tag,fill=inksoft] at (7,-1.95) {after\\(removed)};
+\end{tikzpicture}
+\par\bigskip
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\small
+\textbf{Why the date is (almost) given.} Councils serve five years: the 2022 mayoral date was set by the 2017 election, or by an early dissolution, \textbf{not by the referendum}.
+\end{column}
+\begin{column}{0.48\textwidth}\small
+\textbf{What we compare.} Changes from a baseline with \textbf{no local elections anywhere}, concurrent against other municipalities of the same province.
+\end{column}
+\end{columns}
+\buttons{\more{a-refs}{The eight referendums}\,\more{a-calendar}{Calendar instrument}}
+\end{frame}
+
+% =====================================================================
+%  3. DESIGN AND RESULTS -- Nicola Aldieri
+% =====================================================================
+\section{Design and results}
+\subsection{Nicola Aldieri}
+
+\begin{frame}[label=groups]{Three groups among those a mayoral election brings to the polls}
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9,transform shape]
+\node[box=50mm] (e) at (0,0) {All electors of a municipality with a mayoral election on referendum day};
+\node[box=30mm] (c) at (-1.1,-1.8) {Came to the polling station (mayoral voters)};
+\node[box=14mm,draw=cgray] (n) at (2.3,-1.8) {Did not come};
+\node[box=15mm,minimum height=9mm,draw=cblue,line width=0.9pt] (r) at (-3.1,-3.6) {\color{cblue}\textbf{Regular voters}};
+\node[box=15mm,minimum height=9mm,draw=corange,line width=0.9pt] (k) at (-1.1,-3.6) {\color{corange!90!black}\textbf{Compliers}};
+\node[box=15mm,minimum height=9mm,draw=cgreen,line width=0.9pt] (d) at (0.9,-3.6) {\color{cgreen!70!black}\textbf{Decliners}};
+\draw[arr] (e.south) ++(-1.1,0) -- (c.north);
+\draw[arr] (e.south) ++(2.3,0) -- (n.north);
+\draw[arr] (c.south) -- (r.north); \draw[arr] (c.south) -- (k.north); \draw[arr] (c.south) -- (d.north);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.51\textwidth}
+\small
+\begin{itemize}
+\item {\color{cblue}\textbf{Regular voters}} vote in the referendum anyway \soft{(IV: always-takers)}.
+\item {\color{corange!90!black}\textbf{Compliers}} vote in it \textbf{only because} the mayoral election brought them out \soft{(IV: compliers)}: abstainers whose ballots we can read.
+\item {\color{cgreen!70!black}\textbf{Decliners}} came but did not vote in the referendum; refused ballots do not count toward the quorum. We see them only as a \textbf{net shortfall}: mayoral minus referendum voters.
+\end{itemize}
+\medskip
+\textbf{Benchmark}: September 2020, the same instrument but \textbf{no quorum}.
+\end{column}
+\end{columns}
+\src{Refused ballots: Ministry of the Interior, Circular 62/2022.}
+\buttons{\more{a-shortfall}{What the shortfall measures}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=design]{The design, built threat by threat}
+\vspace{-0.3em}
+\[
+\Delta X_i \;=\; \alpha_{p(i)} \;+\; \rho_X\, Z_i \;+\; \varepsilon_i ,
+\qquad Z_i=1 \text{ if } i \text{ elected its mayor on referendum day}
+\]
+\vspace{-0.6em}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.40\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{Threat} & \textbf{Our answer} \\
+\midrule
+The calendar is not random: concurrent municipalities are larger, more southern & $\Delta$: change since a baseline with no local elections anywhere; removes what is permanent \\
+Regional shocks and campaigns & Province fixed effects $\alpha_p$: compare only within a province \\
+Provinces differ in concurrent electors & Comparison reweighted to each province's concurrent electorate: an effect on the treated (ATT) \\
+We want preferences, not only turnout & One regression per outcome (turnout, YES, NO, blank); their ratio gives the compliers \\
+Ratios of estimates, estimated weights & Bootstrap over municipalities (999 draws) recomputes everything \\
+Early dissolutions could time the election & Instrument from the five-year cycle alone (mayor elected June 2017) \\
+\bottomrule
+\end{tabular}
+\buttons{\more{a-weights}{Weights}\,\more{a-fe}{Why FE, no covariates}\,\more{a-fuzzy}{IV on differences}\,\more{a-inference}{Inference}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=fig1]{No mayoral election, no difference; in June 2022, a jump}
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_slide.pdf}\par
+\raggedright\small
+Six other referendums: the groups move together, a \textbf{placebo first stage} of at most 0.3 points in turnout (1.2 in YES share: small, but jointly significant).
+\buttons{\more{a-es}{Event study, pretests}\,\more{a-balance}{Who they are}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=wald]{From turnout to preferences: the IV ratio, in numbers}
+\centering
+\begin{tikzpicture}[x=0.28cm,y=1cm]
+% per 100 electors of concurrent municipalities, elector-weighted (main_estimates.csv, 2022 pooled)
+\node[anchor=east,font=\small,align=right] at (-0.5,0) {Extra referendum voters\\per 100 electors};
+\fill[corange] (0,-0.35) rectangle (16.0,0.35);
+\fill[corange!45] (16.0,-0.35) rectangle (28.4,0.35);
+\fill[cgray] (28.4,-0.35) rectangle (35.9,0.35);
+\node[font=\small\bfseries,white] at (8.0,0) {YES 16.0};
+\node[font=\small\bfseries] at (22.2,0) {NO 12.4};
+\node[font=\scriptsize] at (32.15,0) {blank 7.5};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},thick,inksoft] (0,-0.5) -- (35.9,-0.5)
+  node[midway,below=4pt,font=\small] {first stage: \textbf{35.9} compliers per 100 electors};
+\end{tikzpicture}
+\par\medskip
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Compliers' YES share of valid votes}
+\[
+\theta_C=\frac{\rho_Y}{\rho_Y+\rho_N}=\frac{16.0}{16.0+12.4}=\mathbf{56.4\%}
+\]
+\footnotesize = 2SLS of $\Delta$YES on $\Delta$valid votes, instrumented by $Z$ \soft{(Angrist, Imbens \& Rubin 1996)}.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Regular voters: what remains}
+\[
+\theta_A=\frac{\bar Y_1-\rho_Y}{\bar V_1-\rho_Y-\rho_N}=\mathbf{70.4\%}
+\]
+\footnotesize $\bar Y_1,\bar V_1$: YES and valid votes per elector where a mayor was elected \soft{(Imbens \& Rubin 1997)}.
+\end{block}
+\end{column}
+\end{columns}
+\par\smallskip
+\centering\large Gap: $\theta_C-\theta_A=$ \hl{$-$14.0 points}
+\src{June 2022, five questions pooled, elector-weighted. $\rho_X$: effect of the mayoral election on $X$ per elector.}
+\buttons{\more{a-fuzzy}{Why the ratio works}\,\more{a-monotonicity}{Monotonicity}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=main]{Compliers were less favourable to YES, only under the quorum}
+\centering\scriptsize
+\adjustbox{max width=\textwidth,max totalheight=0.62\textheight}{\input{tables/main_slide}}\par\smallskip
+\raggedright\footnotesize
+\textbf{2022}: negative on every question; mostly YES among valid ballots, but one complier in five cast a blank or invalid one. \textbf{2020}: no robust gap ($-$3.3 to +11.8 across specifications); 2022 minus 2020: $-$21.1 (s.e.\ 3.9). \textbf{OLS} also uses turnout changes with other causes.
+\src{Bootstrap standard errors (999 resamples of municipalities).}
+\buttons{\more{a-questions}{By question}\,\more{a-ols}{OLS vs IV}\,\more{a-weights}{Weighted vs unweighted}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=shortfall]{Under a quorum, referendum voters fall one in seven short of mayoral voters}
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_slide.pdf}\par
+\raggedright\small
+With a quorum, about one in seven; the same on every 2022 question; \textbf{0.2\%} without. Reading it as refusals, compliers are about 42\% of would-be abstainers.
+\buttons{\more{a-shortfall}{What it measures}\,\more{a-declines}{Who declines}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=implies]{What it implies: an illustration under further assumptions}
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_slide.pdf}\par
+\raggedright\footnotesize
+\textbf{With a mayor everywhere} (Bayesian multilevel model): median turnout \hl{49.3\%}, just below the quorum. Had the decliners taken the ballot: 57.7\%, and Q3--Q5 pass even if all vote NO. \textbf{Refusing weighs more than voting NO.}
+\buttons{\more{a-bounds}{Bounds}\,\more{a-bayes}{The model}\,\more{a-universal}{Every check}}
+\end{frame}
+
+% =====================================================================
+%  4. VALIDITY -- Pietro De Giosa
+% =====================================================================
+\section{Validity}
+\subsection{Pietro De Giosa}
+
+\begin{frame}[label=assumptions]{What identification requires, how we check it, what remains open}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.31\textwidth}p{0.35\textwidth}p{0.29\textwidth}@{}}
+\toprule
+\textbf{Assumption} & \textbf{How we check it} & \textbf{What remains open} \\
+\midrule
+\textbf{(i) Parallel changes}: without the mayoral election, both groups of a province would have changed alike & Six other referendums; other baselines; covariates; five-year cycle as instrument & Small pre-2022 differences in YES share; those of March 2026 would remove the elector-weighted gap \\
+\textbf{(ii) Exclusion}: the mayoral election changes referendum votes only by bringing electors out & Single-candidate races ($-$6.0); no gap in 2020; result without Q1, on mayors ($-$15.1) & Mayoral campaigns may still sway regular voters \\
+\textbf{(iii) Monotonicity}: nobody skips the referendum because of the mayoral election & 0.2\% shortfall in 2020; under a quorum refusing counts like staying home; same shortfall on every question & Not testable for individuals \\
+\textbf{(iv) Shortfall as refusal}: referendum-only voters and electorate differences are negligible & 0.2\% in 2020; 11.6\% where few electors live abroad & Offsetting flows cannot be excluded \\
+\bottomrule
+\end{tabular}\par\smallskip
+\footnotesize (i)--(iii) identify the compliers' YES share; (iv) is needed only to read the shortfall as refusals.
+\buttons{\more{a-exclusion}{Exclusion}\,\more{a-monotonicity}{Monotonicity}\,\more{a-sensitivity}{Pre-existing differences}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=robust]{The 2022 gap across specifications, and its weak spot}
+\centering
+\includegraphics[width=0.92\textwidth]{figures/robust_2022.pdf}\par
+\raggedright\footnotesize
+\alert{Weak spot} (B): minus the March 2026 differences, weighted $-$1.7 [$-$10.5, 9.3];\\
+unweighted $\le -$6.3.
+\buttons{\more{a-robust}{Full table}\,\more{a-sensitivity}{Sensitivity table}\,\more{a-groups}{17 groups}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=validity]{Four types of validity: where we are strong, where we are not}
+\small
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{exampleblock}{Statistical conclusion}
+6,471 municipalities: precise. Nearby municipalities are not independent: resampling provinces leaves the s.e.\ at 1.8. Ratios bootstrapped; one pooled primary outcome, every question reported.
+\end{exampleblock}
+\begin{exampleblock}{Internal}
+Within-province changes over time, timing from a five-year calendar ($-$12.9 with the calendar alone). \alert{Open}: campaigns; the March 2026 differences.
+\end{exampleblock}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{alertblock}{Construct}
+Compliers are one kind of abstainer: those who vote when it costs little extra. The shortfall is a net difference of two totals, not a count of refusals; motives unobserved; a blank ballot is not a measure of indifference.
+\end{alertblock}
+\begin{alertblock}{External}
+Electors of concurrent municipalities; compliers of \emph{mayoral} elections (European or general elections may bring out others). One country: internal validity at the cost of generality; shortfall recurs in 2009 and 2025.
+\end{alertblock}
+\end{column}
+\end{columns}
+\buttons{\more{a-pull}{Other elections}\,\more{a-other}{2009 and 2025}}
+\end{frame}
+
+% =====================================================================
+%  5. LIMITATIONS -- Tommaso Maria Bertolusso
+% =====================================================================
+\section{Limitations}
+\subsection{Tommaso Maria Bertolusso}
+
+\begin{frame}[label=limits]{Limitations}
+\begin{itemize}
+\item \textbf{The decliners' votes are never observed}: we report bounds (all NO, all YES), not a point estimate.
+\item \textbf{The shortfall is a net difference} between two official totals for slightly different electorates; individual refusals and their motives are not recorded.
+\item \textbf{Compliers are about 42\% of would-be abstainers}: those a mayoral election mobilizes. The rest are not observed.
+\item \textbf{The 2020 benchmark differs} from 2022 in subject, salience, the pandemic and regional elections: the contrast is suggestive, not the causal effect of the quorum.
+\item \textbf{The headline (elector-weighted) gap is fragile} to pre-existing differences of the size seen in March 2026; the unweighted gap is not.
+\item \textbf{The national scenario is conditional on its model}: it extrapolates to municipalities without a mayoral election.
+\end{itemize}
+\buttons{\more{a-sensitivity}{Sensitivity}\,\more{a-bounds}{Bounds}}
+\end{frame}
+
+% =====================================================================
+%  6. DISCUSSION, CONCLUSION, FURTHER RESEARCH -- Francesco Litterio
+% =====================================================================
+\section{Conclusion}
+\subsection{Francesco Litterio}
+
+\begin{frame}[label=conclusion]{Who abstains under a quorum?}
+\begin{block}{Abstainers are not of one kind}
+\begin{itemize}
+\item Those a local election brings out are \textbf{less favourable to YES} ($-$14 points) and often uncommitted (one in five blank or invalid), but their valid ballots are \textbf{mostly YES}: not a silent majority against the proposals.
+\item Others come and do not vote in the referendum, \textbf{almost only when a quorum makes abstention count} (15\% against 0.2\%), consistent with deliberate abstention.
+\end{itemize}
+\end{block}
+\medskip
+\begin{itemize}
+\item \textbf{The broader puzzle}: higher turnout would have moved the result toward NO without reversing most questions, as for US Senate elections \soft{(Citrin et al.\ 2003)}.
+\item \textbf{But under a quorum abstention has a weight of its own}: in the scenario, refusing keeps turnout below 50\%, voting NO would let three questions pass, the no-show paradox.
+\item \textbf{Design matters}: approval quorums discourage turnout less in experiments \soft{(Aguiar-Conraria et al.\ 2016)}.
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=further]{What further research should look into}
+\begin{enumerate}
+\item \textbf{Why people refuse the ballot.} Surveys and exit polls at concurrent elections: strategic abstention, protest or indifference?
+\item \textbf{Individual-level data.} Turning the net shortfall into counts of refusals, and profiling compliers with individual characteristics \soft{(Abadie 2003)}.
+\item \textbf{Other concurrent elections.} European, regional or general elections mobilize different abstainers: do they vote like mayoral compliers?
+\item \textbf{Other countries and rules.} Participation quorums exist elsewhere \soft{(Aguiar-Conraria \& Magalhães 2010)}; comparing participation and approval quorums in the field.
+\end{enumerate}
+\medskip
+\begin{block}{In one sentence}
+Low turnout hides different kinds of abstention; if the shortfall reflects refused ballots, a quorum can make refusing weigh more than voting NO.
+\end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[plain,label=thanks]
+\vfill\centering
+{\color{navy}\fontsize{26}{30}\selectfont\bfseries Thank you}\par\vspace{0.8em}
+{\large Questions?}\par\vspace{1.4em}
+{\small Code, data and the report: \url{https://github.com/nicolaaldieri/Referendum-IV}}\par\vspace{1.2em}
+\hyperlink{appindex}{\beamergotobutton{Appendix}}\,\hyperlink{a-references}{\beamergotobutton{References}}
+\vfill
+\end{frame}
+
+% =====================================================================
+%  APPENDIX
+% =====================================================================
+\appendix
+\section{Appendix}
+\subsection{}
+
+\begin{frame}[label=appindex]{Appendix}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{Design and estimation}\par\smallskip
+\hyperlink{a-weights}{\beamergotobutton{Weights and the estimand}}\\[2pt]
+\hyperlink{a-fe}{\beamergotobutton{Why province FE, no covariates}}\\[2pt]
+\hyperlink{a-fuzzy}{\beamergotobutton{Why the IV ratio works}}\\[2pt]
+\hyperlink{a-inference}{\beamergotobutton{Inference and instrument strength}}\\[2pt]
+\hyperlink{a-ols}{\beamergotobutton{OLS against IV}}\\[2pt]
+\hyperlink{a-monotonicity}{\beamergotobutton{Monotonicity}}\\[2pt]
+\hyperlink{a-exclusion}{\beamergotobutton{Exclusion}}\\[2pt]
+\hyperlink{a-calendar}{\beamergotobutton{Calendar instrument}}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{Identification checks and results}\par\smallskip
+\hyperlink{a-balance}{\beamergotobutton{Who the concurrent are}}\\[2pt]
+\hyperlink{a-es}{\beamergotobutton{Event study}}\\[2pt]
+\hyperlink{a-pretests}{\beamergotobutton{Pretests}}\\[2pt]
+\hyperlink{a-sensitivity}{\beamergotobutton{Pre-existing differences}}\\[2pt]
+\hyperlink{a-robust}{\beamergotobutton{Robustness, 2022}}\\[2pt]
+\hyperlink{a-robust20}{\beamergotobutton{Robustness, 2020}}\\[2pt]
+\hyperlink{a-questions}{\beamergotobutton{Question by question}}\\[2pt]
+\hyperlink{a-groups}{\beamergotobutton{17 groups}}\\[2pt]
+\hyperlink{a-pull}{\beamergotobutton{Mayoral vs European turnout}}\\[2pt]
+\hyperlink{a-other}{\beamergotobutton{2009 and 2025}}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{Shortfall, implications, data}\par\smallskip
+\hyperlink{a-shortfall}{\beamergotobutton{What the shortfall measures}}\\[2pt]
+\hyperlink{a-declines}{\beamergotobutton{Who declines}}\\[2pt]
+\hyperlink{a-bounds}{\beamergotobutton{Bounds}}\\[2pt]
+\hyperlink{a-bayes}{\beamergotobutton{The Bayesian model}}\\[2pt]
+\hyperlink{a-universal}{\beamergotobutton{The scenario, every check}}\\[2pt]
+\hyperlink{a-full}{\beamergotobutton{Full turnout}}\\[2pt]
+\hyperlink{a-ac}{\beamergotobutton{Armillei \& Cavallotti}}\\[2pt]
+\hyperlink{a-refs}{\beamergotobutton{The eight referendums}}\\[2pt]
+\hyperlink{a-data}{\beamergotobutton{Data construction}}\\[2pt]
+\hyperlink{a-maps}{\beamergotobutton{Maps 2022, 2020}}\\[2pt]
+\hyperlink{a-references}{\beamergotobutton{References}}
+\end{column}
+\end{columns}
+\buttons{\hyperlink{thanks}{\beamerreturnbutton{End of talk}}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-weights]{Weights and the estimand: the effect on the concurrent electorate}
+\small
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\textbf{Weights.} In province $p$, with base weights $w_i$ (electors in the referendum, or 1):
+\[
+\tilde w_i = \begin{cases} w_i & \text{concurrent} \\ w_i\, W_{1p}/W_{0p} & \text{other} \end{cases}
+\]
+$W_{1p}, W_{0p}$: total base weight of concurrent and other municipalities in $p$. Each province's comparison group then counts as much as its concurrent electorate, so $\rho_X$ is an \textbf{average effect on the treated}, not a variance-weighted mix of provinces.\par\medskip
+Provinces without both kinds cannot enter (6,471 of 6,496 municipalities used).
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{Why elector-weighted is the headline}
+The quorum counts \textbf{electors}, not municipalities. Unweighted estimates (every municipality counts the same) are reported throughout.
+\end{block}
+\begin{alertblock}{Why the two differ}
+Large municipalities weigh more when weighted. Their compliers are a smaller share and less favourable to YES: gap $-$14.0 weighted, $-$10.7 unweighted. The weighted gap is also the more fragile one.
+\end{alertblock}
+\end{column}
+\end{columns}
+\buttons{\back{design}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-fe]{Why province fixed effects, and no covariates in the main specification}
+\small
+\begin{itemize}
+\item \textbf{First differences already remove levels}: anything permanent about a municipality (size, region, education, political leaning) drops out of $\Delta X_i$.
+\item \textbf{Province effects remove common shocks}: provincial and regional campaigns, regional elections in 2020, local media. Without them the comparison is across the whole country and not credible ($-$19.1 unweighted).
+\item \textbf{Covariates would only matter if they changed trends.} Adding pre-treatment covariates (log electors, density, altitude, income, education, age shares, 2018 party shares), which let such municipalities follow different trends, gives \textbf{$-$10.8} (s.e.\ 1.2) weighted, $-$10.2 unweighted.
+\item \textbf{One pre-set specification}, the same for every outcome, avoids searching over controls; every alternative is reported.
+\end{itemize}
+\buttons{\more{a-balance}{Who they are}\,\back{design}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-fuzzy]{Why the IV ratio identifies the compliers' YES share}
+\small
+\begin{columns}[T]
+\begin{column}{0.57\textwidth}\footnotesize
+Elector $j$: potential turnout $D_j(z)$, ballot $S_j\in\{\text{YES},\text{NO},\text{blank}\}$.
+\begin{enumerate}
+\item \textbf{Sharp instrument}: $Z=0$ for everyone at baseline (no local elections in April 2016); $Z=1$ only for concurrent municipalities in 2022. Each $\rho_X$ is an ordinary difference-in-differences: the effect of the mayoral election on $X$ for the treated.
+\item \textbf{Exclusion} ($S_j$ does not depend on $z$) and \textbf{monotonicity} ($D_j(1)\ge D_j(0)$), with $C$ = compliers:
+\end{enumerate}
+\vspace{-0.4em}
+\[\rho_Y=\Pr(C)\Pr(\text{YES}\mid C),\quad\ \rho_Y+\rho_N=\Pr(C)\Pr(\text{valid}\mid C)\]
+\[\Rightarrow\quad \theta_C=\frac{\rho_Y}{\rho_Y+\rho_N}=\Pr(\text{YES}\mid C,\ \text{valid})\]
+\end{column}
+\begin{column}{0.40\textwidth}
+\scriptsize
+\begin{block}{The fuzzy-DiD caveat}
+A ``Wald-DiD'' can be a weighted difference of effects when the comparison group's treatment also changes \soft{(de Chaisemartin \& D'Haultfœuille 2018)}. We do not estimate an effect of voting: we take the ratio of two effects of a \textbf{sharp} instrument, each identified by parallel changes in a reduced-form outcome.
+\end{block}
+\begin{block}{One date, one cohort}
+One treated date and one baseline: no comparisons between earlier- and later-treated units.
+\end{block}
+\end{column}
+\end{columns}
+\buttons{\back{wald}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-inference]{Inference and instrument strength}
+\small
+\begin{itemize}
+\item \textbf{Bootstrap over municipalities}, 999 draws (499 for robustness rows): each draw recomputes the weights, the province comparisons and the ratios; percentile 95\% intervals. No draw failed.
+\item \textbf{Spatial dependence}: resampling provinces instead leaves the gap's standard error at 1.8.
+\item \textbf{Instrument strength}: first-stage $F$ 1,729 (weighted) and 9,663 (unweighted) in 2022; 940 and 3,797 in 2020. With one instrument the effective $F$ of Montiel Olea \& Pflueger equals the robust $F$: far above any weak-IV threshold \soft{(Andrews, Stock \& Sun 2019)}.
+\item \textbf{Multiple questions}: the pooled outcome is the planned primary summary; every question is reported.
+\item \textbf{Large $N$}: even small pre-existing differences become significant; we report their size and what they would do to the gap.
+\end{itemize}
+\buttons{\back{design}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-ols]{OLS against IV}
+\centering
+\sitable[0.9\textwidth]{s_ols}\par\medskip
+\raggedright\footnotesize
+OLS uses every change in valid votes, whatever its cause. Where no mayor was elected, YES and valid votes moved about one-for-one (slope 1.03): consistent with supporter mobilization, an association that does not identify its cause. OLS (60.1\%) therefore lies above the IV estimate (56.4\%); the IV is not inflated relative to OLS.
+\buttons{\back{main}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-monotonicity]{Monotonicity: nobody skips the referendum because of the mayoral election}
+\small
+\begin{itemize}
+\item A \textbf{defier} would vote in the referendum without a mayoral election and \textbf{not} with one.
+\item Not testable for individuals, but plausible:
+\begin{enumerate}
+\item In 2020, without a quorum, almost no mayoral voter skipped the referendum (shortfall 0.2\%): the mayoral election does not, by itself, keep people from the referendum (queues, confusion).
+\item Under a quorum, refusing the ballot counts like staying home: those who refused it would most likely have abstained anyway, so they are non-voters who came for the mayor, not voters turned away.
+\item The turnout effect and the shortfall are the same on all five questions, including Q1 on mayors.
+\end{enumerate}
+\item If some defiers existed, $\pi$ would understate the compliers and $\theta_C$ would mix in the defiers' votes.
+\end{itemize}
+\buttons{\back{assumptions}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-exclusion]{Exclusion: does the mayoral race change how regular voters vote?}
+\small
+\begin{itemize}
+\item \textbf{The threat}: mayoral campaigns, candidates or party cues could sway the referendum votes of those who would have voted anyway.
+\item \textbf{Single-candidate races}, where there is no campaign to speak of: gap $-$6.0 (s.e.\ 2.6). Smaller, but negative.
+\item \textbf{Q1 concerned mayors} (the Severino law also suspends mayors after some convictions): without Q1 the gap is $-$15.1 (s.e.\ 1.6); the shortfall is the same on Q1 as on the others.
+\item \textbf{2020}: the same kind of mayoral races, no gap.
+\item \textbf{What remains}: these are partial checks; a campaign effect on regular voters cannot be ruled out.
+\end{itemize}
+\buttons{\back{assumptions}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-calendar]{The calendar instrument}
+\small
+\begin{itemize}
+\item Councils serve five years, so most 2022 mayoral elections were set by the June 2017 elections.
+\item Some were caused by \textbf{early dissolutions} (resignations, no-confidence votes, dissolutions for mafia infiltration), whose timing could reflect local politics.
+\item \textbf{Check 1}: only municipalities on their regular five-year calendar: gap $-$14.0 weighted, $-$10.7 unweighted.
+\item \textbf{Check 2}: instrument $=$ ``elected a mayor in June 2017'', which the cycle alone would place in June 2022: gap \textbf{$-$12.9} weighted, $-$10.2 unweighted.
+\end{itemize}
+\buttons{\back{calendar}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-balance]{Who the concurrent municipalities are}
+\centering
+\includegraphics[height=0.66\textheight]{\figdir/figS_characteristics.pdf}\par
+\raggedright\footnotesize
+Standardized differences, concurrent minus other municipalities, across Italy and within province. Across Italy they are larger and more often in the South (41\% against 26\%); within provinces they resemble the others in income, education, age and 2018 party votes, and their earlier referendum turnout and YES shares were within one point.
+\buttons{\back{fig1}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-es]{Event study, June 2022 group}
+\centering
+\includegraphics[height=0.6\textheight]{\figdir/figS_event_study_2022.pdf}\par
+\raggedright\footnotesize Before 2022 the within-province differences are at most 0.3 points in turnout and 1.2 in YES share; those in YES share are jointly significant with 6,471 municipalities. Their size, not their significance, decides what they could do to the gap.
+\buttons{\more{a-pretests}{Pretests}\,\more{a-sensitivity}{Sensitivity}\,\back{fig1}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-pretests]{Pretests: joint tests of the pre-existing differences}
+\centering
+\sitable[0.92\textwidth]{s_pretests}
+\buttons{\hyperlink{a-es}{\beamerreturnbutton{Event study}}\,\back{fig1}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-sensitivity]{Sensitivity: subtracting the pre-existing differences}
+\centering
+\sitable[0.82\textwidth]{s_sensitivity}\par\medskip
+\raggedright\footnotesize
+Placebo effects $s_Y,s_N$ of each referendum in which the 2022 group held no mayoral election are subtracted: $\theta_C=(\rho_Y-s_Y)/(\rho_Y-s_Y+\rho_N-s_N)$. March 2026 comes after 2022 (a removed-treatment period). With both estimated on the same 499 resamples, the adjusted gap is $-$1.7 [$-$10.5, 9.3] elector-weighted and $-$8.3 [$-$11.4, $-$5.4] unweighted: statistical robustness of the weighted gap to differences of this size is not established.
+\buttons{\back{robust}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-robust]{Robustness, June 2022}
+\centering
+\sitable[0.86\textwidth]{s_robust22}
+\buttons{\back{robust}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-robust20]{Robustness, September 2020 (no quorum)}
+\centering
+\sitable[0.86\textwidth]{s_robust20}\par
+\raggedright\footnotesize From $-$3.3 to +11.8 across specifications: no robust gap without a quorum.
+\buttons{\back{main}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-questions]{Question by question, June 2022}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_slide.pdf}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\begin{itemize}
+\item Gap negative on every question: from $-$9.5 (Q1) to $-$17.2 (Q4).
+\item On Q1 and Q2 compliers' valid ballots were just under half YES.
+\item Pooled valid ballots: 56.4\% YES; counting blank and invalid ballots, 44.7\% of all compliers' ballots were YES.
+\item Shortfall 14.8\% to 14.9\% on every question: no net difference in participation across questions.
+\end{itemize}
+\end{column}
+\end{columns}
+\buttons{\back{main}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-groups]{The gap in 17 groups of municipalities}
+\centering
+\sitable[0.9\textwidth]{s_groups}\par
+\raggedright\footnotesize Negative in all 17 groups by size, area, party strength, education and type of race, including single-candidate races. The last three rows are the exploratory split by mayoral minus European turnout.
+\buttons{\back{robust}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-pull]{Mayoral against European turnout (exploratory)}
+\centering
+\sitable[0.86\textwidth]{s_mayeu}\par\medskip
+\raggedright\footnotesize
+In the 2022 concurrent municipalities, mayoral turnout exceeded 2019 European turnout by 20 points in the South but fell 9 points short in the North. The gap is smaller where mayoral turnout exceeds European turnout more (+0.5, s.e.\ 4.6, top third; $-$20.9, s.e.\ 2.5, bottom third). An exploratory association between municipalities: it uses 2022 turnout itself, two electoral rolls (the mayoral one includes Italians abroad and EU citizens), follows the North--South divide, and does not identify individual voting histories.
+\buttons{\back{validity}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-other]{The other quorum referendums: 2009 and 2025}
+\centering
+\sitable[0.92\textwidth]{s_other}\par\medskip
+\raggedright\footnotesize Compliers less favourable to YES whenever a quorum applied, with mayoral or provincial runoffs (a different election). 2025 rests on only 13 municipalities.
+\buttons{\back{validity}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-shortfall]{What the net shortfall measures}
+\small
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Two official totals} per municipality: mayoral voters $L$ and referendum voters $V$. Shortfall $=(L-V)/L$. No record of who refused.\par\medskip
+It mixes \textbf{refusals} with \textbf{electorate differences}: the mayoral roll includes Italians registered abroad and EU citizens (9.7\% larger than the referendum roll in these municipalities), and referendum-only voters.
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Why we read it mainly as refusals}
+\begin{itemize}
+\item \textbf{0.2\%} in 2020, same rolls, no quorum.
+\item \textbf{11.6\%} where fewest electors live abroad.
+\item Negative in only 3 of 753 municipalities in 2022.
+\item 16.3\% (2009) and 14.6\% (2025), with a quorum.
+\end{itemize}
+\end{block}
+\alert{Offsetting flows cannot be excluded}: assumption (iv).
+\end{column}
+\end{columns}
+
+\buttons{\back{shortfall}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-declines]{Who declines: where the shortfall is larger}
+\centering
+\sitable[0.8\textwidth]{s_who_declines}\par\medskip
+\raggedright\footnotesize Within-province regression of the municipal shortfall on standardized characteristics (735 municipalities). Larger in smaller, less centre-right and lower-income municipalities, and where the mayoral race was contested.
+\buttons{\back{shortfall}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-bounds]{Bounds where a mayor was elected}
+\centering
+\sitable[0.86\textwidth]{s_bounds}\par\medskip
+\raggedright\footnotesize Observed turnout and YES shares in concurrent municipalities, and the YES share if the decliners had taken the ballot and all voted NO or all YES \soft{(Manski 1990)}. Q1 and Q2 would have lost with every decliner voting NO; Q3--Q5 win in every case.
+\buttons{\back{implies}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-bayes]{The Bayesian model: what it does, and what it is not}
+\small
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\textbf{Data}: for each of the 744 concurrent municipalities, four effects per elector (extra voters, YES, NO, shortfall).\par\smallskip
+\textbf{Model}: $y_i=B^\top x_i+u_{p(i)}+e_i$; $x_i$: 15 area-by-size cells, own last mayoral turnout, usual referendum turnout; province effects $u_p$ with partial pooling \soft{(Gelman \& Hill 2007)}.\par\smallskip
+\textbf{Use}: predict the effects in every municipality without a mayoral election; national turnout and YES shares.\par\smallskip
+\textbf{Computation}: Gibbs sampler, 4 chains, 2,000 draws, R-hat $\le$ 1.006; the same model in Stan gives the same answers \soft{(Carpenter et al.\ 2017)}.
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{alertblock}{What it is not}
+Not a test of our hypotheses: an illustration of the main result under further assumptions. Municipalities without a mayoral election respond like comparable ones that had one; campaigns and boycott calls unchanged; province comparison means treated as known.
+\end{alertblock}
+\end{column}
+\end{columns}
+\par\medskip
+\footnotesize \textbf{Gibbs against Stan} (Q1): national turnout 49.30\% and 49.31\%; P(quorum) 0.033 and 0.040; YES share 51.53\% and 51.52\%.
+\buttons{\back{implies}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-universal]{The national scenario under every check (question 1)}
+\centering\footnotesize
+\adjustbox{max width=\textwidth}{\input{tables/universal_q1}}\par\medskip
+\raggedright\footnotesize Posterior medians and 95\% credible intervals; probabilities are shares of 2,000 posterior draws, conditional on the model (499 bootstrap resamples for the version without the model). Median turnout stays below 50\% in every check (45.6\% to 49.7\%), although some intervals cross 50\%.
+\buttons{\back{implies}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-full]{Full turnout: how unfavourable would those at home have to be?}
+\centering
+\sitable[0.92\textwidth]{s_fullturnout}
+\buttons{\back{implies}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-ac]{Replicating Armillei \& Cavallotti (2021): the 2020 referendum}
+\centering
+\sitable[0.9\textwidth]{s_ac_bridge}\par\medskip
+\raggedright\footnotesize From their cross-section to our first difference with province effects: the turnout effect is stable (about 24 points); their small YES effect shrinks to about zero, so the 2020 complier gap is about zero.
+\buttons{\back{lit}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-refs]{The eight referendums}
+\centering
+\sitable[0.95\textwidth]{s_referendums}\par\medskip
+\raggedright\footnotesize Turnout and YES share (\%) of electors in Italy; Conc.: municipalities with a local election that day; Main: municipalities of the main sample.
+\buttons{\back{calendar}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-data]{Data construction}
+\small
+\begin{itemize}
+\item \textbf{Sources}: Ministry of the Interior (Eligendo) for referendums 2009--2026, municipal elections 2009--2025, provincial elections 2009, regional elections 2020, European elections 2019, Chamber 2018; regional records for special-statute municipalities in 2020 and 2022; ISTAT; Ministry of Economy and Finance.
+\item \textbf{Linking}: municipalities matched by name and ISTAT code on 2022 boundaries, with a guard for mergers; national totals reproduce the Ministry's figures.
+\item \textbf{Main sample}: the fifteen ordinary-statute regions (the others run their own municipal elections); municipalities present in all six referendums 2016--2026. Sardinia, whose elections are in the Ministry's files, is added as a robustness check.
+\item \textbf{Reproducibility}: every raw file listed with its source and fingerprint; scripts rebuild every table and figure from the raw files.
+\end{itemize}
+\buttons{\back{data}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=a-maps]{Concurrent municipalities, June 2022 and September 2020}
+\centering
+\includegraphics[height=0.72\textheight]{figures/map_2022_2020.pdf}
+\src{Boundaries: ISTAT, 1 January 2020. A few municipalities created by later mergers appear as not in the sample.}
+\buttons{\back{data}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[allowframebreaks,label=a-references]{References}
+\tiny
+\begin{itemize}
+\item Abadie, A. (2003). Semiparametric instrumental variable estimation of treatment response models. \emph{J. Econometrics}.
+\item Aguiar-Conraria, L., \& Magalhães, P.\,C. (2010). Referendum design, quorum rules and turnout. \emph{Public Choice}.
+\item Aguiar-Conraria, L., Magalhães, P.\,C., \& Vanberg, C.\,A. (2016). Experimental evidence that quorum rules discourage turnout and promote election boycotts. \emph{Experimental Economics}.
+\item Andrews, I., Stock, J.\,H., \& Sun, L. (2019). Weak instruments in instrumental variables regression: theory and practice. \emph{Annual Review of Economics}.
+\item Angrist, J.\,D., Imbens, G.\,W., \& Rubin, D.\,B. (1996). Identification of causal effects using instrumental variables. \emph{JASA}.
+\item Armillei, F., \& Cavallotti, E. (2021). Concurrent elections and voting behaviour: evidence from an Italian referendum. BAFFI CAREFIN, Bocconi University.
+\item Bechtel, M.\,M., Hangartner, D., \& Schmid, L. (2016). Does compulsory voting increase support for leftist policy? \emph{AJPS}.
+\item Cantoni, E., Gazzè, L., \& Schafer, J. (2021). Turnout in concurrent elections: evidence from two quasi-experiments in Italy. \emph{European Journal of Political Economy}.
+\item Carpenter, B., et al.\ (2017). Stan: a probabilistic programming language. \emph{J. Statistical Software}.
+\item Citrin, J., Schickler, E., \& Sides, J. (2003). What if everyone voted? Simulating the impact of increased turnout in Senate elections. \emph{AJPS}.
+\item Côrte-Real, P.\,P., \& Pereira, P.\,T. (2004). The voter who wasn't there: referenda, representation and abstention. \emph{Social Choice and Welfare}.
+\item de Chaisemartin, C., \& D'Haultfœuille, X. (2018). Fuzzy differences-in-differences. \emph{Review of Economic Studies}.
+\item European Parliament (2024). European election results: turnout. results.elections.europa.eu.
+\item Fowler, A. (2015). Regular voters, marginal voters and the electoral effects of turnout. \emph{PSRM}.
+\item Gelman, A., \& Hill, J. (2007). \emph{Data Analysis Using Regression and Multilevel/Hierarchical Models}. Cambridge University Press.
+\item Hansford, T.\,G., \& Gomez, B.\,T. (2010). Estimating the electoral effects of voter turnout. \emph{APSR}.
+\item Herrera, H., \& Mattozzi, A. (2010). Quorum and turnout in referenda. \emph{JEEA}.
+\item Hizen, Y. (2021). A referendum experiment with participation quorums. \emph{Kyklos}.
+\item Imbens, G.\,W., \& Rubin, D.\,B. (1997). Estimating outcome distributions for compliers in instrumental variables models. \emph{REStud}.
+\item Kostelka, F., \& Blais, A. (2021). The generational and institutional sources of the global decline in voter turnout. \emph{World Politics}.
+\item Lijphart, A. (1997). Unequal participation: democracy's unresolved dilemma. \emph{APSR}.
+\item Manski, C.\,F. (1990). Nonparametric bounds on treatment effects. \emph{AER}.
+\item Ministero dell'Interno (2022). Circolare n.\ 62/2022; Eligendo, archivio storico delle elezioni (2026).
+\item Rienks, H., Allers, M., \& Jong-A-Pin, R. (2025). Estimating the trade-off between higher turnout and a more representative election result. \emph{Public Choice}.
+\item Shadish, W.\,R., Cook, T.\,D., \& Campbell, D.\,T. (2002). \emph{Experimental and Quasi-Experimental Designs for Generalized Causal Inference}. Houghton Mifflin.
+\item Uleri, P.\,V. (2002). On referendum voting in Italy: YES, NO or non-vote? How Italian parties learned to control referendums. \emph{EJPR}.
+\end{itemize}
+\buttons{\hyperlink{appindex}{\beamergotobutton{Appendix}}}
+\end{frame}
+
+\end{document}

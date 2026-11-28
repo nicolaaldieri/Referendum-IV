@@ -589,10 +589,42 @@ municipalities", "regular voters", "baseline"), break the present-tense
 convention for what the paper does, or add words. The US Senate sentence stays
 as written. No estimate changed. 5 pages, 2,989 counted words.
 
+## Step 16. The final presentation and last edits (28 November)
+
+**Slides** (`presentation/final/slides.pdf`). Twenty slides for 12 minutes, in
+the order of the Team table, so every member speaks: the puzzle of falling
+turnout and the quorum, the literature and our contribution (Georgina); data
+and the calendar of eight referendums (Tommaso); the three groups, the design
+threat by threat, the IV ratio in numbers, the main table with first stage,
+reduced forms, 2SLS and OLS, the shortfall and one slide on the Bayesian
+scenario (Nicola); assumptions, robustness and the four validity types
+(Pietro); limitations (Tommaso); conclusion and further research (Francesco).
+A 31-slide appendix answers the likely questions; buttons on the main slides
+lead to it, and every appendix slide leads back. The slide figures are redrawn
+at slide size by `make_slide_figures.R` and the tables written by
+`make_slide_tables.R` from `output/tables/`: no number is re-estimated. New for
+the slides only: European Parliament turnout from the Parliament's official
+results site, and three references (listed in `presentation/final/README.md`).
+
+**Speaker guide** (`presentation/final/speaker_guide.pdf`). For every slide, a
+script of about 130 words a minute (11 minutes in all), the detail behind it
+and the wording to keep exact; then the design in detail, 36 tough questions
+with who answers first, the numbers to know and a glossary.
+
+**Report.** A second round of Georgina's proofreading, chosen by Nicola
+(clearer connectives and phrasings; a reworded further-research sentence).
+"YES won each question, with 53.1% to 73.3%" makes clear the range is across
+the five questions. The AI statement still says Claude drafted and edited text.
+No estimate changed.
+
+**Word count.** Instructors told us the abstract does not count toward the
+3,000 words. `wordcount.sh` now leaves it out (and still shows it) and prints
+the count by section and subsection. 5 pages, 2,811 counted words.
+
 ---
 
 ## What comes next
 
 | Stage | Content |
 |---|---|
-| 5 | Georgina proofreads the report; the final slides (12 minutes, six parts, very clear figures) and a rehearsal; report, slides and code on Blackboard by 29 November. |
+| 5 | A timed rehearsal of the final presentation; report, slides and code on Blackboard by 29 November; presentation on 30 November. |

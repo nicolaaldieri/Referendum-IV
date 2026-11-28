@@ -7,16 +7,17 @@ Research Methods and Data Analysis), MSc in Economic and Social Sciences, Boccon
 University, A.Y. 2026–2027. **Group 13, Class 21.** Option 2: a quasi-experimental
 study on existing data.
 
-> **Status (last updated 25 Nov 2026):** the **final report is published**:
-> [`paper/report/main.pdf`](paper/report/main.pdf) (5 pages, 2,983 counted words)
-> and its SI Appendix [`paper/report/supplement.pdf`](paper/report/supplement.pdf).
-> It merges the group's section drafts ([`collaborators/`](collaborators/)) and the
-> TA's comments of 24 Nov: a broader opening on falling turnout, an explicit table
-> of assumptions, OLS next to the IV estimate, the question of whether different
-> elections bring out different voters, the question about mayors (Q1) checked,
-> clearer figures, and the Bayesian scenario presented as an implication, not a
-> main result ([`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md), Step 12). Next:
-> Georgina proofreads; the final 12-minute slides; submission on 29 Nov.
+> **Status (last updated 28 Nov 2026):** the **final report**
+> [`paper/report/main.pdf`](paper/report/main.pdf) (5 pages, 2,811 counted words;
+> the abstract does not count) and its SI Appendix
+> [`paper/report/supplement.pdf`](paper/report/supplement.pdf) are proofread, and
+> the **final presentation** is ready:
+> [`presentation/final/slides.pdf`](presentation/final/slides.pdf) (20 slides for
+> 12 minutes, one part per speaker, and a 31-slide appendix for questions) with
+> the group's speaker guide
+> [`presentation/final/speaker_guide.pdf`](presentation/final/speaker_guide.pdf)
+> ([`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md), Step 16). Next: a timed
+> rehearsal; submission on 29 Nov; presentation on 30 Nov.
 > *Update this line every time the project moves forward.*
 
 **New to the project, or preparing the presentation?** Read
@@ -81,7 +82,8 @@ member speaks), in speaking order.
 [`collaborators/`](collaborators/), with a note on how each was used. Nicola joined
 the parts into the final report ([`paper/report/`](paper/report/)), wrote the
 abstract and the "Data, code and use of AI" statement, and formatted it; Georgina
-proofreads the whole report. Next we prepare the final presentation slides.
+proofread the whole report. The final presentation follows the same split
+([`presentation/final/`](presentation/final/)).
 
 Every member must be able to answer questions on any part (course
 rule), so the split sets who *leads* a part, not who *knows* it.
@@ -194,8 +196,8 @@ station on referendum day:
 | Construct | Compliers are passive abstainers only; refusal is a net shortfall between two electorates; blank ballots are not only indifference; "deliberate" is not provably "strategic" | Stated explicitly; negative shortfalls reported; bounds conditional on the reading of the shortfall |
 | External | Concurrent municipalities are larger and more southern; compliers of a mayoral election may differ from those of other elections; one country; the national scenario assumes unchanged behaviour | Estimates describe their electors; 2009 provincial runoffs and mayoral against European turnout; shortfall replicated in 2009 and 2025; checks on large cities and on the election day of the predictor |
 
-**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,983
-counted words including Table 2): four figures (the comparison at a glance; the
+**The final report** ([`paper/report/main.pdf`](paper/report/main.pdf), 2,811
+counted words including Table 2; the abstract does not count): four figures (the comparison at a glance; the
 shortfall and the four groups of electors; compliers against regular voters in
 every referendum; the model-based scenario) and two tables (main estimates with
 OLS; identifying assumptions). Everything else is in the SI Appendix. The plan it
@@ -572,7 +574,7 @@ final project/
 ├── paper/                    abstract (abstract.tex/.pdf); outline.md, the plan of the report
 │   └── report/               the final report and SI Appendix (PDF and LaTeX sources)
 ├── collaborators/            the group's section drafts of 24 Nov, and how each was used
-├── presentation/             2026-11-19_briefing/briefing_slides.pdf: the whole project, slides of the 19 Nov meeting
+├── presentation/             final/: the final slides, speaker guide and their scripts; 2026-11-19_briefing/briefing_slides.pdf: slides of the 19 Nov meeting
 └── preliminary analysis/     frozen proposal-stage package (see its own README)
 ```
 
@@ -743,7 +745,7 @@ git-ignored, and never in code.
 | 2 | Main estimates and ballot refusal; TA meeting with these | 18–20 Nov | done (16 Nov); TA meeting to book |
 | 3 | Robustness, sensitivity to the small pre-existing differences, heterogeneity, Armillei & Cavallotti replication, 2009 and 2025 | 17–22 Nov | done (16 Nov) |
 | 4 | Bounds, counterfactuals, Bayesian model; outline of the paper | 23–24 Nov | done (17 Nov) |
-| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | report and SI published (25 Nov); proofreading and slides next |
+| 5 | Paper, supplement, slides, access instructions | 18–28 Nov | report and SI published (25 Nov); proofread (27–28 Nov); final slides (28 Nov) |
 
 **To do**
 
@@ -767,8 +769,9 @@ git-ignored, and never in code.
 - [x] Revisions after the independent review (23 Nov): estimand aligned to the concurrent municipalities, official special-statute lists, election-day check of the predictor, net-shortfall wording, Q3 label, one bootstrap source for the main rows
 - [x] Data-access instructions: `data/raw/MANIFEST.csv` and `scripts/01_check_raw_data.R`
 - [x] Stage 5: report and SI (all four validity types, AI disclosure, verified references), published 25 Nov
-- [ ] Proofreading (Georgina)
-- [ ] Final slides (12 minutes, every member speaks), then rehearsal
+- [x] Proofreading (Georgina, 27–28 Nov)
+- [x] Final slides and speaker guide (28 Nov): [`presentation/final/`](presentation/final/)
+- [ ] Timed rehearsal (12 minutes, every member speaks)
 - [ ] Submit report, slides and code on Blackboard (29 Nov)
 
 ## Related literature and contribution
@@ -817,8 +820,8 @@ paper. The checked list, with DOIs, is in [`paper/outline.md`](paper/outline.md)
   municipalities). Renamed municipalities are linked through the code; merged
   ones are kept apart. The main sample is 6,496 ordinary-statute municipalities,
   15 more than the preliminary panel, all of them renamings.
-- **Maps.** The R package `sf` is not installed. It is needed only if we want a
-  map of concurrent municipalities for the slides (`install.packages("sf")`).
+- **Maps.** The maps of the final slides need the R package `sf`
+  (`install.packages("sf")`); nothing else uses it.
 - **Special-statute regions** (Sicily, Sardinia, Valle d'Aosta, Trentino-Alto
   Adige, Friuli-Venezia Giulia) are excluded from the main sample. Sardinia can be
   added as a robustness check.
@@ -855,6 +858,10 @@ Generative AI (Claude, by Anthropic) was used for:
   design for the group (Claude Code, including Claude Sonnet 5.5);
 - the final version (25 Nov): merging the group's drafts, adding the checks the TA
   asked for, redrawing the figures and checking new references (Claude Code);
+- the final presentation (28 Nov): drafting the slides, their figures and the
+  speaker guide, checking the European Parliament turnout series, and checking
+  the proofreading edits and the word count (Claude Code; Claude Opus 5.5 and
+  Sonnet 5.5);
 - this README.
 
 An independent review of the draft report and supplement was produced with
@@ -868,6 +875,8 @@ statement, as the guidelines require. *Add each new substantive use here.*
 ## Changelog
 
 Add a line, newest first, whenever something substantive changes.
+
+- **2026-11-28** — Final presentation (`presentation/final/`): 20 slides for 12 minutes in the Team table's order, a 31-slide appendix linked by buttons, and a speaker guide with scripts, tough questions and the numbers to know; slide figures redrawn from `output/` with no number re-estimated. Report: a second round of Georgina's proofreading; "YES won each question" clarifies the 53.1–73.3% range. The abstract no longer counts toward the 3,000 words (instructors, 28 Nov): `wordcount.sh` leaves it out and prints the count by section. 5 pages, 2,811 words. No estimate changed. See `docs/PROJECT_LOG.md`, Step 16.
 
 - **2026-11-27** — Proofreading by Georgina Smiles: punctuation, clearer references and shorter phrasings adopted; edits that would change meaning, defined terms or add words left out. 5 pages, 2,989 words. No estimate changed. See `docs/PROJECT_LOG.md`, Step 15.
 - **2026-11-26** — The group's comments on the report: "percentage points" at first use; OLS introduced as a descriptive benchmark, not a causal estimate; monotonicity discussed under internal validity; the reason for studying Italy stated in the abstract and before the findings in the introduction; two redundant sentences and a clause cut. 5 pages, 2,998 words. No estimate changed. See `docs/PROJECT_LOG.md`, Step 14.
