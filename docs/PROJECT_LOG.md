@@ -675,3 +675,24 @@ without deleting it: everything stays in the git history, and the tag
 
 The report, the SI Appendix, the slides, the code, the data and every output are
 unchanged.
+
+## Step 18. Slide wording after the group's last meeting (29 November)
+
+Three wording changes to the slides, agreed by the group the day before the
+presentation:
+
+- **Limitations (slide 17).** "The headline (elector-weighted) gap is fragile"
+  read as stronger than the evidence. It now says the elector-weighted gap is
+  the more sensitive one: differences of the size seen in March 2026 would
+  shrink it, while the unweighted gap stays negative under every correction.
+  This is what the report says (March 2026 differences shrink the weighted gap
+  to −1.7; the unweighted one stays at −6.3 or below).
+- **Weighted vs unweighted (appendix).** "The more fragile one" becomes "the
+  more sensitive one", to match.
+- **What the net shortfall measures (appendix slide 20).** "Where fewest
+  electors live abroad" becomes "where fewest registered voters live abroad".
+  The groups are formed by the share of people on the mayoral roll but not on
+  the referendum roll (Italians registered abroad and EU citizens), so
+  "registered" is kept: these are people on the rolls, not people who voted.
+
+No number changed. The PDF of the slides in release v1.0 is replaced by hand.
