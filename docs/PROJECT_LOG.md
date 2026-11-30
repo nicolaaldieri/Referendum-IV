@@ -696,3 +696,11 @@ presentation:
   "registered" is kept: these are people on the rolls, not people who voted.
 
 No number changed. The PDF of the slides in release v1.0 is replaced by hand.
+
+## Step 19. Slide 6 layout (30 November)
+
+On the calendar slide (slide 6), the timeline of eight referendums was slightly
+wider than the slide, so its last box ("after (removed)") ran past the right
+edge. The dates are now a little closer together and the labels and boxes
+slightly narrower; font sizes and wording are unchanged. The PDF of the slides
+in release v1.0 is replaced by hand.
